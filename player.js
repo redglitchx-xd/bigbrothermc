@@ -114,7 +114,7 @@ el('export').onclick = async function () {
     status.textContent =
       'Export needs WebCodecs H.264. Use Chrome over HTTPS or run npm run render.'
   } finally {
-    window.size(1280)
+    window.size(540)
     if (opening) {
       el('caption').textContent = ''
       cover()

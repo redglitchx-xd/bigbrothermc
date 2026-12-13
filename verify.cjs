@@ -1,7 +1,7 @@
 const { execFileSync } = require('node:child_process'),
   assert = require('node:assert/strict'),
   fs = require('node:fs')
-const file = 'generator.mp4'
+const file = 'twilight.mp4'
 function verify() {
   const probe = process.env.FFPROBE || require('ffprobe-static').path
   const { streams, format } = JSON.parse(
@@ -25,7 +25,7 @@ function verify() {
   assert.equal(+v.duration, 60)
   assert.equal(+format.duration, 60)
   assert.ok(Math.abs(+a.duration - 60) < 0.025)
-  assert.equal(v.width * 9, v.height * 16)
+  assert.equal(v.width * 16, v.height * 9)
   // Check every displayed timestamp, not just the header's nominal frame rate.
   const rows = execFileSync(
     probe,
@@ -61,7 +61,7 @@ function verify() {
     bytes: fs.statSync(file).size,
   }
   console.log(report)
-  fs.writeFileSync('ready.json', JSON.stringify(report))
+  fs.writeFileSync('twilight.json', JSON.stringify(report))
 }
 module.exports = verify
 if (require.main === module) verify()

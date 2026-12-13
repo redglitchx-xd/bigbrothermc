@@ -20,12 +20,15 @@
           <path
             d="M10 2h4v9h4v3h-3v3H9v-3H6v-3h4zM2 16h3v3h14v-3h3v6H2z"
           /></svg
-        >Export Video
+        >Export video
       </button>
     </header>
     <main>
-      <div class="episode">EPISODE 01</div>
-      <h1>The Cobblestone Generator</h1>
+      <div class="intro">
+        <div class="channel" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="episode">Episode 01 · Twilight cut</div>
+        <h1>The <br />Cobblestone <br />Generator</h1>
+      </div>
       <div class="frame" id="player">
         <section>
           <canvas aria-label="Minecraft animation in WebGL"></canvas>
@@ -65,7 +68,7 @@
             <span class="time"
               ><span id="time">0:00</span> <span class="dim">/ 1:00</span></span
             >
-            <span class="fps">60 FPS</span>
+            <span class="fps">60 fps</span>
             <button
               id="cc"
               title="Captions"

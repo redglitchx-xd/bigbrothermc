@@ -5,6 +5,8 @@ on:
     branches: [main, "arena/**"]
     paths:
       - scene.js
+      - twilight.js
+      - captions.js
       - textures/**
       - mix.m4a
       - render.cjs
@@ -32,13 +34,13 @@ jobs:
       - run: npm test
       - run: npm run render
         env:
-          WIDTH: '1920'
+          WIDTH: '1080'
           FFPROBE: ffprobe
       - name: Publish verified MP4
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "episode-01-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
-            --target "$GITHUB_SHA" --title 'The Cobblestone Generator · 1080p60' \
+            --target "$GITHUB_SHA" --title 'The Cobblestone Generator · Twilight · 1080×1920 60 fps' \
             --notes 'One minute of Three.js animation. H.264, AAC, 3,600 frames.' \
-            generator.mp4 ready.json
+            twilight.mp4 twilight.json

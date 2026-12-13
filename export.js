@@ -14,26 +14,26 @@ import { output } from './scene.js'
 
 export async function exportVideo(progress) {
   // Prefer the verified local render when present. Never use it for preview playback.
-  const file = await fetch('generator.mp4', { method: 'HEAD' })
+  const file = await fetch('twilight.mp4', { method: 'HEAD' })
   const ready = file.ok
-    ? await fetch('ready.json', { cache: 'no-store' })
+    ? await fetch('twilight.json', { cache: 'no-store' })
     : null
   if (
     ready?.ok &&
     file.headers.get('content-type')?.includes('video/mp4') &&
     Number(file.headers.get('content-length')) === (await ready.json()).bytes
   ) {
-    download('generator.mp4')
+    download('twilight.mp4')
     return
   }
   const options = {
-    width: 1920,
-    height: 1080,
+    width: 1080,
+    height: 1920,
     bitrate: 16000000,
     frameRate: 60,
   }
   if (!(await canEncodeVideo('avc', options))) throw Error('AVC unavailable')
-  window.size(1920)
+  window.size(1080)
   const target = new BufferTarget(),
     mux = new Output({
       target,
@@ -80,6 +80,6 @@ export async function exportVideo(progress) {
 function download(href) {
   const a = document.createElement('a')
   a.href = href
-  a.download = 'The-Cobblestone-Generator.mp4'
+  a.download = 'BigBrotherMC-Twilight.mp4'
   a.click()
 }

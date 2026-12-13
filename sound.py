@@ -21,7 +21,7 @@ def noise(n,w):return np.convolve(rng.normal(size=n),np.ones(w)/np.sqrt(w),'same
 def hit(t,f,v,w=12):
     x=np.arange(round(.32*r))/r
     put(t,v*np.exp(-x*22)*(.48*noise(len(x),w)+np.sin(6.283*f*x*(1-.9*x))))
-for t in [1.5,3.35,4.55,30.2,31,40.6,53]:hit(t,118,.22)
+for t in [.32,3.35,4.55,30.2,31,40.6,53]:hit(t,118,.22)
 for t in [8.5,26.7,52]:
     for i in range(6):hit(t+i*.036,140+60*i,.11,5)
 for t in [50.45,50.85,51.3,51.63,52]:hit(t,370,.17,3)

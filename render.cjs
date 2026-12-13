@@ -10,10 +10,10 @@ const server = require('./server.cjs')()
 const verify = require('./verify.cjs')
 async function render() {
   const test = process.argv.includes('--test')
-  const width = Number(process.env.WIDTH || (test ? 640 : 1920))
+  const width = Number(process.env.WIDTH || (test ? 360 : 1080))
   assert.ok(
-    width > 0 && width % 32 === 0,
-    'WIDTH must be a positive multiple of 32',
+    width > 0 && width % 18 === 0,
+    'WIDTH must be a positive multiple of 18',
   )
   const browser = await chromium.launch({
     args: c.args,
@@ -31,6 +31,13 @@ async function render() {
     if (test) {
       const sample = (i) => page.evaluate((i) => window.draw(i, true), i)
       const first = await sample(0)
+      assert.deepEqual(
+        await page.evaluate(() => [
+          document.querySelector('canvas').width,
+          document.querySelector('canvas').height,
+        ]),
+        [width, (width * 16) / 9],
+      )
       assert.ok(first.length > 2000)
       for (const i of [810, 1170, 1680, 2000, 2450, 3060, 3140, 3220, 3599])
         assert.notEqual(await sample(i), first)
@@ -51,7 +58,7 @@ async function render() {
       console.log('WebGL scene, seek, captions and repeat rendering passed')
       return
     }
-    fs.rmSync('ready.json', { force: true })
+    fs.rmSync('twilight.json', { force: true })
     enc = spawn(
       'ffmpeg',
       [
@@ -75,14 +82,14 @@ async function render() {
         '-preset',
         'veryfast',
         '-crf',
-        '17',
+        '18',
         '-pix_fmt',
         'yuv420p',
         '-c:a',
         'copy',
         '-movflags',
         '+faststart',
-        'generator.mp4',
+        'twilight.mp4',
       ],
       { stdio: ['pipe', 'inherit', 'inherit'] },
     )
