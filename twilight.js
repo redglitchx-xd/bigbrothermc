@@ -69,7 +69,45 @@ export function twilight(scene, renderer, sun, leaves, plants, lava) {
     direction.value.set(-0.175, 0.344 - (0.102 * t) / 60, -1).normalize()
     sun.position.copy(direction.value).multiplyScalar(22)
     sun.intensity = 3.95 - t * 0.01
-    // Reuse the static woodland shadow atlas. Moving actors have separate contacts.
+    // The woodland and character shadows track the sun on every frame.
     if (!sun.shadow.map) renderer.shadowMap.needsUpdate = true
+  }
+}
+
+// Height-dependent aerial perspective only on landscape batches. Keep people,
+// the held tool and the mirror free of a screen-space veil.
+export function valleyMist(materials) {
+  for (const mat of materials) {
+    const previous = mat.onBeforeCompile,
+      key = mat.customProgramCacheKey()
+    mat.customProgramCacheKey = () => key + ':valley'
+    mat.onBeforeCompile = (s, r) => {
+      previous.call(mat, s, r)
+      s.vertexShader =
+        'varying vec3 airPos;\n' +
+        s.vertexShader.replace(
+          '#include <project_vertex>',
+          `#include <project_vertex>
+ vec4 air=vec4(transformed,1.);
+ #ifdef USE_INSTANCING
+ air=instanceMatrix*air;
+ #endif
+ airPos=(modelMatrix*air).xyz;`,
+        )
+      s.fragmentShader =
+        'varying vec3 airPos;\n' +
+        s.fragmentShader.replace(
+          '#include <fog_fragment>',
+          `
+ vec3 path=airPos-cameraPosition;
+ float dist=length(path);
+ float low=1.-smoothstep(.5,8.,airPos.y);
+ float scatter=pow(max(0.,dot(normalize(path),normalize(vec3(-.175,.24,-1.)))),5.);
+ vec3 veil=mix(vec3(.69,.76,.90),vec3(1.,.78,.63),scatter);
+ float density=.39*smoothstep(5.,33.,dist)+.19*low*smoothstep(7.,26.,dist);
+ density=mix(density,.98,smoothstep(32.,91.,dist));
+ gl_FragColor.rgb=mix(gl_FragColor.rgb,veil,density);`,
+        )
+    }
   }
 }

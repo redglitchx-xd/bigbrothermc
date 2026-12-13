@@ -40,7 +40,7 @@ async function render() {
       await page.evaluate(() => window.draw(3480))
       assert.equal(
         await page.locator('#caption').textContent(),
-        'Oops. Winter biome.',
+        'Just place a torch next to it,',
       )
       assert.equal(
         await sample(3599),
@@ -88,7 +88,7 @@ async function render() {
       )
       assert.ok(first.length > 2000)
       for (const i of [
-        810, 1170, 1680, 1800, 2000, 2450, 3060, 3140, 3220, 3599,
+        672, 810, 1170, 1680, 1800, 2000, 2450, 2752, 2850, 3140, 3220, 3599,
       ])
         assert.notEqual(await sample(i), first)
       assert.equal(
@@ -114,7 +114,7 @@ async function render() {
       console.log('WebGL scene, seek, captions and repeat rendering passed')
       return
     }
-    fs.rmSync('winter.json', { force: true })
+    fs.rmSync('episode-01.json', { force: true })
     enc = spawn(
       'ffmpeg',
       [
@@ -145,7 +145,7 @@ async function render() {
         'copy',
         '-movflags',
         '+faststart',
-        'winter.mp4',
+        'episode-01.mp4',
       ],
       { stdio: ['pipe', 'inherit', 'inherit'] },
     )

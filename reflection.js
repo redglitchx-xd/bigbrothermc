@@ -29,7 +29,7 @@ export function waterSurface(scene) {
      vec2 uv=projected.xy/projected.w+.0018*ripple;
      vec3 reflection=texture2D(tDiffuse,uv).rgb;
      float grazing=1.-abs(normalize(cameraPosition-world).y);
-     gl_FragColor=vec4(reflection,.29+.54*pow(grazing,2.));
+     gl_FragColor=vec4(reflection,.275+.51*pow(grazing,2.));
      #include <colorspace_fragment>
     }`,
     },
