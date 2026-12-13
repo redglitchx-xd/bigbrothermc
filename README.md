@@ -1,1 +1,21 @@
-# bigbrothermc
+# BigBrotherMC · The Cobblestone Generator
+
+A one-minute Three.js short. The browser renders a live WebGL 2 scene, not a video element. The idle player shows a separate posed view of the same rigs, channel and forest; Play starts Steve's POV at frame 0. The final shot switches to an external camera.
+
+## Play
+
+Use Node 22 and run `npm ci` then `npm start`. Open `http://localhost:8080/` in a WebGL 2 browser. The player uses the soundtrack clock to seek the 60 Hz timeline, so a slower GPU can skip preview frames without delaying dialogue. Use Space or Play/Pause, drag the timeline, or use Restart, Mute, CC and Fullscreen. Captions and sound are always included in the export.
+
+## Export
+
+- **Export Video** downloads the local verified `generator.mp4` when present. Otherwise it draws all 3,600 frames in the browser at 1920×1080, using WebCodecs H.264 and MediaBunny to mux the AAC soundtrack. Use a current Chrome browser with AVC encoding over HTTPS or localhost. Keep the tab open and allow memory for the complete MP4. The server render below is the alternative for browsers without AVC support.
+- **Offline:** on Linux x86-64 install FFmpeg, libnss3 and Node 22. Run `npm test` for a non-sequential WebGL smoke test, then `npm run render`. The renderer starts its own loopback server and headless Chromium, draws each `frame/60` with subtitles, and pipes the canvas directly to FFmpeg. No frame files are required. Default width is 1920; use `WIDTH=960 npm run render` for 540p. Software rendering can take a long time. `npm run verify` checks H.264/AAC, 16:9, duration, both frame rates, frame count and every frame PTS with ffprobe. Remove `ready.json` and `generator.mp4` after editing the movie if you want a fresh browser export.
+- **GitHub:** `.github/workflows/film.yml` renders 1080p60 on film changes reaching `main` or manual dispatch, then publishes the verified file and report to a new GitHub Release. Requires Actions and write access to repository contents. Private repositories may use billed Actions minutes. Generated movies are ignored by Git.
+
+## Production notes
+
+- `scene.js`: seeded terrain and exposed voxel faces, skin UVs, character pivots, lights, particle animation, caption cues, camera and generator. The fluid interaction is choreographed geometry, not a general fluid simulator. The source, drain, contact cell and lava are at x = −2, −1, 0 and 1. Stone forms at 40.6 s, breaks at 52 s and reforms at 53 s. Lighting uses a cached directional shadow map, contact patches, ambient/hemisphere fill, exponential fog and a lava point light, without post-process SSAO.
+- `player.js`, `index.html`, `landscape.svg`, `style.css`: responsive controls and player. `export.js`, `render.cjs`, `verify.cjs`: browser, batch and validation paths.
+- `textures/`: selected original PNGs from the repository owner's `all-assets-pack-26.3.zip`, plus their `Steve.png` and `herobrine.png` skins. Grass, leaves and water are tinted in the renderer. Asset ownership remains with the respective rights holders; this is an unofficial fan project, not affiliated with Mojang or Microsoft. Do not redistribute the source textures without permission.
+- `voices/`: two user-selected synthetic voice performances. `sound.py` rebuilds `mix.mp3` (preview) and `mix.m4a` (export) using Python 3, NumPy and FFmpeg; impact, footstep, fluid and steam sounds are synthesized with a fixed seed. No music or AI video generation.
+- Fonts: Jersey 10 and Pixelify Sans from Fontsource. All runtime dependencies are locally served after npm installation.

@@ -1,0 +1,33 @@
+{
+  "name": "bigbrothermc",
+  "version": "1.0.0",
+  "description": "A real-time WebGL short and deterministic MP4 renderer",
+  "scripts": {
+    "test": "node render.cjs --test",
+    "start": "node server.cjs",
+    "render": "node render.cjs",
+    "verify": "node verify.cjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/redglitchx-xd/bigbrothermc.git"
+  },
+  "keywords": [],
+  "author": "",
+  "bugs": {
+    "url": "https://github.com/redglitchx-xd/bigbrothermc/issues"
+  },
+  "homepage": "https://github.com/redglitchx-xd/bigbrothermc#readme",
+  "dependencies": {
+    "@fontsource/jersey-10": "^5.3.1",
+    "@fontsource/pixelify-sans": "^5.3.1",
+    "@sparticuz/chromium": "^131.0.1",
+    "mediabunny": "^1.66.7",
+    "playwright": "^1.66.0",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "ffprobe-static": "^3.1.0",
+    "prettier": "^3.10.2"
+  }
+}
