@@ -6,6 +6,8 @@ on:
     paths:
       - scene.js
       - twilight.js
+      - models.js
+      - reflection.js
       - captions.js
       - textures/**
       - mix.m4a
@@ -20,7 +22,7 @@ jobs:
   render:
     if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[render-film]')
     runs-on: ubuntu-24.04
-    timeout-minutes: 300
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,6 +43,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "episode-01-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
-            --target "$GITHUB_SHA" --title 'The Cobblestone Generator · Twilight · 1080×1920 60 fps' \
+            --target "$GITHUB_SHA" --title 'The Cobblestone Generator · Twilight remaster · 1080×1920 60 fps' \
             --notes 'One minute of Three.js animation. H.264, AAC, 3,600 frames.' \
-            twilight.mp4 twilight.json
+            remaster.mp4 remaster.json

@@ -1,7 +1,7 @@
 const { execFileSync } = require('node:child_process'),
   assert = require('node:assert/strict'),
   fs = require('node:fs')
-const file = 'twilight.mp4'
+const file = 'remaster.mp4'
 function verify() {
   const probe = process.env.FFPROBE || require('ffprobe-static').path
   const { streams, format } = JSON.parse(
@@ -61,7 +61,7 @@ function verify() {
     bytes: fs.statSync(file).size,
   }
   console.log(report)
-  fs.writeFileSync('twilight.json', JSON.stringify(report))
+  fs.writeFileSync('remaster.json', JSON.stringify(report))
 }
 module.exports = verify
 if (require.main === module) verify()

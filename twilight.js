@@ -1,7 +1,7 @@
 import * as T from 'three'
 // Sunset follows the same direction as the key light. Use screen-independent
 // angular coordinates so a turn or a change in lens never moves the sun.
-export function twilight(scene, renderer, sun, leaf, plants, water, lava) {
+export function twilight(scene, renderer, sun, leaf, plants, lava) {
   const time = { value: 0 },
     direction = { value: new T.Vector3() }
   const sky = new T.Mesh(
@@ -52,18 +52,6 @@ export function twilight(scene, renderer, sun, leaf, plants, water, lava) {
         )
     }
     mat.customProgramCacheKey = () => (mat === leaf ? 'oakWind' : 'meadowWind')
-  }
-  water.onBeforeCompile = (s) => {
-    s.uniforms.time = time
-    s.fragmentShader =
-      'uniform float time;\n' +
-      s.fragmentShader.replace(
-        '#include <opaque_fragment>',
-        `vec2 cell=floor(vMapUv*vec2(16.,512.));
-   float shimmer=sin(cell.x*.55+time*2.1+sin(cell.y*1.8))+cos(cell.y*2.3-time);
-   outgoingLight+=vec3(.055,.21,.32)+vec3(.85,.58,.31)*smoothstep(1.68,2.,shimmer);
-   #include <opaque_fragment>`,
-      )
   }
   lava.onBeforeCompile = (s) => {
     s.uniforms.time = time

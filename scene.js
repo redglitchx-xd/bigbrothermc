@@ -1,3 +1,5 @@
+import { part, heldItem } from './models.js'
+import { waterSurface } from './reflection.js'
 import { twilight } from './twilight.js'
 import { subtitle } from './captions.js'
 import * as T from 'three'
@@ -44,7 +46,7 @@ const flat = (color) => new T.MeshBasicMaterial({ color }),
 const tex = {},
   loader = new T.TextureLoader()
 await Promise.all(
-  'spruce_planks glowstone bricks glass stone_bricks spruce_log mossy_cobblestone azure_bluet iron_pickaxe water_bucket lava_bucket Steve herobrine grass_block_top grass_block_side grass_block_side_overlay dirt stone cobblestone oak_log oak_log_top oak_leaves oak_planks short_grass poppy dandelion cornflower water_still lava_still destroy_stage_4 destroy_stage_8'
+  'azure_bluet iron_pickaxe water_bucket lava_bucket Steve herobrine grass_block_top grass_block_side grass_block_side_overlay dirt stone cobblestone oak_log oak_log_top oak_leaves short_grass poppy dandelion cornflower water_still lava_still destroy_stage_4 destroy_stage_8'
     .split(' ')
     .map(async (n) => {
       const m = (tex[n] = await loader.loadAsync('textures/' + n + '.png'))
@@ -53,20 +55,10 @@ await Promise.all(
       m.generateMipmaps = false
     }),
 )
-// Keep the supplied oak pattern but give the open texels a shaded inner canopy.
-const canopy = document.createElement('canvas')
-canopy.width = canopy.height = 16
-const brush = canopy.getContext('2d')
-brush.fillStyle = '#626262'
-brush.fillRect(0, 0, 16, 16)
-brush.drawImage(tex.oak_leaves.image, 0, 0)
-tex.oak_leaves.image = canopy
-tex.oak_leaves.needsUpdate = true
 const grass = lit(tex.grass_block_top, 0x94ce5e),
-  leaf = lit(tex.oak_leaves, 0x7bb358),
+  leaf = lit(tex.oak_leaves, 0x7bb358, { alphaTest: 0.5, side: T.DoubleSide }),
   dirt = lit(tex.dirt),
   stone = lit(tex.stone),
-  wood = lit(tex.oak_planks),
   log = lit(tex.oak_log),
   end = lit(tex.oak_log_top),
   cobble = lit(tex.cobblestone)
@@ -78,7 +70,7 @@ const side = lit(tex.grass_block_side),
     polygonOffsetUnits: -1,
   })
 scene.background = new T.Color(0x86caff)
-scene.fog = new T.FogExp2(0xffab92, 0.029)
+scene.fog = new T.Fog(0xfbc4ae, 5, 30)
 scene.add(
   new T.AmbientLight(0xffcfbb, 0.24),
   new T.HemisphereLight(0xc5d8ff, 0xffc5be, 1.54),
@@ -112,10 +104,10 @@ function face(mat, x, y, z, ry = 0, rx = 0) {
   dummy.updateMatrix()
   batches.get(mat).push(dummy.matrix.clone())
 }
-// 65 x 65 valley, with low sightlines toward the setting sun and the cabin.
+// 65 x 65 valley, with low sightlines toward the setting sun.
 function height(x, z) {
   const r = Math.hypot(x, z)
-  if (r <= 7 || (Math.abs(x - 4) <= 5 && z >= 7 && z <= 16)) return 0
+  if (r <= 7) return 0
   const valley = Math.min(1, Math.abs(x - 0.25 * z) / 10)
   return Math.floor(
     Math.max(0, r - 7) *
@@ -159,7 +151,6 @@ for (let x = -32; x <= 32; x++)
       r > 7 &&
       r < 25 &&
       Math.abs(x - 0.25 * z) > 3.8 &&
-      !(z > 5 && z < 18 && x > -3 && x < 11) &&
       rand() < 0.042 &&
       trees.every(([a, b]) => Math.hypot(x - a, z - b) > 3.6)
     )
@@ -194,6 +185,9 @@ for (let [x, y, z] of trees) {
           let xx = x + a,
             yy = y + h + b + 0.5,
             zz = z + c
+          if (b === 0) face(leaf, xx, yy - 0.5, zz, 0, -PI / 2)
+          if (c === 0) face(leaf, xx, yy, zz + 0.5)
+          if (a === 0) face(leaf, xx + 0.5, yy, zz, PI / 2)
           dirs.forEach(([dx, dz], i) => {
             if (!inside(a + dx, b, c + dz))
               face(leaf, xx + 0.5 * dx, yy, zz + 0.5 * dz, (i * PI) / 2)
@@ -201,25 +195,6 @@ for (let [x, y, z] of trees) {
           if (!inside(a, b + 1, c)) face(leaf, xx, yy + 0.5, zz, 0, -PI / 2)
           if (!inside(a, b - 1, c)) face(leaf, xx, yy - 0.5, zz, 0, PI / 2)
         }
-}
-// Timber cottage on the far side of the clearing, with lit divided windows.
-const roof = lit(tex.spruce_planks),
-  timber = lit(tex.spruce_log),
-  brick = lit(tex.bricks),
-  masonry = lit(tex.stone_bricks),
-  moss = lit(tex.mossy_cobblestone)
-const lamp = lit(tex.glowstone, 0xffda7a, {
-  emissive: 0xff872b,
-  emissiveIntensity: 1.6,
-  emissiveMap: tex.glowstone,
-})
-const pane = lit(tex.glass, 0xffce84, { alphaTest: 0.5 })
-function block(mat, x, y, z) {
-  dirs.forEach(([dx, dz], i) =>
-    face(mat, x + 0.5 * dx, y, z + 0.5 * dz, (i * PI) / 2),
-  )
-  face(mat, x, y + 0.5, z, 0, -PI / 2)
-  face(mat, x, y - 0.5, z, 0, PI / 2)
 }
 const haze = document.createElement('canvas')
 haze.width = haze.height = 64
@@ -247,45 +222,6 @@ function glow(x, y, z, width, color, opacity, parent = scene) {
   parent.add(m)
   return m
 }
-for (let i = -3; i <= 3; i++)
-  for (let j = 0; j < 4; j++) {
-    const window = Math.abs(i) === 2 && [1, 2].includes(j)
-    const mat = window
-      ? lamp
-      : Math.abs(i) === 3
-        ? timber
-        : j === 0
-          ? moss
-          : i === 0
-            ? roof
-            : wood
-    block(mat, 5 + i, j + 0.5, 10)
-    if (window) {
-      glow(5 + i, j + 0.5, 9.32, 3, 0xff811c, 0.46)
-      face(pane, 5 + i, j + 0.5, 9.49, PI)
-      box(timber, 5 + i, j + 0.5, 9.45, 0.08, 1, 0.08)
-      box(timber, 5 + i, j + 0.5, 9.45, 1, 0.08, 0.08)
-    }
-    for (let z = 11; z <= 14; z++)
-      if (Math.abs(i) === 3 || z === 14)
-        block(j ? wood : masonry, 5 + i, j + 0.5, z)
-  }
-for (let i = -4; i <= 4; i++) {
-  const eave = 6 - Math.floor(Math.abs(i) * 0.75)
-  for (let z = 9; z <= 15; z++) block(roof, 5 + i, eave + 0.5, z)
-  for (let y = 4; y < eave; y++)
-    block(i === 0 && y === 4 ? lamp : wood, 5 + i, y + 0.5, 10)
-}
-for (let y = 5; y < 8; y++) block(brick, 7, y + 0.5, 13)
-for (const x of [-3, 2])
-  for (const z of [-3, 3]) {
-    if (z === 3) continue
-    glow(x, 1.17, z + 0.18, 1.72, 0xff8b28, 0.65)
-    box(timber, x, 0.46, z, 0.18, 0.92, 0.18)
-    box(roof, x, 0.93, z, 0.38, 0.12, 0.38)
-    box(lamp, x, 1.13, z, 0.29, 0.32, 0.29)
-    box(roof, x, 1.34, z, 0.36, 0.1, 0.36)
-  }
 // Frustum-cull chunks independently; the distant terrain shouldn't cost a full
 // valley's worth of triangles for every portrait close-up.
 for (const [mat, ms] of batches) {
@@ -302,7 +238,7 @@ for (const [mat, ms] of batches) {
     scene.add(obj)
     obj.receiveShadow =
       mat === grass || mat === leaf || mat === log || mat === side
-    obj.castShadow = mat === leaf || mat === log || mat === side || mat === roof
+    obj.castShadow = mat === leaf || mat === log || mat === side
   }
 }
 // Recessed channel, with a deeper drain immediately downstream of the water.
@@ -312,16 +248,13 @@ for (let x = -2; x <= 1; x++) {
 }
 for (const z of [-1, 1]) box(stone, -1, -1.5, z)
 for (let x of [-3, 2]) box(dirt, x, -0.501, 0)
-for (let x of [-3, 2])
-  for (let z of [-1, 1])
-    box([log, log, end, end, log, log], x, 0.24, z, 1, 0.48, 1).castShadow =
-      true
-const mistakes = [box(wood, -1, -0.5, 0), box(wood, 0, -0.5, 0)],
-  rim = [-2, -1, 0, 1].map((x) => box(wood, x, 0.12, -1, 1, 0.24, 1))
-const waterMat = lit(tex.water_still, 0x489fff, {
+// Wrong dirt blocks temporarily close the drain and formation cell.
+const mistakes = [box(dirt, -1, -0.5, 0), box(dirt, 0, -0.5, 0)]
+const reflect = waterSurface(scene)
+const waterMat = lit(tex.water_still, 0x3186fc, {
     transparent: true,
     emissive: 0x0f4089,
-    opacity: 0.91,
+    opacity: 0.84,
   }),
   lavaMat = lit(tex.lava_still, 0xffd3ab, {
     emissive: 0xff6108,
@@ -346,7 +279,7 @@ grass.onBeforeCompile = (s) => {
  #include <opaque_fragment>`,
     )
 }
-const dusk = twilight(scene, renderer, sun, leaf, plants, waterMat, lavaMat)
+const dusk = twilight(scene, renderer, sun, leaf, plants, lavaMat)
 const water = box(waterMat, -2, -0.55, 0),
   flow = box(waterMat, -1, -1, 0),
   lava = box(lavaMat, 1, -0.55, 0),
@@ -375,42 +308,14 @@ const embers = Array.from({ length: 12 }, () =>
 const fire = new T.PointLight(0xff7620, 2, 3)
 fire.position.set(1, 0.35, 0)
 scene.add(fire)
-// Minecraft skin unwrap: top-left pixel origin; BoxGeometry face order +X -X +Y -Y +Z -Z.
-function part(parent, skin, x, y, z, u, v, w, h, d) {
-  const pivot = new T.Group()
-  parent.add(pivot)
-  pivot.position.set(x / 16, y / 16, z / 16)
-  const g = new T.BoxGeometry(w / 16, h / 16, d / 16),
-    uv = g.attributes.uv
-  ;[
-    [0, d, d, h],
-    [d + w, d, d, h],
-    [d, 0, w, d],
-    [d + w, 0, w, d],
-    [d, d, w, h],
-    [2 * d + w, d, w, h],
-  ].forEach(([a, b, c, e], i) => {
-    for (let j = 0; j < 4; j++)
-      uv.setXY(
-        i * 4 + j,
-        (u + a + (j % 2) * c) / 64,
-        1 - (v + b + (j >> 1) * e) / 64,
-      )
-  })
-  const body = mesh(g, skin, 0, -h / 32, 0, pivot)
-  body.castShadow = false
-  body.receiveShadow = true
-  return pivot
-}
 function actor(name) {
   const root = new T.Group(),
     skin = lit(tex[name])
   scene.add(root)
   const head = part(root, skin, 0, 24, 0, 0, 0, 8, 8, 8)
-  head.children[0].position.y = 0.25
   if (name === 'herobrine')
     for (let x of [-0.125, 0.125])
-      glow(x, 0.22, 0.264, 0.235, 0xb0ffff, 0.34, head)
+      glow(x, 0.22, 0.269, 0.26, 0xb0ffff, 0.48, head)
   if (name === 'herobrine')
     for (let x of [-0.125, 0.125])
       box(flat(0xffffff), x, 0.22, 0.252, 0.125, 0.0625, 0.008, head)
@@ -428,42 +333,13 @@ function actor(name) {
 const hero = actor('herobrine'),
   steve = actor('Steve'),
   hand = part(camera, lit(tex.Steve), 0, 0, 0, 40, 16, 4, 12, 4)
-function prop(n, parent, x, y, z) {
-  const m = mesh(
-    plane,
-    lit(tex[n], 0xffffff, { alphaTest: 0.3, side: T.DoubleSide }),
-    x,
-    y,
-    z,
-    parent,
-  )
-  m.scale.setScalar(0.54)
-  return m
-}
-// Extrude the nontransparent pixels of the pack's pickaxe around a grip pivot.
-const pick = new T.Group()
-camera.add(pick)
-const image = document.createElement('canvas').getContext('2d')
-image.drawImage(tex.iron_pickaxe.image, 0, 0)
-const pixels = image.getImageData(0, 0, 16, 16).data
-for (let i = 0; i < 256; i++)
-  if (pixels[i * 4 + 3]) {
-    const [r, g, b] = pixels.slice(i * 4, i * 4 + 3)
-    box(
-      lit(null, (r << 16) + (g << 8) + b),
-      (i % 16) - 3,
-      12 - (i >> 4),
-      0,
-      1,
-      1,
-      1.1,
-      pick,
-    )
-  }
-const pours = [box(waterMat, 0, 0, 0), box(lavaMat, 0, 0, 0)]
-const buckets = ['water_bucket', 'lava_bucket'].map((n) =>
-  prop(n, hero.arms[0], 0, -0.84, 0.08),
-)
+const pick = heldItem(tex.iron_pickaxe, hand, 3, 12, 0.5)
+pick.position.set(0, -0.66, 0.015)
+const buckets = ['water_bucket', 'lava_bucket'].map((n) => {
+  const item = heldItem(tex[n], hero.arms[0], 7.5, 5, 0.52)
+  item.position.set(0, -0.74, 0.075)
+  return item
+})
 for (const actor of [hero, steve]) {
   const shadow = mesh(
     plane,
@@ -484,16 +360,8 @@ const debris = Array.from({ length: 28 }, () =>
   box(flat(rand() > 0.45 ? 0x9f9d96 : 0x635f56), 0, 0, 0, 0.08, 0.08, 0.08),
 )
 const steam = Array.from({ length: 22 }, () => box(flat(0xf7f6ed), 0, 0, 0))
-// Soft edged shadows grounding the posts, tree bases and stepping stones.
-for (const [x, y, z] of [
-  ...trees.filter(([x, y, z]) => Math.hypot(x, z) < 10),
-  [-3, 0, -1],
-  [-3, 0, 1],
-  [2, 0, -1],
-  [2, 0, 1],
-  [-3, 0, -3],
-  [2, 0, -3],
-]) {
+// Contact shading only under actual trees.
+for (const [x, y, z] of trees.filter(([x, y, z]) => Math.hypot(x, z) < 10)) {
   const patch = mesh(
     plane,
     new T.MeshBasicMaterial({
@@ -524,18 +392,24 @@ function fill(obj, k, h = 0.91) {
 function generator(t) {
   mistakes[0].visible = t >= 0.32 && t < 26.7
   mistakes[1].visible = t >= 3.35 && t < 8.5
-  rim.forEach((m, i) => {
-    m.visible = t >= [0, 4.55, 30.2, 31][i]
-  })
   tex.water_still.repeat.y = 1 / 32
-  tex.water_still.offset.y = 1 - (1 + (Math.floor(t * 8) % 32)) / 32
+  tex.water_still.offset.y = 1 - (1 + (Math.floor(t * 10) % 32)) / 32
   tex.lava_still.repeat.y = 1 / 20
-  tex.lava_still.offset.y = 1 - (1 + Math.round(9.5 + 9.5 * sin(t * 1.1))) / 20
+  tex.lava_still.offset.y =
+    1 - (1 + 19 - Math.abs(19 - (Math.floor(t * 10) % 38))) / 20
   lavaMat.emissiveIntensity = 0.45 + 0.18 * sin(t * 5)
   fill(water, pulse(t, 5, 9, 0.5) + ramp(t, 28, 28.6))
-  flow.visible = t > 28.5
-  flow.scale.set(Math.max(0.001, ramp(t, 28.5, 29.6)), 1.76, 1)
-  flow.position.set(-1.5 + flow.scale.x / 2, -1.12, 0)
+  const width = ramp(t, 28.5, 29.6)
+  flow.visible = width > 0
+  flow.scale.set(Math.max(0.001, width), 1.91, 1)
+  flow.position.set(-1.5 + width / 2, -1.045, 0)
+  reflect(
+    t,
+    -2.5,
+    -1.5 + width,
+    water.position.y + water.scale.y / 2,
+    water.visible,
+  )
   fill(lava, ramp(t, 33, 34))
   fire.intensity = 3 * lava.scale.y
   flameHalo.material.opacity = lava.scale.y * (0.46 + 0.07 * sin(6 * t))
@@ -612,7 +486,7 @@ function animate(t) {
     m.position.set(x + 0.5 * sin(t + i), y + 0.35 * sin(i + t * 0.65), z),
   )
   generator(t)
-  // Pop a few splinters out of the channel on the first, misplaced plank.
+  // Dirt particles from the misplaced block.
   if (t < 0.86) {
     const u = t - 0.32
     debris.forEach((m, i) => {
@@ -687,7 +561,8 @@ function animate(t) {
     0.51 * pulse(t, 49, 53.4) +
     0.35 * pulse(t, 58, 59.6) +
     (talk ? 0.075 : 0.018) * sin(t * 6)
-  hero.head.rotation.y = 0.09 * sin(t * 1.8) - 0.65 * pulse(t, 18.3, 20.4)
+  hero.head.rotation.y =
+    0.075 * sin(t * 1.8) + 0.95 * pulse(t, 17.35, 20.2, 0.6)
   hero.head.rotation.z =
     0.145 * pulse(t, 12.1, 14.2, 0.5) -
     0.12 * pulse(t, 45.9, 48, 0.5) +
@@ -695,36 +570,31 @@ function animate(t) {
   hero.arms[0].rotation.z = -0.07 - 0.24 * point + 0.4 * pulse(t, 31, 34)
   hero.arms[1].rotation.z =
     0.08 + 0.28 * pulse(t, 12, 14) + 0.34 * pulse(t, 46, 47.6)
-  const hit = [
-    0.32, 3.35, 4.55, 5, 8.5, 9, 50.45, 50.85, 51.3, 51.63, 52,
-  ].reduce((v, a) => v + pulse(t, a - 0.17, a, 0.16), 0)
+  const hit = [0.32, 3.35, 5, 8.5, 9, 50.45, 50.85, 51.3, 51.63, 52].reduce(
+    (v, a) => v + pulse(t, a - 0.17, a, 0.16),
+    0,
+  )
   pick.visible = t >= 49.65 && t < 53.52
   buckets[0].visible = t >= 27 && t < 28.73
   buckets[1].visible = t >= 31.8 && t < 33.75
   buckets.forEach((bucket, i) => {
     const at = i ? 33 : 28,
       tilt = pulse(t, at - 0.38, at + 0.33, 0.3)
-    bucket.rotation.set(1.22, 0, tilt * 0.94)
-    const top = bucket.getWorldPosition(new T.Vector3()),
-      bottom = new T.Vector3(i ? 1 : -2, -0.27, 0)
-    const stream = pours[i],
-      length = top.distanceTo(bottom)
-    stream.visible = tilt > 0
-    stream.position.lerpVectors(top, bottom, 0.5)
-    stream.scale.set(0.21 * tilt, length, 0.21 * tilt)
-    stream.quaternion.setFromUnitVectors(
-      new T.Vector3(0, 1, 0),
-      top.sub(bottom).normalize(),
-    )
+    // Vanilla placement: tip the bucket and set the source in its cell.
+    // Do not stretch a solid beam from the hand into the ground.
+    bucket.rotation.set(1.24, 0.24, tilt * (i ? -1 : 1))
   })
   const breath = 0.01 * sin(t * 2.4)
   hand.visible = !third
   // Attach the tool's grip point to the fist, rotating the head around it.
   hand.position.set(0.39 - 0.08 * hit, -0.645 + 0.065 * hit + breath, -0.02)
   hand.rotation.set(1.86 + 0.25 * hit, 0.225 + 0.1 * hit, 0, 'YXZ')
-  pick.scale.setScalar(0.027)
-  pick.rotation.set(0.05, -0.16, 0.94 + 1.01 * hit)
-  pick.position.set(0, -0.69, 0).applyEuler(hand.rotation).add(hand.position)
+  // The handle is parented to the wrist, including during the backswing.
+  const swing = new T.Euler(0.05, -0.28, 0.96 + hit * 0.93)
+  pick.quaternion
+    .copy(hand.quaternion)
+    .invert()
+    .multiply(new T.Quaternion().setFromEuler(swing))
   steve.root.visible = third
   steve.root.position.set(-0.42, 0, 2.52)
   steve.root.rotation.y = PI - 0.1
@@ -839,6 +709,15 @@ function animate(t) {
       'YXZ',
     )
   }
+  // Cut to the drain for the pause between the water and lava lines.
+  // Aim down the reflected sightline to Herobrine as he changes sides.
+  if (t >= 29.7 && t < 31.25) {
+    const q = ramp(t, 29.7, 31.25)
+    hand.visible = false
+    camera.position.set(-2.03 - 0.16 * q, 1.25, 1.55 + 0.2 * q)
+    camera.fov = 40
+    camera.lookAt(-1.47 + 0.34 * q, -0.1, 0.03)
+  }
   camera.updateProjectionMatrix()
   renderer.render(scene, camera)
 }
@@ -874,7 +753,7 @@ function draw(frame, exporting = false) {
     )
   }
   if (exporting === 'canvas') return output
-  return output.toDataURL('image/jpeg', 0.95).split(',')[1]
+  return output.toDataURL('image/png').split(',')[1]
 }
 window.size = (w) => {
   renderer.setSize(w, (w * 16) / 9, false)
@@ -890,11 +769,11 @@ export function cover() {
   camera.updateProjectionMatrix()
   camera.position.set(-0.7, 1.45, 3.06)
   camera.lookAt(-0.45, 1.02, 0)
-  hero.root.position.set(0.28, 0.24, -0.92)
+  hero.root.position.set(0.28, 0, -0.92)
   hero.root.rotation.y = -0.48
   hero.head.rotation.set(0.14, 0.26, -0.09)
   hero.arms[0].rotation.x = -0.86
-  steve.root.position.set(-1.27, 0.24, -0.92)
+  steve.root.position.set(-1.27, 0, -0.92)
   steve.root.rotation.y = 0.5
   steve.head.rotation.set(0.17, -0.23, 0.08)
   steve.arms[1].rotation.x = -1

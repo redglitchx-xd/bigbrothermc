@@ -24,13 +24,50 @@ async function render() {
     server.listen(0, '127.0.0.1')
     await once(server, 'listening')
     const page = await browser.newPage()
-    page.on('pageerror', console.error)
+    const errors = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text())
+    })
     await page.goto(`http://127.0.0.1:${server.address().port}/`)
     await page.waitForSelector('#loading', { state: 'hidden' })
     await page.evaluate((w) => window.size(w), width)
     if (test) {
       const sample = (i) => page.evaluate((i) => window.draw(i, true), i)
       const first = await sample(0)
+      const mirror = await sample(1800)
+      // Guard against swapped ears and missing outer sleeves on both rigs.
+      const rig = await page.evaluate(async () => {
+        const { skinBox, part } = await import('./models.js')
+        const T = await import('three')
+        const uv = skinBox(0, 0, 8, 8, 8).attributes.uv
+        const arm = part(
+          new T.Group(),
+          new T.MeshLambertMaterial(),
+          0,
+          0,
+          0,
+          40,
+          16,
+          4,
+          12,
+          4,
+        )
+        const outer = arm.children[1]
+        return {
+          headOrigins: [0, 1, 2, 3, 4, 5].map((face) => uv.getX(face * 4) * 64),
+          sleeveOrigin: [
+            outer.geometry.attributes.uv.getX(16) * 64,
+            64 - outer.geometry.attributes.uv.getY(16) * 64,
+          ],
+          sleeveWidth: outer.geometry.parameters.width * 16,
+        }
+      })
+      assert.deepEqual(rig, {
+        headOrigins: [16, 0, 8, 16, 8, 24],
+        sleeveOrigin: [44, 36],
+        sleeveWidth: 4.5,
+      })
       assert.deepEqual(
         await page.evaluate(() => [
           document.querySelector('canvas').width,
@@ -39,7 +76,9 @@ async function render() {
         [width, (width * 16) / 9],
       )
       assert.ok(first.length > 2000)
-      for (const i of [810, 1170, 1680, 2000, 2450, 3060, 3140, 3220, 3599])
+      for (const i of [
+        810, 1170, 1680, 1800, 2000, 2450, 3060, 3140, 3220, 3599,
+      ])
         assert.notEqual(await sample(i), first)
       assert.equal(
         await sample(0),
@@ -55,10 +94,16 @@ async function render() {
         await page.locator('#caption').textContent(),
         'Having a little trouble?',
       )
+      assert.equal(
+        await sample(1800),
+        mirror,
+        'Reflection changed after seeking',
+      )
+      assert.deepEqual(errors, [])
       console.log('WebGL scene, seek, captions and repeat rendering passed')
       return
     }
-    fs.rmSync('twilight.json', { force: true })
+    fs.rmSync('remaster.json', { force: true })
     enc = spawn(
       'ffmpeg',
       [
@@ -70,7 +115,7 @@ async function render() {
         '-framerate',
         '60',
         '-vcodec',
-        'mjpeg',
+        'png',
         '-i',
         '-',
         '-i',
@@ -80,16 +125,16 @@ async function render() {
         '-threads',
         '2',
         '-preset',
-        'veryfast',
+        'medium',
         '-crf',
-        '18',
+        '15',
         '-pix_fmt',
         'yuv420p',
         '-c:a',
         'copy',
         '-movflags',
         '+faststart',
-        'twilight.mp4',
+        'remaster.mp4',
       ],
       { stdio: ['pipe', 'inherit', 'inherit'] },
     )
@@ -101,6 +146,7 @@ async function render() {
         await page.evaluate((i) => window.draw(i, true), i),
         'base64',
       )
+      if (errors.length) throw Error(errors.join('\n'))
       if (enc.exitCode !== null)
         throw Error('FFmpeg exited before render finished')
       if (!enc.stdin.write(buf)) await once(enc.stdin, 'drain')
