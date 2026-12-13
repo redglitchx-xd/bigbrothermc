@@ -1,0 +1,43 @@
+name: Render and release episode
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scene.js
+      - textures/**
+      - mix.m4a
+      - render.cjs
+      - .github/workflows/film.yml
+permissions:
+  contents: write
+concurrency:
+  group: film-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libnss3
+      - run: npm ci
+      - run: npm test
+      - run: npm run render
+        env:
+          WIDTH: '1920'
+          FFPROBE: ffprobe
+      - name: Publish verified MP4
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "episode-01-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --target "$GITHUB_SHA" --title 'The Cobblestone Generator · 1080p60' \
+            --notes 'One minute of Three.js animation. H.264, AAC, 3,600 frames.' \
+            generator.mp4 ready.json
