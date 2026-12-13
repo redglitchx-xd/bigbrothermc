@@ -36,6 +36,17 @@ async function render() {
       const sample = (i) => page.evaluate((i) => window.draw(i, true), i)
       const first = await sample(0)
       const mirror = await sample(1800)
+      const ending = await sample(3599)
+      await page.evaluate(() => window.draw(3480))
+      assert.equal(
+        await page.locator('#caption').textContent(),
+        'Oops. Winter biome.',
+      )
+      assert.equal(
+        await sample(3599),
+        ending,
+        'Torch and snowfall must be seekable',
+      )
       // Guard against swapped ears and missing outer sleeves on both rigs.
       const rig = await page.evaluate(async () => {
         const { skinBox, part } = await import('./models.js')
@@ -103,7 +114,7 @@ async function render() {
       console.log('WebGL scene, seek, captions and repeat rendering passed')
       return
     }
-    fs.rmSync('remaster.json', { force: true })
+    fs.rmSync('winter.json', { force: true })
     enc = spawn(
       'ffmpeg',
       [
@@ -134,7 +145,7 @@ async function render() {
         'copy',
         '-movflags',
         '+faststart',
-        'remaster.mp4',
+        'winter.mp4',
       ],
       { stdio: ['pipe', 'inherit', 'inherit'] },
     )

@@ -34,32 +34,32 @@ export function subtitle(line) {
     for (let n = start + 1; n <= words.length; n++) {
       const text = words.slice(start, n).join(' '),
         size = measure(text)
-      if (size > 102) break
+      if (size > 120) break
       const rest = wrap(n),
-        cost = (102 - size) ** 2 + rest.cost
+        cost = (120 - size) ** 2 + rest.cost
       if (cost < best.cost) best = { cost, rows: [text, ...rest.rows] }
     }
     return best
   }
   const { rows } = wrap(0)
-  const ctx = surface(108, rows.length * 11 + 2)
+  const ctx = surface(126, rows.length * 11 + 2)
   rows.forEach((text, i) => {
-    let left = Math.round((108 - measure(text)) / 2)
+    let left = Math.round((126 - measure(text)) / 2)
     for (const c of text) {
       const { x, y, width } = glyph(c)
       ctx.drawImage(atlas, x, y, 8, 8, left, 2 + i * 11, 8, 8)
       left += width + 1
     }
   })
-  const mask = surface(108, ctx.canvas.height)
+  const mask = surface(126, ctx.canvas.height)
   for (let x = -1; x <= 1; x++)
     for (let y = -1; y <= 2; y++) mask.drawImage(ctx.canvas, x, y)
   mask.globalCompositeOperation = 'source-in'
   mask.fillStyle = '#150e12'
-  mask.fillRect(0, 0, 108, mask.canvas.height)
+  mask.fillRect(0, 0, 126, mask.canvas.height)
   ctx.globalCompositeOperation = 'source-in'
   ctx.fillStyle = line[2] ? '#9af9ff' : '#ffffff'
-  ctx.fillRect(0, 0, 108, ctx.canvas.height)
+  ctx.fillRect(0, 0, 126, ctx.canvas.height)
   mask.globalCompositeOperation = 'source-over'
   mask.drawImage(ctx.canvas, 0, 0)
   cache.set(line, mask.canvas)

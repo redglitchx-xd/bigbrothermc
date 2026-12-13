@@ -1,7 +1,7 @@
 import * as T from 'three'
 // Sunset follows the same direction as the key light. Use screen-independent
 // angular coordinates so a turn or a change in lens never moves the sun.
-export function twilight(scene, renderer, sun, leaf, plants, lava) {
+export function twilight(scene, renderer, sun, leaves, plants, lava) {
   const time = { value: 0 },
     direction = { value: new T.Vector3() }
   const sky = new T.Mesh(
@@ -38,7 +38,7 @@ export function twilight(scene, renderer, sun, leaf, plants, lava) {
   sky.frustumCulled = false
   scene.add(sky)
   // Move shared vertices in world space, rather than shifting whole trees.
-  for (const mat of [leaf, ...plants]) {
+  for (const mat of [...leaves, ...plants]) {
     mat.onBeforeCompile = (s) => {
       s.uniforms.time = time
       s.vertexShader =
@@ -48,10 +48,11 @@ export function twilight(scene, renderer, sun, leaf, plants, lava) {
           `#include <begin_vertex>
    vec3 p=(instanceMatrix*vec4(position,1.)).xyz;
    float w=sin(time*1.72+p.x*.85+p.z*.45)+.38*sin(time*3.2+p.y*1.7);
-   transformed+=transpose(mat3(instanceMatrix))*vec3(w*${mat === leaf ? '.044' : 'uv.y*.092'},0.,0.);`,
+   transformed+=transpose(mat3(instanceMatrix))*vec3(w*${leaves.includes(mat) ? '.044' : 'uv.y*.092'},0.,0.);`,
         )
     }
-    mat.customProgramCacheKey = () => (mat === leaf ? 'oakWind' : 'meadowWind')
+    mat.customProgramCacheKey = () =>
+      leaves.includes(mat) ? 'oakWind' : 'meadowWind'
   }
   lava.onBeforeCompile = (s) => {
     s.uniforms.time = time

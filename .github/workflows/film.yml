@@ -6,6 +6,8 @@ on:
     paths:
       - scene.js
       - twilight.js
+      - winter.js
+      - walk.js
       - models.js
       - reflection.js
       - captions.js
@@ -43,6 +45,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "episode-01-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
-            --target "$GITHUB_SHA" --title 'The Cobblestone Generator · Twilight remaster · 1080×1920 60 fps' \
+            --target "$GITHUB_SHA" --title 'The Cobblestone Generator · Winter edition · 1080×1920 60 fps' \
             --notes 'One minute of Three.js animation. H.264, AAC, 3,600 frames.' \
-            remaster.mp4 remaster.json
+            winter.mp4 winter.json

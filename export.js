@@ -14,16 +14,16 @@ import { output } from './scene.js'
 
 export async function exportVideo(progress) {
   // Prefer the verified local render when present. Never use it for preview playback.
-  const file = await fetch('remaster.mp4', { method: 'HEAD' })
+  const file = await fetch('winter.mp4', { method: 'HEAD' })
   const ready = file.ok
-    ? await fetch('remaster.json', { cache: 'no-store' })
+    ? await fetch('winter.json', { cache: 'no-store' })
     : null
   if (
     ready?.ok &&
     file.headers.get('content-type')?.includes('video/mp4') &&
     Number(file.headers.get('content-length')) === (await ready.json()).bytes
   ) {
-    download('remaster.mp4')
+    download('winter.mp4')
     return
   }
   const options = {
@@ -80,6 +80,6 @@ export async function exportVideo(progress) {
 function download(href) {
   const a = document.createElement('a')
   a.href = href
-  a.download = 'BigBrotherMC-Remaster.mp4'
+  a.download = 'BigBrotherMC-Winter.mp4'
   a.click()
 }
