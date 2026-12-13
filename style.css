@@ -1,0 +1,352 @@
+/* Layout review guided by Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. */
+@font-face {
+  font-family: Jersey;
+  src: url(node_modules/@fontsource/jersey-10/files/jersey-10-latin-400-normal.woff2);
+}
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --accent: #bee297;
+  --line: #ffffff19;
+  --secondary: #bbbeba;
+  --muted: #9da19b;
+}
+body {
+  margin: 0;
+  background: #141615;
+  color: #f7f5ee;
+  font:
+    16px system-ui,
+    sans-serif;
+}
+header,
+.row,
+.brand,
+button {
+  display: flex;
+  align-items: center;
+}
+header {
+  height: 72px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: 0 5vw;
+}
+.brand {
+  font: 32px Jersey;
+}
+.brand b {
+  font-weight: 400;
+  color: var(--accent);
+}
+.block {
+  position: relative;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.46em;
+  filter: drop-shadow(2px 3px #060810);
+  image-rendering: pixelated;
+}
+.block:before,
+.block:after,
+.block i {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: center/100% 100% url(textures/grass_block_side.png);
+  background-blend-mode: multiply;
+}
+.block:before {
+  transform: translate(-24%, 14%) skewY(27deg) scale(0.49, 0.58);
+}
+.block:after {
+  transform: translate(24%, 14%) skewY(-27deg) scale(0.49, 0.58);
+  filter: brightness(0.65);
+}
+.block i {
+  background: #90e34e center/cover url(textures/grass_block_top.png);
+  background-blend-mode: multiply;
+  transform: translateY(-27%) scale(0.7, 0.35) rotate(45deg);
+}
+button {
+  border: 0;
+  background: none;
+  color: var(--secondary);
+  height: 40px;
+  min-width: 36px;
+  justify-content: center;
+  padding: 0 8px;
+  gap: 8px;
+  font: 500 14px system-ui;
+  cursor: pointer;
+  border-radius: 8px;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+button svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+button:hover {
+  background: #ffffff10;
+  color: white;
+}
+button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+#export {
+  border: 1px solid #ffffff24;
+  padding: 0 16px;
+  color: inherit;
+}
+main {
+  --width: min(41vw, calc((100svh - 124px) * 0.5625));
+  display: grid;
+  grid-template-columns: minmax(336px, 456px) var(--width);
+  column-gap: clamp(40px, 8vw, 128px);
+  justify-content: center;
+  align-content: center;
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  height: calc(100svh - 72px);
+  min-height: calc(100svh - 72px);
+  padding: 24px 32px;
+}
+.intro {
+  grid-area: 1/1;
+  align-self: end;
+  transform: translateY(72px);
+}
+.episode {
+  color: var(--secondary);
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+h1 {
+  font: 400 clamp(64px, min(8vw, 10vh), 112px)/0.84 Jersey;
+  margin: 0 0 40px;
+}
+/* Three material swatches in the channel's actual order. */
+.channel {
+  display: flex;
+  margin-bottom: 24px;
+  align-items: center;
+  gap: 4px;
+}
+.channel i {
+  width: 32px;
+  height: 32px;
+  background: white url(textures/cobblestone.png) left top/cover;
+  image-rendering: pixelated;
+  background-blend-mode: multiply;
+}
+.channel i:first-child {
+  background: #62b8ff url(textures/water_still.png) left top/100% auto;
+  background-blend-mode: multiply;
+}
+.channel i:last-child {
+  background: url(textures/lava_still.png) left top/100% auto;
+}
+.frame {
+  display: contents;
+}
+section {
+  grid-area: 1/2/4/3;
+  position: relative;
+  aspect-ratio: 9/16;
+  align-self: center;
+  width: 100%;
+  cursor: pointer;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #080908;
+  outline: 1px solid var(--line);
+}
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+#caption {
+  position: absolute;
+  width: 82.895%;
+  left: 6.58%;
+  bottom: 25.5%;
+  pointer-events: none;
+}
+#caption canvas {
+  height: auto;
+}
+#loading {
+  position: absolute;
+  inset: 48% 0 auto;
+  text-align: center;
+}
+#controls {
+  grid-area: 2/1;
+  align-self: start;
+  transform: translateY(72px);
+}
+.row {
+  gap: 4px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+#play {
+  background: var(--accent);
+  color: #172215;
+  width: 96px;
+  margin-right: 4px;
+}
+#play:hover {
+  background: #d7f7b7;
+}
+.fps {
+  margin-left: auto;
+  font-size: 12px;
+}
+.fps,
+.dim {
+  color: var(--muted);
+}
+#cc[aria-pressed='true'] {
+  color: var(--accent);
+}
+#seek {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin: 8px 0 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  background: linear-gradient(
+    to right,
+    var(--accent) var(--p, 0%),
+    #414540 var(--p, 0%)
+  );
+}
+#seek::-webkit-slider-thumb {
+  appearance: none;
+  background: var(--accent);
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+#seek::-moz-range-thumb {
+  background: var(--accent);
+  width: 12px;
+  height: 12px;
+  border: none;
+  border-radius: 2px;
+}
+#status {
+  grid-area: 3/1;
+  transform: translateY(72px);
+  font-size: 14px;
+  color: var(--secondary);
+}
+#player:fullscreen,
+#player.expanded {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  background: #0c0e0c;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+:is(:fullscreen, .expanded) section {
+  width: min(100vw, calc((100dvh - 96px) * 0.5625));
+  border-radius: 0;
+}
+:is(:fullscreen, .expanded) #controls {
+  width: min(100%, 480px);
+  align-self: center;
+  transform: none;
+  padding: 8px 12px;
+}
+@media (max-width: 860px), (max-height: 620px) {
+  header {
+    height: 56px;
+    padding: 0 16px;
+  }
+  .brand {
+    font-size: 25px;
+  }
+  #export {
+    height: 36px;
+    font-size: 13px;
+    padding: 0 12px;
+  }
+  main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(100%, 460px);
+    padding: 12px;
+    margin: auto;
+    min-height: 0;
+    height: auto;
+  }
+  .intro,
+  #controls,
+  #status {
+    transform: none;
+  }
+  .intro {
+    width: 100%;
+    align-self: auto;
+  }
+  .episode {
+    font-size: 13px;
+    margin: 0;
+  }
+  h1 {
+    font-size: clamp(24px, 7.2vw, 36px);
+    margin: 4px 0 12px;
+    line-height: 1;
+  }
+  br,
+  .channel,
+  .fps {
+    display: none;
+  }
+  section {
+    width: min(100%, max(288px, calc((100svh - 228px) * 0.5625)));
+    border-radius: 8px;
+  }
+  #controls {
+    width: 100%;
+    padding: 8px 0;
+  }
+  #play {
+    width: 80px;
+  }
+  .row {
+    gap: 0;
+  }
+  .time {
+    font-size: 13px;
+    margin-right: auto;
+  }
+  #seek {
+    margin-bottom: 16px;
+  }
+  #status {
+    margin: 0;
+  }
+}
