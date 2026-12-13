@@ -35,6 +35,7 @@ async function render() {
     if (test) {
       const sample = (i) => page.evaluate((i) => window.draw(i, true), i)
       const first = await sample(0)
+      const lake = await sample(120)
       const mirror = await sample(1800)
       const ending = await sample(3599)
       await page.evaluate(() => window.draw(3480))
@@ -110,6 +111,7 @@ async function render() {
         mirror,
         'Reflection changed after seeking',
       )
+      assert.equal(await sample(120), lake, 'Lake changed after seeking')
       assert.deepEqual(errors, [])
       console.log('WebGL scene, seek, captions and repeat rendering passed')
       return

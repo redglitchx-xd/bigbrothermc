@@ -1,7 +1,7 @@
 import { winter } from './winter.js'
 import { gait } from './walk.js'
 import { part, heldItem } from './models.js'
-import { waterSurface } from './reflection.js'
+import { waterSurface, frozenLake } from './reflection.js'
 import { effects } from './effects.js'
 import { twilight, valleyMist } from './twilight.js'
 import { subtitle } from './captions.js'
@@ -15,6 +15,8 @@ const canvas = document.querySelector('canvas'),
 const scene = new T.Scene(),
   camera = new T.PerspectiveCamera(84, 9 / 16, 0.02, 155)
 scene.add(camera)
+// Only the POV camera sees reflection overlays. Virtual cameras stay on layer 0.
+camera.layers.enable(1)
 const { sin, cos, PI } = Math,
   clamp = (x) => Math.max(0, Math.min(1, x)),
   smooth = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x))
@@ -88,16 +90,17 @@ renderer.shadowMap.autoUpdate = true
 renderer.shadowMap.needsUpdate = true
 sun.castShadow = true
 Object.assign(sun.shadow.camera, {
-  left: -12,
-  right: 12,
-  bottom: -12,
-  top: 12,
+  left: -18,
+  right: 18,
+  bottom: -14,
+  top: 14,
   near: 0.1,
-  far: 54,
+  far: 86,
 })
-sun.shadow.mapSize.set(1536, 1536)
+sun.shadow.camera.updateProjectionMatrix()
+sun.shadow.mapSize.set(2048, 2048)
 sun.shadow.normalBias = 0.024
-sun.shadow.bias = -0.00035
+sun.shadow.bias = -0.00012
 // Batch exposed voxel faces by material.
 const batches = new Map(),
   dummy = new T.Object3D()
@@ -324,9 +327,10 @@ for (const [mat, ms] of batches) {
       mat === side
     obj.castShadow =
       [crown, leaf, log, side, fir, bark, powder].includes(mat) &&
-      list.some((m) => Math.hypot(m.elements[12], m.elements[14]) < 13)
+      list.some((m) => Math.hypot(m.elements[12], m.elements[14] + 9) < 27)
   }
 }
+frozenLake(scene, batches.get(ice), tex.ice)
 const landscapeMaterials = [...batches.keys()]
 batches.clear()
 // Recessed channel, with a deeper drain immediately downstream of the water.
@@ -496,30 +500,6 @@ for (const actor of [hero, steve]) {
   shadow.rotation.x = -PI / 2
   shadow.scale.set(1.74, 1.34, 1)
   actor.shadow = shadow
-  const cast = shadow.clone()
-  cast.material = shadow.material.clone()
-  cast.material.opacity = 0.09
-  // Cut the shadow out of the open channel, rather than floating over the fluid.
-  cast.material.onBeforeCompile = (s) => {
-    s.vertexShader =
-      'varying vec3 world;\n' +
-      s.vertexShader.replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
-    world=(modelMatrix*vec4(position,1.)).xyz;`,
-      )
-    s.fragmentShader =
-      'varying vec3 world;\n' +
-      s.fragmentShader.replace(
-        '#include <opaque_fragment>',
-        `if(abs(world.z)<.5&&abs(world.x+.5)<2.)discard;
-    #include <opaque_fragment>`,
-      )
-  }
-  cast.scale.set(1.7, 5.2, 1)
-  cast.position.y = 0.006
-  scene.add(cast)
-  actor.cast = cast
 }
 const debris = Array.from({ length: 28 }, () =>
   box(cobble, 0, 0, 0, 0.08, 0.08, 0.08),
@@ -938,15 +918,6 @@ function animate(t) {
     camera.fov = 40
     camera.lookAt(-1.47 + 0.34 * q, -0.1, 0.03)
   }
-  for (const actor of [hero, steve]) {
-    actor.cast.visible = actor.root.visible
-    actor.cast.position.set(
-      actor.root.position.x + 0.19,
-      0.006,
-      actor.root.position.z + 1.24,
-    )
-    actor.cast.rotation.z = 0.15
-  }
   camera.updateProjectionMatrix()
   renderer.render(scene, camera)
 }
@@ -998,6 +969,7 @@ export function cover() {
   camera.updateProjectionMatrix()
   camera.position.set(-0.7, 1.45, 3.06)
   camera.lookAt(-0.45, 1.02, 0)
+  hero.shadow.position.y = 0.009
   hero.root.position.set(0.28, 0, -0.92)
   hero.root.rotation.y = -0.48
   hero.head.rotation.set(0.14, 0.26, -0.09)
@@ -1006,7 +978,6 @@ export function cover() {
   steve.root.rotation.y = 0.5
   steve.head.rotation.set(0.17, -0.23, 0.08)
   steve.arms[1].rotation.x = -1
-  hero.cast.visible = steve.cast.visible = false
   details(0)
   sidePick.visible = false
   season(0, 0)

@@ -1,4 +1,4 @@
-import { PlaneGeometry } from 'three'
+import { BufferGeometry, Float32BufferAttribute, PlaneGeometry } from 'three'
 import { Reflector } from './node_modules/three/examples/jsm/objects/Reflector.js'
 
 // One horizontal mirror pass for a contiguous body of water. The oblique
@@ -34,6 +34,7 @@ export function waterSurface(scene) {
     }`,
     },
   })
+  surface.layers.set(1)
   surface.rotation.x = -Math.PI / 2
   surface.material.transparent = true
   surface.material.depthWrite = false
@@ -45,4 +46,78 @@ export function waterSurface(scene) {
     surface.scale.x = xMax - xMin
     surface.material.uniforms.seconds.value = seconds
   }
+}
+
+// A single planar pass for all lake tiles. The base Lambert ice stays opaque
+// and receives directional shadows. Only the soft reflection is blended on top.
+export function frozenLake(scene, cells, iceMap) {
+  const positions = []
+  for (const matrix of cells) {
+    const [x, , z] = matrix.elements.slice(12, 15)
+    // Local XY becomes world XZ after rotating the reflector horizontal.
+    // Exclude the distant river; keep the lake's actual stepped shoreline.
+    if (z < -21) continue
+    for (const [a, b] of [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, -1],
+      [1, 1],
+      [-1, 1],
+    ]) {
+      positions.push(x + a * 0.5, -z + b * 0.5, 0)
+    }
+  }
+  const geometry = new BufferGeometry()
+  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3))
+  const surface = new Reflector(geometry, {
+    textureWidth: 288,
+    textureHeight: 512,
+    multisample: 0,
+    clipBias: 0.001,
+    shader: {
+      ...Reflector.ReflectorShader,
+      uniforms: {
+        ...Reflector.ReflectorShader.uniforms,
+        frost: { value: null },
+      },
+      vertexShader: `uniform mat4 textureMatrix;
+        varying vec4 projected;
+        varying vec3 world;
+        void main(){
+          projected=textureMatrix*vec4(position,1.);
+          world=(modelMatrix*vec4(position,1.)).xyz;
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        }`,
+      fragmentShader: `uniform sampler2D tDiffuse, frost;
+        varying vec4 projected;
+        varying vec3 world;
+        void main(){
+          vec2 uv=projected.xy/projected.w;
+          vec2 stepUV=1.35/vec2(textureSize(tDiffuse,0));
+          vec3 reflected=texture2D(tDiffuse,uv).rgb*4.;
+          reflected+=texture2D(tDiffuse,uv+stepUV).rgb;
+          reflected+=texture2D(tDiffuse,uv-stepUV).rgb;
+          reflected+=texture2D(tDiffuse,uv+vec2(stepUV.x,-stepUV.y)).rgb;
+          reflected+=texture2D(tDiffuse,uv+vec2(-stepUV.x,stepUV.y)).rgb;
+          float grain=texture2D(frost,fract(vec2(world.x,-world.z)+.5)).g;
+          float grazing=1.-abs(normalize(cameraPosition-world).y);
+          float strength=mix(.25,.35,clamp(grazing*grazing-.32*grain,0.,1.));
+          gl_FragColor=vec4(reflected*.125,strength);
+          #include <colorspace_fragment>
+        }`,
+    },
+  })
+  surface.material.uniforms.frost.value = iceMap
+  surface.layers.set(1)
+  surface.rotation.x = -Math.PI / 2
+  surface.renderOrder = 2
+  Object.assign(surface.material, {
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
+  })
+  scene.add(surface)
 }

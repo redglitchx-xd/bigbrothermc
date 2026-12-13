@@ -67,7 +67,7 @@ export function twilight(scene, renderer, sun, leaves, plants, lava) {
   return (t) => {
     time.value = t
     direction.value.set(-0.175, 0.344 - (0.102 * t) / 60, -1).normalize()
-    sun.position.copy(direction.value).multiplyScalar(22)
+    sun.position.copy(direction.value).multiplyScalar(40)
     sun.intensity = 3.95 - t * 0.01
     // The woodland and character shadows track the sun on every frame.
     if (!sun.shadow.map) renderer.shadowMap.needsUpdate = true
