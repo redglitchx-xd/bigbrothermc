@@ -79,7 +79,7 @@ mirror.material.fragmentShader =
   'uniform float insert;\n' +
   mirror.material.fragmentShader.replace(
     'reflected*.125,strength',
-    'reflected*.125,mix(strength,.89,insert)',
+    'reflected*.125,mix(strength*(1.-insert),.94,smoothstep(2.3,5.8,reflected.r))',
   )
 mirror.material.needsUpdate = true
 const reflectionEyes = [-0.125, 0.125].map((dx) => {
@@ -217,7 +217,9 @@ for (let x = -5; x <= 5; x++)
         Math.max(0, 1 - z) * 0.47 +
         0.48 * cos(x * 1.53 + z * 0.7),
     )
-    const summit = Math.max(top, Math.abs(x) <= 3 ? 4 : 1)
+    const summit =
+      Math.max(top, Math.abs(x) <= 3 ? 4 : 1) +
+      (z === 2 && (x === -2 || x === 3) ? 1 : 0)
     for (let y = 0; y < summit; y++) {
       if (Math.abs(x) < 3 && z > -4 && z < 2 && y < 3) continue
       if (z === 2 && Math.abs(x) < 3 && y < 3) {
@@ -231,12 +233,20 @@ for (let x = -5; x <= 5; x++)
       if (z === 2 && ((x === 0 && y < 2) || (x === 1 && y === 1))) continue
       block(y < 2 && z < 2 ? stone : dirt, x, y + 0.5, z)
     }
-    block(snow, x, summit + 0.08, z, 1, 0.16, 1)
+    const cap = z === 2 ? 0.125 * (1 + Math.abs(x % 3)) : 0.16
+    block(snow, x, summit + cap / 2, z, 1, cap, 1)
   }
 for (let z = 1; z >= -3; z--)
   for (let x of [0, -1, 1, -2, 2])
     for (let y of [1, 0, 2])
-      dig.push(block(z === 1 ? dirt : stone, x, y + 0.5, z))
+      dig.push(
+        block(
+          z === 1 && y + (x === 1 || x === -2 ? 0 : 1) > 0 ? dirt : stone,
+          x,
+          y + 0.5,
+          z,
+        ),
+      )
 for (let x = -2; x <= 2; x++)
   for (let z = -3; z <= 1; z++) block(stone, x, -0.485, z)
 for (let x = -6; x <= 6; x++)
@@ -262,10 +272,15 @@ for (const [x, z, n] of [
   for (let k = 0; k < n; k++) block(k ? dirt : stone, x, k + 0.5, z)
   block(snow, x, n + 0.105, z, 1, 0.21, 1)
 }
-for (let x = -3; x <= 3; x++) {
-  const y = 4 + (Math.abs(x) === 3 ? 1 : 0)
-  if (y === 5) block(dirt, x, 4.5, 2)
-  block(snow, x, y + 0.15, 2.24, 1, 0.3, 0.88)
+// Irregular snow shelf above the door, with a low stone seam on the right.
+for (const [x, y] of [
+  [-2, 3],
+  [-1, 3],
+  [2, 2],
+  [2, 1],
+]) {
+  block(y === 3 ? dirt : stone, x, y + 0.5, 3)
+  if (y !== 1) block(snow, x, y + 1.1, 3, 1, 0.2, 1)
 }
 function setProp(a, t) {
   furnishings.push([a, t])
@@ -931,7 +946,11 @@ function frame(t) {
   particles.forEach((o, i) => {
     o.visible = age < 0.43
     o.material =
-      impact < 90 ? rock.material : impact > 120 || impact < 103 ? dirt : stone
+      impact < 90
+        ? rock.material
+        : impact > 120
+          ? dirt
+          : dig[digTimes.indexOf(impact)].material
     o.position
       .copy(origin)
       .add(
@@ -943,16 +962,16 @@ function frame(t) {
       )
     o.scale.setScalar(0.079 * (1 - R(impact + 0.16, impact + 0.43)))
   })
-  insert.value = P(77.12, 79.24, 0.34)
+  insert.value = R(77.03, 77.47) - R(77.53, 78.25) - 0.34 * P(77.6, 78.99, 0.6)
   const reveal = t >= 77.12 && t < 79.61
   // First a glint, then a silhouette in the same reflection pass.
   mirror.camera.layers.disable(4)
-  if (t >= 77.78 && reveal) mirror.camera.layers.enable(4)
+  if (t >= 77.5 && reveal) mirror.camera.layers.enable(4)
   H.root.traverse((o) => o.layers.set(reveal ? 4 : 0))
   reflectionEyes.forEach((o) => {
-    o.visible = reveal && t < 77.78
+    o.visible = reveal && t < 77.5
     o.layers.set(3)
-    o.scale.x = 0.175 * R(77.12, 77.7)
+    o.scale.x = 0.175 * R(77.12, 77.46)
   })
   if (t >= 88.4 && t < 92) {
     const u = R(88.4, 92)
