@@ -1,3 +1,6 @@
+import { model } from './props.js'
+import { horizon } from './horizon.js'
+import { articulate, settle } from './motion.js'
 import * as T from 'three'
 import { stage } from '../scene.js'
 import { heldItem } from '../models.js'
@@ -37,7 +40,7 @@ const { sin, cos, PI } = Math,
   rand = T.MathUtils.seededRandom
 const lines = await (await fetch('episode2/lines.json')).json()
 await Promise.all(
-  'diamond_pickaxe lantern red_bed_head_up red_bed_foot_up blue_bed_head_up blue_bed_foot_up red_wool blue_wool oak_door_top oak_door_bottom glass furnace_front_on furnace_side furnace_top crafting_table_front crafting_table_side crafting_table_top'
+  'diamond_pickaxe red_wool blue_wool oak_door_top oak_door_bottom glass furnace_front_on furnace_side furnace_top crafting_table_front crafting_table_side crafting_table_top'
     .split(' ')
     .map(async (n) => {
       let t = (tex[n] = await new T.TextureLoader().loadAsync(
@@ -48,26 +51,42 @@ await Promise.all(
     }),
 )
 window.draw(3599)
-const fast = location.search.includes('draft'),
-  canvas = renderer.domElement
-if (fast) renderer.shadowMap.enabled = false
+const canvas = renderer.domElement
+renderer.shadowMap.enabled = true
+renderer.shadowMap.type = T.PCFSoftShadowMap
+const joints = articulate(H),
+  wrist = joints.elbows[0]
+const beds = await Promise.all(
+  ['blue_bed_head', 'blue_bed_foot', 'red_bed_head', 'red_bed_foot'].map(model),
+)
 // Camera-facing kick from the snowy ground separates dark silhouettes.
 const rim = new T.DirectionalLight(0x9dceff, 0.58)
 rim.position.set(3, 4, 3)
-scene.add(rim)
+scene.add(rim, sun.target)
+sun.target.position.set(-3, 0, -12)
 // Separate reflection-only eyes for the low ice insert; they never appear in the direct view.
 const mirror = scene.children.find(
   (o) => o.isReflector && o.material.uniforms.frost,
 )
 mirror.camera.layers.enable(3)
+// Keep emissive eyes legible during the ice insert without making the ice a mirror.
+const insert = { value: 0 }
+mirror.material.uniforms.insert = insert
+mirror.material.fragmentShader =
+  'uniform float insert;\n' +
+  mirror.material.fragmentShader.replace(
+    'reflected*.125,strength',
+    'reflected*.125,mix(strength,.94,insert*smoothstep(2.3,5.8,reflected.r))',
+  )
+mirror.material.needsUpdate = true
 const reflectionEyes = [-0.125, 0.125].map((dx) => {
   const eye = box(
-    new T.MeshBasicMaterial({ color: 0xffffff }),
+    new T.MeshBasicMaterial({ color: new T.Color(4, 4, 4), fog: false }),
     dx,
     1.72,
     0.27,
     0.15,
-    0.093,
+    0.125,
     0.012,
     H.root,
   )
@@ -85,10 +104,10 @@ sky.material.fragmentShader =
   sky.material.fragmentShader.replace(
     'gl_FragColor=vec4(c,1.);',
     `vec2 moon=abs(d.xy-vec2(-.15,.34));
- vec3 blue=mix(vec3(.108,.178,.315),vec3(.004,.009,.046),smoothstep(.0,.6,y));
+ vec3 blue=mix(vec3(.019,.045,.119),vec3(.001,.002,.018),smoothstep(.0,.6,y));
  if(hash(floor(cell))>.987 && length(fract(cell)-.5)<.115)blue+=.61*smoothstep(.08,.32,y);
  if(d.z<0.){blue+=vec3(.24,.42,.68)*exp(-length(moon)*11.)*smoothstep(.7,1.,night);if(max(moon.x,moon.y)<.052)blue=mix(blue,vec3(.88,.96,1.),smoothstep(.7,1.,night));}
- gl_FragColor=vec4(mix(mix(c,blue,night),vec3(.44,.58,.78),whiteout),1.);`,
+ gl_FragColor=vec4(mix(mix(c,blue,night),vec3(.098,.157,.252),whiteout),1.);`,
   )
 sky.material.needsUpdate = true
 for (const mat of landscapeMaterials) {
@@ -104,27 +123,30 @@ for (const mat of landscapeMaterials) {
 }
 const chunks = scene.children.filter((o) => o.isInstancedMesh)
 for (const o of chunks) o.computeBoundingSphere()
+const visibility = horizon(stage, chunks)
 const golem = new T.Group()
 scene.add(golem)
 const pose = snowman(golem, tex, ramp)
 pose(60)
 const snowbody = golem.children[0]
 snowbody.position.set(0, 0, 0)
-const lantern = heldItem(tex.lantern, H.arms[0], 7.5, 2, 0.64)
-lantern.position.set(0, -0.554, 0.095)
-const lamp = new T.PointLight(0xffab51, 4, 4)
+const lantern = await model('template_lantern')
+wrist.add(lantern)
+lantern.position.set(0, -0.34, 0.105)
+lantern.scale.setScalar(0.82)
+const lamp = new T.PointLight(0xffa642, 5, 5.8)
 lantern.add(lamp)
-lamp.position.set(0, -8, 1)
-glow(0, -8, 0, 31, 0xff9928, 0.64, lantern)
-const tool = heldItem(tex.diamond_pickaxe, H.arms[0], 3, 13, 0.91)
-tool.position.set(0, -0.568, 0.03)
+lamp.position.set(0, -0.45, 0.04)
+glow(0, -0.43, 0.02, 1.8, 0xff9831, 0.48, lantern)
+const tool = heldItem(tex.diamond_pickaxe, wrist, 3, 13, 0.85)
+tool.position.set(0, -0.27, 0.022)
 tool.rotation.set(0, -PI / 2, -0.81, 'YXZ')
 tool.castShadow = true
 // The POV model has its own projection and pivot. Never show the empty hand through the grip.
 C.add(pick)
 pick.layers.set(2)
 C.layers.enable(2)
-pick.scale.setScalar(0.48 / 16)
+pick.scale.setScalar(0.465 / 16)
 sidePick.visible = false
 const mat = (n) => lit(tex[n], 0xffffff, { alphaTest: 0.34 }),
   wood = mat('spruce_log'),
@@ -153,7 +175,23 @@ for (const [x, z] of [
   pine(woods, x, z)
 const nearTrees = new T.Group()
 scene.add(nearTrees)
-for (const z of [-1.86, 1.86]) pine(nearTrees, 0, z)
+for (const [x, z] of [
+  [3, 1],
+  [3, -5],
+  [2, -8],
+  [2, -14],
+  [-9, -2],
+  [-9, -9],
+  [0.5, -19.5],
+  [-10, -21],
+])
+  pine(nearTrees, x, z)
+for (const branch of [nearTrees, woods])
+  branch.traverse((o) => {
+    o.matrixAutoUpdate = false
+    o.updateMatrix()
+    if (o.isMesh) o.receiveShadow = true
+  })
 // A five-by-five hollow at the far shore. Local coordinates keep its floor level.
 const hill = new T.Group()
 hill.position.set(-5, 0, -24)
@@ -166,31 +204,80 @@ const dirt = mat('dirt'),
 function block(m, x, y, z, w = 1, h = 1, d = 1) {
   const a = box(m, x, y, z, w, h, d, hill)
   a.castShadow = a.receiveShadow = true
+  if ((m === dirt || m === stone) && h === 1) {
+    // Ambient contact at floor, ceiling and wall corners, interpolated per vertex.
+    a.geometry = a.geometry.clone()
+    const colors = [],
+      v = a.geometry.attributes.position
+    for (let j = 0; j < v.count; j++) {
+      const X = x + v.getX(j),
+        Y = y + v.getY(j),
+        Z = z + v.getZ(j)
+      const k =
+        (Y < 0.1 || Y === 3 ? 0.76 : 1) *
+        (Math.abs(X) === 2.5 ? 0.74 : 1) *
+        (Z === -3.5 || Z === 1.5 ? 0.79 : 1)
+      colors.push(k, k, k)
+    }
+    a.geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+    m.vertexColors = true
+  }
   return a
 }
 for (let x = -5; x <= 5; x++)
   for (let z = -4; z <= 2; z++) {
-    const top = (4 - Math.max(0, Math.abs(x) - 3) * 0.78) | 0
-    for (let y = 0; y < top; y++) {
+    const top = Math.floor(
+      4 -
+        Math.max(0, Math.abs(x) - 3) * 0.78 +
+        Math.max(0, 1 - z) * 0.47 +
+        0.48 * cos(x * 1.53 + z * 0.7),
+    )
+    const summit = Math.max(top, Math.abs(x) <= 3 ? 4 : 1)
+    for (let y = 0; y < summit; y++) {
       if (Math.abs(x) < 3 && z > -4 && z < 2 && y < 3) continue
       if (z === 2 && Math.abs(x) < 3 && y < 3) {
         if (!((x === 0 && y < 2) || (x === 1 && y === 1)))
-          setProp(block(dirt, x, y + 0.5, z), 112.15)
+          setProp(
+            block(dirt, x, y + 0.5, z),
+            111.83 + (x + 2) * 0.071 + y * 0.042,
+          )
         continue
       }
       if (z === 2 && ((x === 0 && y < 2) || (x === 1 && y === 1))) continue
       block(y < 2 && z < 2 ? stone : dirt, x, y + 0.5, z)
     }
-    block(snow, x, top + 0.08, z, 1, 0.16, 1)
+    block(snow, x, summit + 0.08, z, 1, 0.16, 1)
   }
 for (let z = 1; z >= -3; z--)
   for (let x of [0, -1, 1, -2, 2])
     for (let y of [1, 0, 2])
       dig.push(block(z === 1 ? dirt : stone, x, y + 0.5, z))
-for (let x = -5; x <= 5; x++)
-  for (let z = -4; z <= 9; z++)
-    block(z <= 1 && Math.abs(x) < 3 ? stone : snow, x, -0.49, z)
+for (let x = -2; x <= 2; x++)
+  for (let z = -3; z <= 1; z++) block(stone, x, -0.485, z)
+for (let x = -6; x <= 6; x++)
+  for (let z = -4; z <= 3; z++) {
+    if (Math.abs(x) < 3 || (z < 3 && Math.abs(x) < 6)) continue
+    const layers = Math.max(
+      0,
+      6 - Math.abs(x) + Math.round(1.2 * cos(x * 0.8 - z)),
+    )
+    for (let y = 0; y < layers; y++) block(dirt, x, y + 0.5, z)
+    if (layers) block(snow, x, layers + 0.08, z, 1, 0.16, 1)
+  }
 for (let x of [-4, 3.9]) pine(hill, x, 4.7)
+for (let x = -4; x <= 4; x++) {
+  const n = Math.abs(x)
+  if (n < 2) continue
+  for (let z = 3; z <= 4; z++) {
+    const y = (z === 3 ? 0.123 : 0.0625) * (n - 1)
+    block(snow, x, y / 2 + 0.005, z, 1, y, 1)
+  }
+}
+// Break up the bare entrance with a snow cornice and stone shoulders.
+for (let x = -3; x <= 3; x++) {
+  const thickness = 0.125 * (1 + Math.abs(x % 3))
+  block(snow, x, 4 + thickness * 0.5, 2.41, 1, thickness, 0.38)
+}
 function setProp(a, t) {
   furnishings.push([a, t])
   return a
@@ -229,37 +316,14 @@ for (let i of [-1, 1]) {
     block([s, s, mat(n + '_top'), s, front, s], i * 2, 0.51, -1),
     i < 0 ? 110.6 : 110.1,
   )
-  const color = i < 0 ? 'blue' : 'red',
-    cloth = mat(color + '_wool')
-  for (let j of [0, 1]) {
-    const up = mat(color + '_bed_' + (j ? 'foot' : 'head') + '_up')
-    setProp(
-      block(
-        [cloth, cloth, up, cloth, cloth, cloth],
-        i,
-        0.39,
-        j - 2,
-        1,
-        0.36,
-        1,
-      ),
-      i < 0 ? 111.1 : 111.6,
-    )
-    for (let a of [-1, 1])
-      setProp(
-        block(
-          plank,
-          i + 0.39 * a,
-          0.115,
-          j - 2 + (j ? 0.39 : -0.39),
-          0.18,
-          0.23,
-          0.18,
-        ),
-        i < 0 ? 111.1 : 111.6,
-      )
+  for (let j = 0; j < 2; j++) {
+    const bed = beds[(i < 0 ? 0 : 2) + j]
+    hill.add(bed)
+    bed.position.set(i, 0.015, j - 2)
+    setProp(bed, i < 0 ? 111.1 : 111.6)
   }
 }
+const blanket = block(mat('red_wool'), 1, 0.69, -1.35, 0.84, 0.24, 1.51)
 const hearth = new T.Group()
 hill.add(hearth)
 const flicker = campfire(hearth, tex, glow)
@@ -271,7 +335,7 @@ const matTable = mat('crafting_table_front'),
   matFurnace = mat('furnace_front_on'),
   matBlue = mat('blue_wool'),
   matRed = mat('red_wool')
-const placement = box(dirt, 0, -0.53, 0.15, 0.29, 0.29, 0.29, H.arms[0])
+const placement = box(dirt, 0, -0.264, 0.17, 0.29, 0.29, 0.29, wrist)
 const roomLight = new T.PointLight(0xffb25a, 0, 5)
 roomLight.position.set(0, 1.45, -2.29)
 hill.add(roomLight)
@@ -294,15 +358,16 @@ const storm = new T.Points(
   snowGeo,
   new T.PointsMaterial({
     map: tex.snow,
-    size: 0.066,
+    size: 0.049,
     opacity: 0.77,
     transparent: true,
     depthWrite: false,
   }),
 )
+storm.layers.set(2)
 storm.frustumCulled = false
 scene.add(storm)
-const prints = Array.from({ length: 46 }, () => {
+const prints = Array.from({ length: 62 }, () => {
   let o = box(
     new T.MeshBasicMaterial({
       color: 0x294874,
@@ -338,6 +403,10 @@ const path = (t) =>
   6.65 * ramp(t, 42, 49.6) -
   1.64 * ramp(t, 51, 54.8) -
   3.7 * ramp(t, 59.8, 66.8)
+// Work in shot/reverse-shot bursts. One sound and burst per visible break.
+const digTimes = dig.map(
+  (_, i) => 101.4 + Math.floor(i / 3) * 0.324 + (i % 3) * 0.054,
+)
 const marks = [
   ...Array.from({ length: 16 }, (_, i) => 27.5 + i * 0.43),
   ...Array.from({ length: 15 }, (_, i) => 42.4 + i * 0.46),
@@ -370,25 +439,39 @@ function frame(t) {
   const fall = R(80.99, 81.63) - R(86.6, 88.31),
     z = path(t),
     x = -0.08 - 2.31 * R(27, 30) - 1.23 * R(43, 50) - 0.9 * R(60, 67)
-  rim.intensity = inside ? 0.09 : 0.52
+  joints.reset()
+  rim.intensity = inside ? 0.095 : 0.38 - 0.22 * nightfall
   night.value = nightfall
-  whiteout.value = gust * 0.76
+  whiteout.value = gust * 0.69
   dusk(59 + t)
   season(60 + t, stride + 0.6 * gust)
   generator(60 + t)
   sun.color.set(0xffbf86).lerp(new T.Color(0x9bbfff), nightfall)
-  sun.intensity = inside ? 0 : 3.2 - 2.31 * nightfall
-  sun.position.set(-10, 16, -30)
-  hemi.intensity = inside ? 0.32 : 1.48 - 0.45 * nightfall
-  hemi.color.set(0xc5d8ff).lerp(new T.Color(0x819fea), nightfall)
+  sun.intensity = 3.18 - 2.56 * nightfall
+  sun.position.set(-13, 19, -41)
+  hemi.intensity = inside ? 0.36 : 1.4 - 0.94 * nightfall
+  hemi.color.set(0xc5d8ff).lerp(new T.Color(0x6989cf), nightfall)
   scene.fog.color
     .set(0xedb3ae)
-    .lerp(new T.Color(0x385880), nightfall)
-    .lerp(new T.Color(0xb0c7e4), gust)
-  scene.fog.near = 2.2 - 1.7 * gust
-  scene.fog.far = inside
-    ? 19
-    : 55 - 25 * nightfall - 22 * gust - 5.8 * P(63.75, 66.15, 0.95)
+    .lerp(new T.Color(0x1c355f), nightfall)
+    .lerp(new T.Color(0x6683a9), gust)
+  scene.fog.near = 4 - 3.55 * gust
+  scene.fog.far = K(
+    [0, 253],
+    [16, 241],
+    [21, 32],
+    [24, 177],
+    [42, 183],
+    [57, 91],
+    [62, 19],
+    [65, 2.55],
+    [67, 8],
+    [74, 14],
+    [80, 21],
+    [91, 33],
+    [110, 22],
+    [150, 33],
+  )
   if (originalGolem) {
     originalGolem.visible = t < 27
     const brace = P(20.11, 24, 0.39)
@@ -402,44 +485,54 @@ function frame(t) {
       )
     }
   }
-  woods.visible = t >= 27 && !home && !forest
-  nearTrees.visible = forest
-  hill.visible = home
-  C.layers.disable(1)
-  if (t < 15 || (t >= 49 && t < 89)) C.layers.enable(1)
-  if (fast && !(t > 76 && t < 81)) C.layers.disable(1)
+  hill.visible = true
+  if (t < 92) {
+    dig.forEach((o) => (o.visible = true))
+    for (const [o] of furnishings) o.visible = false
+    torch.visible = hearth.visible = door.visible = divider.visible = false
+    roomLight.intensity = heat.intensity = bounce.intensity = 0
+  }
+  blanket.visible = t >= 146.4
+  blanket.position.y =
+    0.69 + 0.013 * sin(t * 3) + 0.083 * P(154.46, 155.1, 0.22)
+  C.layers.enable(1)
+  // Skip off-screen reflection passes only when the surfaces are out of the shot.
+  mirror.visible = (t >= 24 && t < 104) || t >= 148
+  for (const m of scene.children)
+    if (m.isReflector && m !== mirror && t > 28) m.visible = false
   const h = H.root,
     head = H.head,
     arms = H.arms,
     legs = H.legs
   h.visible = true
   h.position.set(-1.12, 0, -1.54)
-  h.rotation.set(0, 0.24, 0)
-  head.rotation.set(0.08 + speech, 0.07, 0.045 * sin(t * 2))
+  h.rotation.set(0, 0.24, 0, 'XYZ')
+  head.rotation.set(0.08 + speech, 0.07, 0.045 * sin(t * 2), 'XYZ')
   season.hat.rotation.x = gust * 0.11 + 0.026 * sin(t * 4)
-  S.root.visible = forest
-  S.root.position.set(x, bob + 0.04 * walk, z)
-  S.root.rotation.y = PI
-  S.head.rotation.set(0.1, 0.39, 0.03)
+  S.root.visible = false
   for (let i = 0; i < 2; i++) {
     let sign = i ? 1 : -1
     arms[i].rotation.set(-0.11 + sign * 0.48 * stride, 0, sign * (0.1 + idle))
     legs[i].rotation.set(-sign * 0.58 * stride, 0, 0.034 * sign)
-    S.arms[i].rotation.set(0.53 * sign * stride, 0, 0.1 * sign)
-    S.legs[i].rotation.set(-0.61 * sign * stride, 0, 0.028 * sign)
   }
   lantern.visible = t >= 26.68 && t < 96.96
   tool.visible = t >= 97 && t < 109.42
-  lamp.intensity = lantern.visible ? 3.4 + 0.18 * sin(t * 9) : 0
+  const atlas = lantern.userData.atlas
+  atlas.offset.y =
+    1 - (1 + (Math.floor(t * 2.5) % (1 / atlas.repeat.y))) * atlas.repeat.y
+  lamp.intensity = lantern.visible ? 3.34 + 0.12 * sin(t * 8) : 0
   if (lantern.visible) {
-    arms[0].rotation.x = -0.95 + stride * 0.15
-    arms[0].rotation.z = -0.25
-    lantern.rotation.set(
-      -arms[0].rotation.x + stride * 0.21,
-      0.48,
-      0.2 + 0.13 * sin(t * 4),
-      'XYZ',
-    )
+    arms[0].rotation.set(-0.51 + stride * 0.17, 0, -0.22)
+    joints.elbows[0].rotation.x = -0.55 + 0.12 * stride
+    lantern.quaternion
+      .copy(wrist.quaternion)
+      .invert()
+      .multiply(arms[0].quaternion.clone().invert())
+      .multiply(
+        new T.Quaternion().setFromEuler(
+          new T.Euler(0.16 * sin(step - 0.6) * walk, 0.32, 0.077 * sin(t * 3)),
+        ),
+      )
   }
   placement.visible = false
   for (const actor of [S, H])
@@ -461,10 +554,14 @@ function frame(t) {
       const lift = plant ? 0 : 0.145 * weight * sin(u * PI) ** 2
       const y = 0.75 + actor.root.position.y - lift
       leg.rotation.set(-Math.atan2(travel, y), 0, 0)
-      leg.scale.y = Math.hypot(travel, y) / 0.75
+      const reach = Math.hypot(travel, y),
+        bend = Math.acos(Math.min(1, reach / 0.75))
+      leg.rotation.x -= bend
+      leg.scale.y = Math.max(1, reach / 0.75)
+      joints.knees[i].rotation.x = 2 * bend
     })
   }
-  if (forest) steps(S, 2 - z, walk)
+
   const aim = V(),
     cam = C.position
   let roll = 0.008 * sin(t * 2.2),
@@ -508,8 +605,9 @@ function frame(t) {
     h.rotation.y -= 0.73 * P(15, 17.8, 0.7)
     const fold = P(1.38, 14.56, 0.58)
     for (let i = 0; i < 2; i++) {
-      arms[i].rotation.x -= fold * (1.02 + 0.3 * i) + flinch * 1.6
-      arms[i].rotation.z += (i ? -1 : 1) * fold * 1.04
+      arms[i].rotation.x -= fold * (0.45 + 0.27 * i) + flinch * 1.6
+      joints.elbows[i].rotation.set(-0.9 * fold, 0, (i ? -1 : 1) * 1.26 * fold)
+      arms[i].rotation.z += (i ? -1 : 1) * fold * 0.17
     }
     const age = t - (breaks.filter((a) => a <= t).at(-1) ?? -2)
     rock.visible = age > 0.74
@@ -541,29 +639,25 @@ function frame(t) {
     head.rotation.z += 0.19 * P(39.11, 40.72, 0.36) - 0.17 * P(56.9, 59, 0.53)
     steps(H, 2 - z + 0.12, walk)
     if (forest) {
-      const side = t < 40 ? 1 : -1,
-        u = t < 40 ? (t - 29) / 4.8 : (t - 43) / 3.55
+      const u = t < 40 ? (t - 29) / 4.8 : (t - 43) / 3.55
+      // A fixed dolly rail in the world. No tree transforms depend on the camera.
+      const rail = t < 40 ? [5.9, 1.18, -1.8] : [5.3, 1.47, -10.54]
       look(
-        x + 7.7,
-        1.06 + u * 0.61,
-        z + side * (1.9 - u * 1.75),
-        x - 0.5,
-        1.11,
-        z - 1.12,
+        rail[0] - 0.6 * u,
+        rail[1] + 0.18 * u,
+        rail[2] - 0.84 * u,
+        h.position.x,
+        1.13,
+        h.position.z + 0.26,
       )
-      fov = 61
-      nearTrees.position
-        .copy(cam)
-        .add(aim.clone().sub(cam).multiplyScalar(0.44))
-      nearTrees.position.y = 0
-      nearTrees.position.z += 1.1 * (u - 0.5)
+      fov = 43
     } else {
       const search = P(46.68, 48.3, 0.56) + P(52.2, 53.22, 0.33)
       look(
         x + 0.039 * stride,
         1.61 + idle + bob,
         z,
-        h.position.x + 0.93 * search,
+        h.position.x + 0.61 * search,
         1.44 + 0.12 * face - 0.38 * search + idle,
         h.position.z,
       )
@@ -629,11 +723,12 @@ function frame(t) {
     let digturn = R(99.42, 100.61)
     h.rotation.y += 2.23 * digturn
     arms[0].rotation.x -=
-      0.58 * R(96.66, 97.4) +
-      digturn * (0.69 + 0.64 * cos(((t - 101.4) * PI) / 0.307))
-    tool.rotation.y = -0.66 - 0.91 * digturn
-    tool.rotation.z = -0.19 - 0.62 * digturn
-    tool.scale.setScalar(0.057 * R(97, 97.21))
+      0.29 * R(96.66, 97.4) +
+      digturn * (0.69 + 0.64 * cos(((t - 101.4) * PI) / 0.324))
+    tool.rotation.y = -2.69 + 1.31 * digturn
+    tool.rotation.z = -0.55 - 0.26 * digturn
+    arms[0].rotation.z -= 0.34 * (1 - digturn) * R(96.55, 97.23)
+    tool.scale.setScalar(0.053 * R(97, 97.21))
     const inwards = R(101.48, 109.74),
       build = R(109.4, 109.84)
     h.position.z -= 4.19 * inwards
@@ -659,6 +754,23 @@ function frame(t) {
     )
     head.rotation.x += 0.38 * digturn + 0.16 * swing
     head.rotation.y *= 1 - digturn
+    if (t >= 101.08 && t < 109.3) {
+      const cycle = (t - 101.08) / 0.324,
+        i = Math.floor(cycle),
+        target = dig[Math.min(74, i * 3)].position
+          .clone()
+          .lerp(
+            dig[Math.min(74, (i + 1) * 3)].position,
+            ramp(cycle - i, 0.24, 0.98),
+          )
+      const yaw = Math.atan2(
+        h.position.x - ox - target.x,
+        Math.max(0.9, h.position.z - oz - target.z),
+      )
+      const weight = P(101, 109, 0.3)
+      head.rotation.y += 0.56 * yaw * weight
+      arms[0].rotation.y = 0.69 * yaw * weight
+    }
     arms[0].rotation.x =
       arms[0].rotation.x * (1 - build) - build * (0.36 + 1.12 * swing)
     placement.visible = t >= 109.51 && t < 112.27
@@ -674,6 +786,8 @@ function frame(t) {
               : dirt
     const strideIn = P(101.46, 109.22, 0.49)
     steps(H, 4.19 * inwards, strideIn)
+    joints.elbows[0].rotation.x =
+      t < 112.45 ? -0.33 * digturn - 0.36 * swing : 0
     const pivot = P(99.43, 100.37, 0.27) + P(109.88, 112.32, 0.12)
     if (t < 112.45)
       legs.forEach((leg, i) => {
@@ -689,7 +803,7 @@ function frame(t) {
     flicker(t)
     bounce.intensity = t < 109.65 ? 0 : 1.31 + 0.14 * sin(t * 13)
     torch.children[1].intensity = 2.65
-    const done = Math.max(0, Math.min(75, Math.floor((t - 101.4) / 0.108) + 1))
+    const done = digTimes.filter((a) => a <= t).length
     dig.forEach((o, i) => (o.visible = i >= done))
     for (const [o, at] of furnishings) o.visible = t >= at
     door.visible = t >= 112.1
@@ -710,28 +824,32 @@ function frame(t) {
         oz + 3.54 - 3.46 * d - u * 1.47,
       )
       pick.visible = t > 100.1 && t < 109.89
+      const buildLook = P(109.45, 112.15, 0.3)
+      aim.x +=
+        buildLook *
+        K(
+          [109.38, 0],
+          [110.09, 1.3],
+          [110.64, -1.44],
+          [111.11, -0.75],
+          [111.64, 0.78],
+          [112.26, 0],
+        )
+      aim.y -= 0.34 * buildLook
       fov = 83 + 11 * d
     } else {
       const lie = R(130.12, 132.05),
         tour = R(112.58, 115.62),
         pull = R(146.33, 150.54),
         sit = R(128.83, 130.11)
-      h.position.set(
-        ox - 0.33 - 0.67 * sit,
-        0.055 * sin(sit * PI) + 0.79 * lie,
-        oz - 0.67 + 0.49 * lie,
-      )
-      h.rotation.set((-lie * PI) / 2, 1.99 * (1 - lie), 0, 'YXZ')
-      head.rotation.set(
-        0.12 + 1.31 * lie + speech,
-        0.24 + 0.87 * lie,
-        0.046 * sin(t * 3),
-      )
+      h.position.set(ox - 0.33, 0, oz - 0.34)
+      h.rotation.set(0, 1.99, 0, 'YXZ')
+      head.rotation.set(0.12 + speech, 0.21, 0.04 * sin(3 * t))
       arms[0].rotation.x =
         -0.28 - 1.15 * P(122.85, 124.19, 0.39) - 0.94 * P(128, 129, 0.3)
       placement.visible = t >= 122.46 && t < 123.85
       placement.material = dirt
-      if (t < 130.12) steps(H, 0.67 * sit, P(128.83, 129.87, 0.24), 0.34)
+      if (t >= 128.68) settle(H, joints, t, R, P, ox, oz)
       head.rotation.z +=
         0.103 * P(117, 119, 0.42) -
         0.16 * P(121, 122.6, 0.45) +
@@ -744,12 +862,14 @@ function frame(t) {
         1.62 - 0.68 * lie + idle,
         oz + 1.22 - 2.73 * tour + pull * 8.36,
         ox - 0.33 * tour,
-        1.04 + 0.53 * tour - 0.59 * lie - 0.88 * focusBlock,
+        1.04 + 0.53 * tour - 0.67 * lie - 0.88 * focusBlock,
         oz - 1.49 + 0.84 * tour - 0.83 * focusBlock - 0.92 * lie,
       )
-      cam.y += 0.56 * pull
+      cam.y += 0.55 * R(146.33, 148.06)
       fov = 96 - 17 * lie
-      aim.x += 1.19 * pull
+      aim.x += 0.38 * pull
+      aim.z -= 0.36 * lie
+      aim.x -= 0.21 * lie * (1 - pull)
       aim.y += 0.42 * pull
       if (t >= 150.54) {
         const u = R(150.54, 153.31)
@@ -766,47 +886,83 @@ function frame(t) {
     }
   }
   H.shadow.visible = t < 130.1
-  golem.visible = t >= 150.48
-  const arrive = R(150.5, 153.1)
+  const cameo = P(31, 32.84, 0.39) + P(47, 48.31, 0.32)
+  golem.visible = t >= 150.48 || cameo > 0
+  const arrive = R(150.49, 153.11),
+    knock = [153.24, 153.59, 153.97].reduce(
+      (a, b) => a + P(b - 0.13, b, 0.118),
+      0,
+    )
   golem.position.set(
-    -2.07 - 2.48 * arrive,
-    0.06 * Math.abs(sin(t * 9)) * (1 - arrive),
-    -19.25 - 1.85 * arrive,
+    -2.27 - 2.47 * arrive,
+    0.015 + 0.072 * Math.abs(sin(t * 9)) * (1 - arrive),
+    -19.11 - 1.735 * arrive,
   )
-  snowbody.rotation.y = PI + 0.77 * (1 - arrive) - 2.57 * R(155.69, 157.32)
-  snowbody.children[3].rotation.set(
+  if (t < 150)
+    golem.position.set(
+      t < 40 ? -6.89 : -7.72,
+      0.018,
+      t < 40 ? -6.18 + 1.24 * cameo : -13.31 + 1.21 * cameo,
+    )
+  snowbody.rotation.y =
+    t < 150 ? 1.18 : PI + 0.77 * (1 - arrive) - 2.48 * R(155.69, 157.32)
+  snowbody.children[4].rotation.set(
     0,
-    1.26 * arrive,
-    -0.34 - 0.32 * sin(t * 17) * P(153, 154, 0.22),
+    -0.62 * arrive - 0.94 * knock,
+    0.29 - 0.37 * knock,
   )
+  snowbody.children[0].rotation.z = -0.22 * R(156.19, 157.16)
   const hit =
     hits.reduce((sum, a) => sum + P(a - 0.115, a, 0.114), 0) +
-    P(100.85, 109.61, 0.24) * (0.5 + 0.5 * cos(((t - 101.4) * 2 * PI) / 0.614))
+    P(100.85, 109.61, 0.24) * (0.5 + 0.5 * cos(((t - 101.4) * 2 * PI) / 0.648))
+  const swing = hit,
+    lower =
+      P(1.55, 6, 0.45) + R(13, 14.9) * (1 - R(99, 100)) + R(109.24, 109.83)
+  const lens = Math.tan((fov * PI) / 360) / Math.tan((42 * PI) / 180)
   pick.position.set(
-    0.282 - 0.21 * hit,
-    -0.34 +
-      0.085 * hit -
-      0.55 * P(1.55, 6, 0.45) -
-      0.47 * R(13, 14.9) * (1 - R(99, 100)) +
-      idle,
-    -0.58 - 0.07 * hit,
+    (0.338 - 0.057 * swing) * lens,
+    (-0.362 + 0.07 * swing) * lens - 0.5 * lower + idle,
+    -0.61 - 0.091 * swing,
   )
-  pick.rotation.set(-0.18, 0.13, 1.64 + 0.88 * hit, 'YXZ')
-  hand.position.set(0.26, -0.58, -0.04)
-  hand.rotation.set(1.95 + 0.34 * P(85, 87, 0.52), 0.32, 0)
+  pick.rotation.set(
+    -0.14 - 0.25 * swing,
+    -0.52 - 0.15 * swing,
+    1.55 + 0.29 * swing,
+    'YXZ',
+  )
+  hand.visible =
+    !forest && ((t >= 14.5 && t < 100.19) || (t >= 109.78 && t < 131))
+  hand.traverse((o) => o.layers.set(2))
+  const help = P(85.36, 87.62, 0.68),
+    shield = P(20.47, 21.27, 0.31) + P(63.32, 65.8, 0.72),
+    hide =
+      1 - R(14.5, 15.04) + R(99.64, 100.18) - R(109.79, 110.21) + R(129.67, 131)
+  hand.position.set(
+    0.315 * lens + 0.091 + 0.018 * stride - 0.133 * help,
+    -0.535 * lens -
+      0.206 +
+      idle +
+      bob +
+      0.16 * shield +
+      0.12 * help -
+      0.45 * hide,
+    -0.012,
+  )
+  hand.rotation.set(
+    1.96 + 0.24 * shield + 0.23 * help + 0.046 * stride,
+    0.225 + 0.24 * shield,
+    0,
+    'YXZ',
+  )
   let impact =
-    [...breaks, ...dig.map((o, i) => 101.4 + i * 0.108), 128.55]
-      .filter((a) => a <= t)
-      .at(-1) ?? -1
+    [...breaks, ...digTimes, 128.55].filter((a) => a <= t).at(-1) ?? -1
   let age = t - impact,
     origin =
       impact < 90
         ? V(0, 0.04, 0)
         : impact > 120
           ? V(-5, 0.8, -25.5)
-          : dig[Math.round((impact - 101.4) / 0.108)].position
-              .clone()
-              .add(hill.position)
+          : dig[digTimes.indexOf(impact)].position.clone().add(hill.position)
   particles.forEach((o, i) => {
     o.visible = age < 0.43
     o.material =
@@ -822,9 +978,23 @@ function frame(t) {
       )
     o.scale.setScalar(0.079 * (1 - R(impact + 0.16, impact + 0.43)))
   })
+  insert.value = P(77.12, 79.24, 0.34)
   const reveal = t >= 77.12 && t < 79.61
-  H.root.traverse((o) => o.layers.set(reveal ? 3 : 0))
-  reflectionEyes.forEach((o) => (o.visible = reveal))
+  H.root.traverse((o) => o.layers.set(reveal ? 4 : 0))
+  reflectionEyes.forEach((o) => {
+    o.visible = reveal
+    o.layers.set(3)
+    o.scale.x = 0.175 * R(77.12, 77.7)
+  })
+  if (t >= 88.4 && t < 92) {
+    const u = R(88.4, 92)
+    h.position.z -= 2.27 * u
+    h.position.x -= 1.27 * u
+    h.rotation.y += PI * R(88.6, 89.4)
+    steps(H, 2.6 * u, P(88.48, 91.7, 0.29))
+    cam.z -= 1.21 * u
+    aim.lerp(h.position.clone().add(V(0, 1.43, 0)), u)
+  }
   if (reveal) {
     lantern.visible = false
     head.rotation.x = 0.69
@@ -853,7 +1023,7 @@ function frame(t) {
   const exhale = head.localToWorld(V(0, 0.088, 0.27))
   breath.forEach((o, i) => {
     const u = (t * 0.52 + i * 0.031) % 1
-    o.visible = h.visible && !inside && u < 0.41
+    o.visible = h.visible && !inside && !reveal && u < 0.41
     o.position
       .copy(exhale)
       .add(
@@ -863,13 +1033,18 @@ function frame(t) {
     o.material.opacity = 0.21 * (1 - u / 0.41)
   })
   // Keep the visible doorway clear, with storm particles outdoors only.
-  const count = Math.floor(412 + 2250 * gust)
+  const count = Math.floor(700 + 2040 * gust)
   storm.visible = !inside
   snowGeo.setDrawRange(0, count)
   for (let i = 0; i < count; i++) {
     const [a, b, c, v] = seeds[i],
       px =
-        ((a + 120 + t * v * 0.45 + 1.9 * sin(t * 0.77 + i) + gust * 3 - cam.x) %
+        ((a +
+          120 +
+          t * v * 0.45 +
+          1.2 * sin(t * 0.77 + i) +
+          (Math.max(t - 58, 0) * 3.47 + gust * 2) * v -
+          cam.x) %
           12) -
         6,
       py = 6 - ((b + t * v * 1.6) % 6),
@@ -882,11 +1057,7 @@ function frame(t) {
     )
   }
   pos.needsUpdate = true
-  for (const o of chunks)
-    o.visible =
-      !home &&
-      o.boundingSphere.center.distanceTo(cam) <
-        o.boundingSphere.radius + Math.min(scene.fog.far, fast ? 20 : 60)
+  visibility(cam, scene.fog.far + 6)
   renderer.render(scene, C)
   ctx.drawImage(canvas, 0, 0)
   const w = output.width,
@@ -909,6 +1080,21 @@ function frame(t) {
   ctx.fillStyle = `rgba(0,0,0,${R(157.42, 157.97)})`
   ctx.fillRect(0, 0, w, y)
 }
+window.poseAudit = () => ({
+  trees: nearTrees.children.map((o) => o.getWorldPosition(V()).toArray()),
+  steve: S.root.visible,
+  lantern: lantern.children.length,
+  beds: beds.map((b) => b.children.length),
+  shadows: renderer.shadowMap.enabled,
+  eye: reflectionEyes[0].visible,
+  camera: C.position.toArray(),
+  grip: tool
+    .getWorldPosition(V())
+    .distanceTo(wrist.localToWorld(V(0, -0.27, 0.022))),
+  feet: H.legs.map((leg, i) =>
+    joints.knees[i].localToWorld(V(0, -0.375, 0)).toArray(),
+  ),
+})
 window.render2 = (i) => {
   frame(i / 60)
   return output.toDataURL('image/png').split(',')[1]

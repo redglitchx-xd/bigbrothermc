@@ -14,6 +14,7 @@ const c = require('@sparticuz/chromium'),
     p.on('pageerror', (e) => {
       console.error(e)
       errors.push(e.message)
+      p.evaluate(() => (window.setupFailed = true)).catch(() => {})
     })
     p.on('console', (m) => {
       if (m.type() === 'error') {
@@ -36,12 +37,45 @@ const c = require('@sparticuz/chromium'),
         '/episode2.html?offline' +
         (fast ? '&draft' : ''),
     )
-    await p.waitForFunction(() => window.render2 !== undefined, null, {
-      timeout: 20000,
-    })
+    await p.waitForFunction(
+      () => window.setupFailed || window.render2 !== undefined,
+      null,
+      {
+        timeout: 90000,
+      },
+    )
+    if (errors.length) throw Error(errors[0])
     await p.evaluate((w) => size(+w), WIDTH)
     const frame = async (i) =>
       Buffer.from(await p.evaluate((i) => render2(i), i), 'base64')
+    if (process.env.AUDIT) {
+      const assert = require('node:assert/strict')
+      let trees, initial
+      for (const i of [
+        0, 26, 1820, 1880, 2604, 2724, 2960, 3240, 3880, 4692, 4800, 5210, 5890,
+        6230, 6600, 6880, 7790, 7920, 8330, 8910, 9220, 9479, 0,
+      ]) {
+        const img = await frame(i),
+          pose = await p.evaluate(() => poseAudit())
+        trees ??= pose.trees
+        initial ??= img
+        assert.deepEqual(pose.trees, trees)
+        assert.equal(pose.steve, false)
+        assert(pose.shadows)
+        assert.deepEqual(pose.beds, [3, 3, 3, 3])
+        assert(pose.lantern >= 6)
+        assert(pose.grip < 0.00001)
+        assert(pose.camera.every(Number.isFinite))
+        if (i === 4692) assert(pose.eye)
+        if (i === 0)
+          assert.ok(initial.equals(img), 'opening frame must survive seek')
+        if (i > 1820 && i < 2740)
+          assert(Math.min(...pose.feet.map((v) => Math.abs(v[1]))) < 0.03)
+        console.log('verified frame', i)
+      }
+      if (errors.length) throw Error(errors[0])
+      return
+    }
     if (CHECK) {
       for (const t of CHECK.split(','))
         fs.writeFileSync('/tmp/e' + t + '.png', await frame(Math.round(t * 60)))
@@ -78,6 +112,10 @@ const c = require('@sparticuz/chromium'),
         'yuv420p',
         '-crf',
         fast ? '17' : '15',
+        '-maxrate',
+        '84M',
+        '-bufsize',
+        '84M',
         '-preset',
         fast ? 'veryfast' : 'medium',
         '-c:a',

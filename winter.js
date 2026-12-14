@@ -7,13 +7,13 @@ const [hat, camp] = await Promise.all(
     (await fetch(`textures/${name}.json`)).json(),
   ),
 )
-function mappedBox(size, material, faces, [w, h]) {
+export function mappedBox(size, material, faces, [w, h]) {
   const geo = new T.BoxGeometry(...size.map((x) => x / 16))
   ;['east', 'west', 'up', 'down', 'south', 'north'].forEach((name, i) => {
     const {
       uv: [u, v, x, y],
       rotation = 0,
-    } = faces[name] || faces.north
+    } = faces[name] || faces.north || Object.values(faces)[0]
     for (let j = 0; j < 4; j++) {
       let a = j % 2,
         b = j >> 1

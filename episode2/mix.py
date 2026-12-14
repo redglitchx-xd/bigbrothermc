@@ -33,14 +33,24 @@ for a,b,d in [(27.5,34.3,.43),(42.4,49,.46),(51.4,54.5,.42),(60,67,.41),(73.4,75
  for i,t in enumerate(np.arange(a,b,d)):
   fx(t,'step/snow'+str(i%4+1),.125,.99+i%3*.04,(-1)**i*.22)
   if t<68:fx(t+.16,'step/snow'+str((i+1)%4+1),.065,.88,-.42)
-for t in [47,52.12]:fx(t,'cave3',.105,.92,-.56)
+# No zombie sample in the supplied pack. Layer a distant, wavering vocal drone under the cave ambience.
+for t in [47,52.12]:
+ fx(t,'cave3',.058,.92,-.56)
+ u=np.arange(R*2)/R;phase=2*np.pi*np.cumsum(79+11*np.sin(4*u)+2*np.sin(76*u))/R
+ groan=np.sin(np.pi*u/2)**2*sum(np.sin(n*phase)/n**.6 for n in [1,2,3,5,7,9]);play(groan,t,.105,.96,-.48)
 for t in [81.5,81.64,87.9,88.3]:fx(t,'dig/gravel2',.23,.8)
-for i in range(27):
- t=101.4+i*.31;fx(t,'dig/'+('gravel' if i<9 else 'stone')+str(i%2+1),.135,.93+i%4*.05,.27*(-1)**i);fx(t+.19,'random/pop',.066)
+for i in range(75):
+ t=101.4+(i//3)*.324+(i%3)*.054
+ fx(t,'dig/'+('gravel' if i<15 else 'stone')+str(i%2+1),.117 if i%3==0 else .053,.93+i%4*.05,.27*(-1)**(i//3))
+ if i%3==0:fx(t+.19,'random/pop',.054)
 for t in [110.1,110.6,111.1,111.6,112.1]:fx(t,'dig/wood1',.17)
 fx(112.45,'close');fx(123.85,'dig/gravel1');fx(128.55,'dig/gravel4');fx(129,'random/pop',.09)
 for t in range(110,152,3):fx(t,'fire_crackle1',.069)
-for t in [153.24,153.59,153.97]:fx(t,'wood1',.38,.76)
+# Three short decaying door resonances timed to the branch contacts.
+u=np.arange(R//4)/R
+for i,t in enumerate([153.24,153.59,153.97]):
+ knock=(np.sin(2*np.pi*146*u)+.59*np.sin(2*np.pi*377*u)+.27*np.sin(2*np.pi*821*u))*np.exp(-27*u)
+ play(knock,t,.39,.98+i*.03);fx(t,'wood1',.105,.9)
 for t in [15,20,31,44,61,64,72,85,98,148]:fx(t,'wind'+str(t%2+1),.12 if t in [20,64] else .051)
 rng=np.random.default_rng(42);points=[0,15,20,21,24,55,62,65,69,80,94,111,112.5,146,150,157,158]
 for c in range(2):

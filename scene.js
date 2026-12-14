@@ -121,12 +121,15 @@ const ice = lit(tex.ice, 0x93bee9),
   }),
   bark = lit(tex.spruce_log)
 function frozen(x, z) {
+  if (sequel && z < -19 && x >= -11 && x <= 2) return false
   return (
     ((x + 5) / 8) ** 2 + ((z + 17) / 5) ** 2 < 1 ||
     (z < -17 && Math.abs(x + 6 - 4 * sin(z * 0.16)) < 2)
   )
 }
+const sequel = location.pathname.endsWith('/episode2.html')
 function height(x, z) {
+  if (sequel && x >= -11 && x <= 2 && z >= -29 && z <= 0) return 0
   const r = Math.hypot(x, z)
   if (r <= 7 || frozen(x, z)) return 0
   const ridge =
@@ -160,7 +163,13 @@ for (let x = -128; x <= 128; x++)
     if (z === 0 && x >= -2 && x <= 1) continue
     const lake = frozen(x, z)
     face(lake ? ice : grass, x, y, z, 0, -PI / 2)
-    if (!lake && r > 6 && r < 22 && sin(x * 0.8) + cos(z * 0.6) > 1.34) {
+    if (
+      !(sequel && x >= -10 && x <= 1 && z < 0) &&
+      !lake &&
+      r > 6 &&
+      r < 22 &&
+      sin(x * 0.8) + cos(z * 0.6) > 1.34
+    ) {
       const depth = sin(x * 0.8) + cos(z * 0.6) > 1.72 ? 0.25 : 0.125
       face(powder, x, y + depth, z, 0, -PI / 2)
       dirs.forEach(([dx, dz], i) => {
@@ -203,6 +212,7 @@ for (let x = -128; x <= 128; x++)
     }
   }
 for (let [x, y, z] of trees) {
+  if (sequel && x >= -10 && x <= 6 && z >= -29 && z <= 1) continue
   const spruce = Math.hypot(x, z) > 14 || x === -7 || x === 5
   let h = (spruce ? 6 : 4) + Math.floor(rand() * 3)
   for (let i = 0; i < h; i++)
@@ -1022,6 +1032,9 @@ export { output }
 
 // Reuse the actual valley and rig meshes, not a recording of episode one.
 export const stage = {
+  height,
+  grass,
+  trees,
   scene,
   camera,
   renderer,

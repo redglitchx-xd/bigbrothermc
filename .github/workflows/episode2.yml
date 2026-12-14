@@ -6,31 +6,41 @@ on:
   workflow_dispatch:
     inputs:
       master:
-        description: 'Render approved 1080 × 1920 master at 60 fps'
+        description: 'Render approved 1440 × 2560 master at 60 fps'
         type: boolean
         default: false
 permissions:
   contents: read
 env:
-  WIDTH: ${{ inputs.master && '1080' || '360' }}
-  FPS: ${{ inputs.master && '60' || '30' }}
+  WIDTH: ${{ (inputs.master || contains(github.event.head_commit.message, '[master-02]')) && '1440' || '540' }}
+  FPS: ${{ (inputs.master || contains(github.event.head_commit.message, '[master-02]')) && '60' || '30' }}
 jobs:
   scenes:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[preview-02]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[preview-02]') || contains(github.event.head_commit.message, '[master-02]')
     timeout-minutes: 345
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { cut: '01', start: 0, end: 27 }
-          - { cut: '02', start: 27, end: 47 }
-          - { cut: '03', start: 47, end: 64 }
-          - { cut: '04', start: 64, end: 80 }
-          - { cut: '05', start: 80, end: 101 }
-          - { cut: '06', start: 101, end: 120 }
-          - { cut: '07', start: 120, end: 139 }
-          - { cut: '08', start: 139, end: 158 }
+          - { cut: '01', start: 0, end: 9 }
+          - { cut: '02', start: 9, end: 18 }
+          - { cut: '03', start: 18, end: 27 }
+          - { cut: '04', start: 27, end: 35 }
+          - { cut: '05', start: 35, end: 43 }
+          - { cut: '06', start: 43, end: 51 }
+          - { cut: '07', start: 51, end: 59 }
+          - { cut: '08', start: 59, end: 67 }
+          - { cut: '09', start: 67, end: 75 }
+          - { cut: '10', start: 75, end: 83 }
+          - { cut: '11', start: 83, end: 91 }
+          - { cut: '12', start: 91, end: 101 }
+          - { cut: '13', start: 101, end: 111 }
+          - { cut: '14', start: 111, end: 121 }
+          - { cut: '15', start: 121, end: 131 }
+          - { cut: '16', start: 131, end: 141 }
+          - { cut: '17', start: 141, end: 150 }
+          - { cut: '18', start: 150, end: 158 }
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
@@ -67,10 +77,11 @@ jobs:
           for f in cut-*.mp4; do printf "file '%s'\n" "$f"; done > cuts.txt
           ffmpeg -v error -f concat -safe 0 -i cuts.txt -i episode2/mix.m4a -map 0:v -map 1:a -c copy -movflags +faststart episode-02.mp4
           python episode2/verify.py episode-02.mp4
-      - name: Save private review link
+          test $(stat -c %s episode-02.mp4) -lt 2147483648
+      - name: Publish verified film
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           flags=(--prerelease)
-          if [[ "$WIDTH" == 1080 ]]; then flags=(); fi
-          gh release create "episode-02-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "${flags[@]}" --target "$GITHUB_SHA" --title "I'm Not Scared of the Dark · Episode 02 · ${WIDTH}p portrait · ${FPS} fps" --notes 'Big Brother MC · 2:38 · Stereo · English captions' episode-02.mp4
+          if [[ "$WIDTH" == 1440 ]]; then flags=(); fi
+          gh release create "episode-02-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "${flags[@]}" --target "$GITHUB_SHA" --title "I'm Not Scared of the Dark · Episode 02 · ${WIDTH} × $((WIDTH*16/9)) · ${FPS} fps" --notes 'Big Brother MC · 2:38 · Stereo · English captions' episode-02.mp4
