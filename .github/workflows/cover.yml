@@ -1,5 +1,9 @@
 name: Episode 02 Blender cover
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/**"]
+    paths: [".github/workflows/cover.yml", "tools/episode2_cover.py"]
 jobs:
   cover:
     runs-on: ubuntu-latest
