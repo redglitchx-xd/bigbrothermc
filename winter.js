@@ -285,7 +285,7 @@ export function winter(scene, hero, tex, ramp, glow) {
   )
   torch.add(smoke)
   const wrist = new T.Vector3()
-  return (t, stride) => {
+  const update = (t, stride) => {
     snow(t)
     hat.rotation.z = 0.028 * stride + 0.012 * Math.sin(3 * t)
     golem(t)
@@ -311,4 +311,6 @@ export function winter(scene, hero, tex, ramp, glow) {
     smoke.material.opacity = 0.5 * (1 - age)
     smoke.scale.setScalar(0.08 + 0.16 * age)
   }
+  return Object.assign(update, { torch, hat })
 }
+export { snowman, campfire }

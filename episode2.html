@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>I'm Not Scared of the Dark · Big Brother MC</title
+  ><link rel="icon" href="textures/ice.png" /><style>
+    body {
+      margin: 0;
+      background: #090e17;
+      color: white;
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      min-height: 100dvh;
+      font: 16px system-ui;
+    }
+    canvas {
+      height: min(87dvh, 168vw);
+      max-width: 97vw;
+    }
+    audio {
+      width: min(95vw, 440px);
+      margin: 12px;
+    }
+    #caption {
+      display: none;
+    }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "./node_modules/three/build/three.module.js" } }
+  </script>
+  <canvas></canvas
+  ><span id="caption"></span
+  ><audio controls preload="auto" src="episode2/mix.m4a"></audio>
+  <script type="module" src="episode2/film.js"></script>
+</html>

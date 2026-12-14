@@ -1019,3 +1019,34 @@ export function cover() {
   renderer.render(scene, camera)
 }
 export { output }
+
+// Reuse the actual valley and rig meshes, not a recording of episode one.
+export const stage = {
+  scene,
+  camera,
+  renderer,
+  hero,
+  steve,
+  hand,
+  pick,
+  sidePick,
+  box,
+  lit,
+  tex,
+  glow,
+  season,
+  dusk,
+  generator,
+  sun,
+  rock,
+  cracks,
+  pickup,
+  tongue,
+  output,
+  ctx,
+  haloMap,
+  ramp,
+  pulse,
+  keys,
+  landscapeMaterials,
+}
