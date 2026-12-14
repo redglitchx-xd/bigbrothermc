@@ -472,11 +472,13 @@ const hero = actor('herobrine'),
   hand = part(camera, lit(tex.Steve), 0, 0, 0, 40, 16, 4, 12, 4)
 const details = effects(scene, hero, tex, ramp)
 const season = winter(scene, hero, tex, ramp, glow)
-const sidePick = heldItem(tex.iron_pickaxe, steve.arms[0], 3, 12, 0.58)
-sidePick.position.set(0, -0.64, 0.04)
-sidePick.rotation.set(-0.58, 1.13, 0.52)
-const pick = heldItem(tex.iron_pickaxe, hand, 3, 12, 0.54)
-pick.position.set(0, -0.7, -0.039)
+// The centerline of the handle in iron_pickaxe.png passes through (4,12).
+// Both views pivot about that texel, inside the last two pixels of the fist.
+const sidePick = heldItem(tex.iron_pickaxe, steve.arms[0], 4, 12, 0.8)
+sidePick.position.set(-0.035, -0.55, 0.04)
+sidePick.castShadow = sidePick.receiveShadow = true
+const pick = heldItem(tex.iron_pickaxe, hand, 4, 12, 0.46)
+pick.position.set(0, -0.655, -0.045)
 const buckets = ['water_bucket', 'lava_bucket'].map((n) => {
   const item = heldItem(tex[n], hero.arms[0], 7.5, 5, 0.52)
   item.position.set(0, -0.65, 0.075)
@@ -742,7 +744,7 @@ function animate(t) {
     (v, a) => v + pulse(t, a - 0.17, a, 0.16),
     0,
   )
-  pick.visible = t >= 45.07 && t < 48.9
+  pick.visible = t >= 45.07 && !third
   buckets[0].visible = t >= 27 && t < 28.73
   buckets[1].visible = t >= 31.8 && t < 33.52
   buckets.forEach((bucket, i) => {
@@ -758,39 +760,73 @@ function animate(t) {
   hand.position.set(0.409 - 0.135 * hit, -0.724 + 0.03 * hit + breath, -0.02)
   hand.rotation.set(1.86 + 0.25 * hit, 0.225 + 0.14 * hit, 0, 'YXZ')
   hand.position.y -= 0.12 * sin(Math.PI * ramp(t, 10.65, 12))
-  // The handle is parented to the wrist, including during the backswing.
-  // Lift into the backswing, then lead down and away from the camera.
-  const wind = strikes.reduce(
-    (v, a) => v + pulse(t, a - 0.29, a - 0.15, 0.12),
-    0,
-  )
+  if (t < 45.07) hand.position.y -= 0.5 * ramp(t, 44.81, 45.07)
+  // Bring the fist up from below frame. Follow through, rebound briefly,
+  // then lower it clear of the newly regenerated cobblestone.
   if (pick.visible) {
-    hand.position.set(
-      0.435 - 0.056 * hit,
-      -0.69 + 0.065 * wind + 0.232 * hit + breath,
-      -0.036 - 0.08 * hit,
+    const wind = strikes.reduce(
+      (v, a) => v + pulse(t, a - 0.29, a - 0.15, 0.12),
+      0,
     )
-    hand.rotation.set(1.79 + 0.1 * wind, 0.235 + 0.1 * hit, 0, 'YXZ')
+    const recoil = strikes.reduce(
+      (v, a) => v + pulse(t, a + 0.015, a + 0.085, 0.07),
+      0,
+    )
+    const lower =
+      1 -
+      ramp(t, 45.07, 45.51) +
+      0.52 * ramp(t, 47.64, 48.31) +
+      0.48 * ramp(t, 48.42, 49.2)
+    hand.position.set(
+      0.432 - 0.055 * hit + 0.025 * wind,
+      -0.66 +
+        0.053 * wind +
+        0.21 * hit -
+        0.025 * recoil -
+        0.57 * lower +
+        breath,
+      -0.105 - 0.115 * hit,
+    )
+    hand.rotation.set(
+      1.84 + 0.035 * wind - 0.05 * hit,
+      0.238 + 0.11 * hit,
+      0,
+      'YXZ',
+    )
+    const swing = new T.Euler(
+      -0.24 - 0.58 * hit,
+      0.14,
+      1.49 - 0.24 * wind + 0.48 * hit + 0.09 * recoil + 0.2 * lower,
+      'YXZ',
+    )
+    pick.quaternion
+      .copy(hand.quaternion)
+      .invert()
+      .multiply(new T.Quaternion().setFromEuler(swing))
   }
-  const swing = new T.Euler(
-    -0.18 - 0.6 * hit,
-    0.12,
-    1.47 - 0.27 * wind + 0.52 * hit,
-    'YXZ',
-  )
-  pick.quaternion
-    .copy(hand.quaternion)
-    .invert()
-    .multiply(new T.Quaternion().setFromEuler(swing))
   steve.root.visible = third
   sidePick.visible = third
   steve.root.position.set(-0.18, 0, 2.52)
-  steve.root.rotation.y = PI - 0.1
-  steve.arms[1].rotation.x = 0
-  steve.head.rotation.z = 0
-  steve.head.rotation.y = 0
-  steve.head.rotation.x = 0.2 + 0.18 * sin(t * 2)
-  steve.arms[0].rotation.x = -0.34 - 0.15 * sin(t * 3)
+  // Face the center of the trench, independently of the rear camera dolly.
+  const towardSource = pulse(t, 54.94, 58.34, 0.72)
+  const nod = pulse(t, 58.69, 59.05, 0.33)
+  steve.root.rotation.y = Math.atan2(
+    -0.5 - steve.root.position.x,
+    -steve.root.position.z,
+  )
+  steve.head.rotation.set(
+    0.26 + 0.125 * towardSource + 0.13 * nod + 0.014 * sin(t * 2),
+    0.29 * towardSource,
+    0.028 * towardSource,
+  )
+  steve.arms[1].rotation.x = -0.06 + 0.026 * sin(t * 2)
+  steve.arms[0].rotation.set(
+    -0.19 + 0.035 * sin(t * 2) - 0.045 * towardSource,
+    0,
+    -0.27,
+  )
+  // Local +Z is forward. Turn the tool away from the hip, not behind it.
+  sidePick.rotation.set(0, -PI, -1.57 + 0.035 * sin(t * 2 - 0.4), 'YXZ')
   const follow =
     pulse(t, 10.65, 24.7, 1.12) +
     pulse(t, 41.07, 43.96, 0.9) +
@@ -877,10 +913,9 @@ function animate(t) {
     5 * mining
   if (third) {
     const q = ramp(t, 53.82, 60)
-    camera.fov = 64 - 3 * q
-    camera.position.set(-3.1 + q * 0.24, 2.65 + q * 0.95, 7.62 - q * 0.71)
-    steve.root.rotation.y = PI - 0.6
-    camera.lookAt(-0.47 - 0.055 * q, 0.99 - 0.08 * q, 0.12)
+    camera.fov = 66 - 2 * q
+    camera.position.set(-3.32 + q * 0.19, 2.65 + q * 0.95, 7.62 - q * 0.71)
+    camera.lookAt(-0.13 - 0.055 * q, 0.99 - 0.08 * q, 0.12)
   } else {
     camera.position.set(
       camX,
