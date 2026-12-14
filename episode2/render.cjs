@@ -61,10 +61,12 @@ const c = require('@sparticuz/chromium'),
         initial ??= img
         assert.deepEqual(pose.trees, trees)
         assert.equal(pose.steve, false)
+        assert(pose.rigid)
+        assert.equal(pose.pickYaw, Math.PI / 2)
         assert(pose.shadows)
         assert.deepEqual(pose.beds, [3, 3, 3, 3])
         assert(pose.lantern >= 6)
-        assert(pose.grip < 0.00001)
+        assert(pose.grip < 0.00001 && pose.handGrip < 0.00001)
         assert(pose.camera.every(Number.isFinite))
         if (i === 4692) assert(pose.eye)
         if (i === 0)
@@ -110,18 +112,22 @@ const c = require('@sparticuz/chromium'),
         'libx264',
         '-pix_fmt',
         'yuv420p',
+        '-g',
+        String(FPS),
+        '-refs',
+        '3',
+        '-bf',
+        '2',
         '-crf',
         fast ? '17' : '15',
         '-maxrate',
-        '84M',
+        '48M',
         '-bufsize',
-        '84M',
+        '48M',
         '-preset',
         fast ? 'veryfast' : 'medium',
         '-c:a',
-        'aac',
-        '-b:a',
-        '256k',
+        'copy',
         '-movflags',
         '+faststart',
         OUT,
