@@ -84,6 +84,23 @@ const c = require('@sparticuz/chromium'),
       if (errors.length) throw Error(errors[0])
       return
     }
+    // All output frames are sampled at their exact film time. Only the 3D
+    // backbuffer may be resized; text and the single encoder stay at WIDTH.
+    const deadline = Number(process.env.RENDER_UNTIL || 0) * 1000
+    const sizes = [1440, 1260, 1080, 900, 810, 720, 630, 540, 450, 360].filter(
+      (w) => w <= WIDTH,
+    )
+    let level = 0,
+      sampleStart = Date.now(),
+      count = 0
+    const log = []
+    async function resize(i) {
+      const w = sizes[level]
+      await p.evaluate((w) => sceneWidth(w), w)
+      log.push(`Frame ${i}: ${w} × ${(w * 16) / 9}`)
+      console.log(log.at(-1))
+    }
+    if (deadline && sizes.length) await resize(START * FPS)
     const enc = spawn(
       'ffmpeg',
       [
@@ -125,7 +142,7 @@ const c = require('@sparticuz/chromium'),
         '-bufsize',
         '48M',
         '-preset',
-        fast ? 'veryfast' : 'medium',
+        'veryfast',
         '-c:a',
         'copy',
         '-movflags',
@@ -140,7 +157,34 @@ const c = require('@sparticuz/chromium'),
       if (!enc.stdin.write(await frame(Math.round((i * 60) / FPS))))
         await once(enc.stdin, 'drain')
       if (i % FPS === 0) console.log(`${i / FPS}s / ${END}s`)
+      if (deadline && sizes.length && ++count >= (i < 120 ? 12 : 120)) {
+        const now = Date.now(),
+          remaining = END * FPS - i - 1
+        const observed = (now - sampleStart) / count
+        const budget = (deadline - now) / Math.max(remaining, 1)
+        if (remaining > 120) {
+          let next = level
+          if (observed > budget * 1.06)
+            next = Math.min(
+              sizes.length - 1,
+              level + (observed > budget * 1.65 ? 2 : 1),
+            )
+          else if (observed < budget * 0.66 && level > 0 && i >= 120)
+            next = level - 1
+          if (next !== level) {
+            level = next
+            await resize(i + 1)
+          }
+        }
+        sampleStart = now
+        count = 0
+      }
     }
+    if (log.length)
+      fs.writeFileSync(
+        'scene-resolution.txt',
+        '3D render resolution changes (60 fps)\n' + log.join('\n') + '\n',
+      )
     enc.stdin.end()
     if ((await done)[0]) throw Error('encode failed')
   } finally {

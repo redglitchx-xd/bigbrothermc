@@ -41,6 +41,25 @@ export function horizon({ scene, camera, height, grass, trees, tex }, chunks) {
     scene.add(m)
     return m
   }
+  // Replace distant, alpha-tested spruce faces with two stepped silhouettes
+  // rooted at the same seeded tree positions. Keep full-detail valley terrain.
+  const crowns = [],
+    stems = []
+  for (const [x, y, z] of trees) {
+    if (Math.hypot(x, z) < 56) continue
+    push(stems, x, y + 4, z, 1, 4)
+    push(crowns, x, y + 6, z, 4, 3)
+    push(crowns, x, y + 8, z, 2, 2)
+  }
+  const mid = [batch(crowns, 0x244e52), batch(stems, 0x43312c)]
+  const detailed = chunks.filter((o) => {
+    const { x, z } = o.boundingSphere.center
+    return (
+      Math.hypot(x, z) < 56 ||
+      ![tex.spruce_leaves, tex.spruce_log, tex.powder].includes(o.material.map)
+    )
+  })
+  for (const o of chunks) o.visible = false
   const far = [batch(mountains, 0xa0bbdc), batch(firs, 0x234963)]
   // Vertex AO per tile, not a flat, per-face tint. Add tree roots as occluders.
   const trunks = new Set(trees.map(([x, , z]) => x + ',' + z))
@@ -82,7 +101,8 @@ export function horizon({ scene, camera, height, grass, trees, tex }, chunks) {
   grass.needsUpdate = true
   return (cam, range) => {
     for (const o of far) o.visible = range > 120
-    for (const o of chunks)
+    for (const o of mid) o.visible = range > 36
+    for (const o of detailed)
       o.visible =
         o.boundingSphere.center.distanceTo(cam) <
         o.boundingSphere.radius + range

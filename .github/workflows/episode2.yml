@@ -19,9 +19,11 @@ jobs:
     permissions:
       contents: write
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[preview-02]') || contains(github.event.head_commit.message, '[master-02]')
-    timeout-minutes: 345
+    timeout-minutes: 360
     runs-on: ubuntu-24.04
     steps:
+      - name: Reserve time for verification, mobile encoding and upload
+        run: echo "RENDER_UNTIL=$(( $(date +%s) + 19200 ))" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
       - uses: actions/setup-node@v4
@@ -39,15 +41,18 @@ jobs:
           ffmpeg -nostats -xerror -err_detect explode -i episode-02.mp4 -vf 'freezedetect=n=-60dB:d=0.5,metadata=print:file=freezes.txt' -f null -
           cat freezes.txt >> "$GITHUB_STEP_SUMMARY"
           test ! -s freezes.txt
-      - name: Make mobile copy from verified master
-        if: env.WIDTH == '1440'
-        run: |
-          ffmpeg -v error -xerror -i episode-02.mp4 -vf scale=1080:1920:flags=lanczos -c:v libx264 -profile:v high -level:v 4.2 -refs 3 -g 60 -bf 2 -pix_fmt yuv420p -crf 17 -maxrate 18M -bufsize 24M -preset fast -c:a copy -movflags +faststart episode-02-mobile.mp4
-          WIDTH=1080 python episode2/verify.py episode-02-mobile.mp4
+          cat scene-resolution.txt >> "$GITHUB_STEP_SUMMARY"
       - name: Publish verified film
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          files=(episode-02.mp4)
-          if [[ "$WIDTH" == 1440 ]]; then files+=(episode-02-mobile.mp4); fi
-          gh release create "episode-02-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --prerelease --target "$GITHUB_SHA" --title "I'm Not Scared of the Dark · Episode 02 · ${WIDTH} × $((WIDTH*16/9)) · ${FPS} fps" --notes 'Big Brother MC · 2:38 · Stereo · English captions' "${files[@]}"
+          files=(episode-02.mp4 scene-resolution.txt)
+          gh release create "episode-02-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --prerelease --target "$GITHUB_SHA" --title "I'm Not Scared of the Dark · Episode 02 · ${WIDTH} × $((WIDTH*16/9)) · ${FPS} fps" --notes 'Big Brother MC · 2:38 · Stereo · English captions · Single continuous render. See scene-resolution.txt for internal 3D resolution; captions and export use the full output size.' "${files[@]}"
+      - name: Make mobile copy from verified master
+        if: env.WIDTH == '1440'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ffmpeg -v error -xerror -i episode-02.mp4 -vf scale=1080:1920:flags=lanczos -c:v libx264 -profile:v high -level:v 4.2 -refs 3 -g 60 -bf 2 -pix_fmt yuv420p -crf 17 -maxrate 18M -bufsize 24M -preset veryfast -c:a copy -movflags +faststart episode-02-mobile.mp4
+          WIDTH=1080 python episode2/verify.py episode-02-mobile.mp4
+          gh release upload "episode-02-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" episode-02-mobile.mp4

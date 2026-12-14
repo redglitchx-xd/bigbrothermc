@@ -99,6 +99,28 @@ const oldSnow = scene.children.find((o) => o.isPoints),
   sky = scene.children.find((o) => o.renderOrder === -100),
   hemi = scene.children.find((o) => o.isHemisphereLight)
 oldSnow.visible = false
+// Let opaque surfaces reject sky pixels before running the cloud shader.
+sky.renderOrder = 100
+sky.material.vertexShader = sky.material.vertexShader.replace(
+  '1.);}',
+  '1.);gl_Position.z=gl_Position.w;}',
+)
+// Render near opaque fragments before distant terrain on software WebGL.
+renderer.setOpaqueSort(
+  (a, b) =>
+    a.groupOrder - b.groupOrder ||
+    a.renderOrder - b.renderOrder ||
+    a.z - b.z ||
+    a.id - b.id,
+)
+let sequential = false
+window.sceneWidth = (width) => {
+  sequential = true
+  renderer.setSize(width, (width * 16) / 9, false)
+  renderer.shadowMap.autoUpdate = false
+  renderer.shadowMap.needsUpdate = true
+}
+
 const night = { value: 0 },
   whiteout = { value: 0 }
 Object.assign(sky.material.uniforms, { night, whiteout })
@@ -1047,9 +1069,15 @@ function frame(t) {
     )
   }
   pos.needsUpdate = true
-  visibility(cam, scene.fog.far + 6)
+  visibility(cam, inside ? 12 : scene.fog.far + 6)
+  if (sequential) {
+    // Cache the sun atlas between adjacent frames; always update during digging.
+    if (Math.round(t * 60) % 2 === 0 || (t >= 101 && t < 112.5))
+      renderer.shadowMap.needsUpdate = true
+  }
   renderer.render(scene, C)
-  ctx.drawImage(canvas, 0, 0)
+  ctx.imageSmoothingEnabled = canvas.width !== output.width
+  ctx.drawImage(canvas, 0, 0, output.width, output.height)
   const w = output.width,
     y = output.height
   if (talk) {
