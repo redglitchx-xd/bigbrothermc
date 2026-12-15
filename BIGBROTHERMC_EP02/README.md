@@ -78,3 +78,13 @@ rendered and inspected locally at 360 × 640. It needs furniture UV fixes, a
 door, believable fire, lighting polish, animation and a connection to the
 outside world. No snow simulation exists in this scene. A still is not proof of
 animated camera clearance or a finished interior.
+
+### Scene 1 WIP (not finished)
+`blender/scene_01_forest.py` builds a 1,500-frame first scene with walking,
+turning, a first-person arm and four packed audio strips. Rendered three QA
+stills locally and ran `tests/test_scene01.py` against the saved .blend. The
+scene is **not polished**: environment, hat, lantern and lighting are incomplete;
+arm placement and leg contact need animation review; dialogue timing is
+provisional; and there are no subtitles or final sound mix. Turning off the
+sequencer allows still render tests but means this scene is not yet an exported
+audiovisual sequence. The remaining seven scenes are not assembled.

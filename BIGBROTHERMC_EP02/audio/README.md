@@ -28,3 +28,7 @@ list. Keep the original wave files for non-destructive editing.
 - `scene07-hero-a.wav`: Yeah? I know. You're my little brother. I can tell. Don't worry. I'm here.
 - `scene08-steve.wav`: Did you hear that?
 - `scene08-hero.wav`: Stay here.
+
+`lines/` contains ten additional individually recorded takes for scenes 1 and 7.
+The four scene 1 lines are packed into the draft .blend at provisional times.
+They are not a final mix and are not yet synchronized against an approved cut.

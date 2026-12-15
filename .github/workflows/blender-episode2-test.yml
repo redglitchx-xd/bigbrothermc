@@ -24,6 +24,12 @@ jobs:
           MOTION_TEST: '1'
       - name: Encode silent review clip
         run: ffmpeg -v error -framerate 60 -start_number 1 -i BIGBROTHERMC_EP02/previews/walk-test/frame_%04d.png -frames:v 61 -c:v libx264 -pix_fmt yuv420p -movflags +faststart -y BIGBROTHERMC_EP02/previews/walk-test/walk-test.mp4
+      - name: Build first forest scene and render three QA frames
+        run: |
+          python BIGBROTHERMC_EP02/blender/scene_01_forest.py
+          python BIGBROTHERMC_EP02/tests/test_scene01.py
+        env:
+          OMP_NUM_THREADS: '2'
       - name: Render static shelter layout draft
         run: python BIGBROTHERMC_EP02/blender/preview_shelter.py
         env:
@@ -35,6 +41,7 @@ jobs:
           path: |
             BIGBROTHERMC_EP02/previews/walk-test/
             BIGBROTHERMC_EP02/previews/shelter-test/
+            BIGBROTHERMC_EP02/previews/scene-01/
           if-no-files-found: warn
 
 # Trigger a fresh preview from the current branch after billing changes.
