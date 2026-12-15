@@ -49,3 +49,5 @@ and performance tests.
 The shader pack has not been supplied. Direct compatibility cannot be assumed.
 
 Local test on 2026-12-15: Blender 5.0.1 rendered frames 1, 31 and 61 at 270 × 480 using 4 Cycles samples. Images were inspected; the result is an early blockout, with flat placeholder forest, simplified hat and lantern, unfinished motion and no first-person arms. It is not approved final quality. GitHub-hosted test was blocked by account billing; a temporary local library workaround was used instead and is not yet a reproducible setup.
+
+A 61-frame silent motion blockout (1.02 s, 270 × 480, 60 fps) was rendered locally with Blender 5.0.1 and inspected as sampled frames; it is not the episode or an approved animation. Feet contact and sliding need a full motion review; trees, hat and lantern are placeholders and no first-person arm is present. The short test and its .blend are committed under previews/walk-test/.
