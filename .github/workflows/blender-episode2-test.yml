@@ -1,0 +1,29 @@
+name: Blender episode 02 walk test
+on:
+  push:
+    branches: ['arena/**']
+    paths: ['BIGBROTHERMC_EP02/**', '.github/workflows/blender-episode2-test.yml']
+  workflow_dispatch:
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Blender runtime libraries
+        run: sudo apt-get update && sudo apt-get install -y libxrender1 libxi6 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1
+      - name: Install bpy
+        run: pip install bpy==5.0.1
+      - name: Build real Blender scene and render three frames
+        run: python BIGBROTHERMC_EP02/blender/preview_walk.py
+        env:
+          OMP_NUM_THREADS: '2'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blender-walk-first-pass
+          path: BIGBROTHERMC_EP02/previews/walk-test/
+          if-no-files-found: warn

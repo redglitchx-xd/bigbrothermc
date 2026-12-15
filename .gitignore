@@ -7,3 +7,8 @@ winter.json
 episode-01.json
 
 /google_drive/SoundPack.zip
+
+# Blender rebuild generated outputs
+BIGBROTHERMC_EP02/previews/
+BIGBROTHERMC_EP02/renders/
+BIGBROTHERMC_EP02/output/

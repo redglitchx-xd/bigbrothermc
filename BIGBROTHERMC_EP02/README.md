@@ -1,0 +1,49 @@
+# Episode 02 — Blender rebuild (work in progress)
+
+Separate from the existing film. The requested master is **not rendered or finished**.
+Target: 210 s, 12,600 unique frames, 1080 × 1920, 60 fps, H.264/AAC stereo.
+No adaptive final resolution or silent changes to these requirements.
+
+## Current first pass
+
+`blender/preview_walk.py` builds a Blender scene with a textured rigid Herobrine,
+a first-person camera, a first-pass forest, keyframed walk and a lantern attached
+to the hand. It saves a real `.blend` and three PNGs for early QC. These are not
+approved assets: hat, trees, lighting, walk, grip and camera need review and work.
+No Steve body, audio, subtitles, story scenes, shelter or episode export exists yet.
+A 3-frame check is not proof of continuous motion, foot contact or visual quality.
+
+## Requirements and first check
+
+Blender's Python `bpy` 5.0.x (tested in CI only when the job succeeds) and repo
+textures. From the repository root:
+
+```sh
+python BIGBROTHERMC_EP02/blender/preview_walk.py
+```
+
+Or use Blender's bundled Python:
+
+```sh
+blender -b --python BIGBROTHERMC_EP02/blender/preview_walk.py
+```
+
+Outputs go to ignored `BIGBROTHERMC_EP02/previews/walk-test/`. The GitHub workflow
+uploads the `.blend` and PNGs as an artifact. Check the job result and inspect the
+actual images before treating it as successful. Running the script does not create
+a final video. The first pass uses Cycles CPU to keep the headless check simple;
+the final engine and exact Blender version must be selected after compatibility
+and performance tests.
+
+## Remaining gates
+
+1. Fix asset UVs, replace placeholder hat/lantern with the original compatible
+   pack models, add first-person hands and validate animated grip/contact.
+2. Produce and review genuine animated previews for all ten requested tests.
+3. Build all eight timed scenes, continuous layout, 60 fps keyed movement,
+   lighting, effects, new voice tracks, timed subtitles and synchronized sound.
+4. Benchmark real Blender throughput. Only after review plan a feasible render
+   with all frames; split ranges if needed without changing the requested target.
+5. Assemble and verify the final video, full decode, timestamps, scenes and audio.
+
+The shader pack has not been supplied. Direct compatibility cannot be assumed.
