@@ -14,7 +14,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install Blender runtime libraries
-        run: sudo apt-get update && sudo apt-get install -y libxrender1 libxi6 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1
+        run: sudo apt-get update && sudo apt-get install -y libxrender1 libxi6 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1 ffmpeg
       - name: Install bpy
         run: pip install bpy==5.0.1
       - name: Build Blender scene and render 61-frame draft
