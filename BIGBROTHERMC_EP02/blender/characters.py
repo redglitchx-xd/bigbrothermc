@@ -58,6 +58,9 @@ def build_hero(material, eye_material, hat_material):
     # Block hat is intentionally a first-pass construction, not the pack model yet.
     bpy.ops.mesh.primitive_cube_add(size=1)
     hat=bpy.context.object;hat.name='Hat red';hat.parent=head;hat.location=(0,0,.55);hat.dimensions=(.55,.55,.18);hat.data.materials.append(hat_material)
+    band_material=bpy.data.materials.new('Hat white band'); band_material.diffuse_color=(.9,.92,1,1)
+    bpy.ops.mesh.primitive_cube_add(size=1)
+    band=bpy.context.object;band.name='Hat white band';band.parent=head;band.location=(0,0,.495);band.dimensions=(.57,.57,.075);band.data.materials.append(band_material)
     arm_l=pivot('Left shoulder',body,(-.375,0,-.04)); arm_r=pivot('Right shoulder',body,(.375,0,-.04))
     skin_part('Left arm',arm_l,(0,0,0),(40,16),(4,12,4),material)
     skin_part('Right arm',arm_r,(0,0,0),(40,16),(4,12,4),material)

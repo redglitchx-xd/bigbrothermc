@@ -22,10 +22,13 @@ s.render.engine='CYCLES';s.cycles.samples=4;s.cycles.use_denoising=True
 s.render.resolution_x=270;s.render.resolution_y=480;s.render.resolution_percentage=100
 s.render.fps=60;s.frame_start=1;s.frame_end=121
 s.render.image_settings.file_format='PNG';s.render.film_transparent=False
-s.world.color=(.04,.06,.1)
+s.world.use_nodes=True
+s.world.node_tree.nodes['Background'].inputs['Color'].default_value=(.055,.095,.17,1)
+s.world.node_tree.nodes['Background'].inputs['Strength'].default_value=.65
 skin=textured('Herobrine skin','textures/herobrine.png')
-snow=textured('Snow','textures/snow.png');log=textured('Spruce bark','textures/spruce_log.png')
-leaves=textured('Spruce leaves','textures/spruce_leaves.png',alpha=True)
+# snow.png is a particle atlas, not a snow-block texture. Use a white material for this first pass.
+snow=solid('Snow test material',(.65,.78,.90));log=textured('Spruce bark','textures/spruce_log.png')
+leaves=solid('Spruce test material',(.025,.13,.11))
 red=solid('Hat red',(.5,.015,.02));white=solid('Eyes',(1,1,1),.4)
 lightmat=solid('Lantern warm glass',(1,.48,.08),2)
 
@@ -54,8 +57,11 @@ for frame in range(1,122,10):
     for i,arm in enumerate(hero['arms']):
         arm.rotation_euler.x=math.sin(phase+i*math.pi+math.pi)*.25
         arm.keyframe_insert('rotation_euler',frame=frame)
-lantern=block('Lantern placeholder', (0,0,0),(.18,.18,.24),lightmat)
-lantern.parent=hero['hand'];lantern.location=(0,0,-.12)
+lantern=block('Lantern warm core', (0,0,0),(.13,.13,.19),lightmat)
+lantern.parent=hero['hand'];lantern.location=(0,0,-.14)
+metal=solid('Lantern frame',(.13,.09,.07))
+for x,y,z,dim in [(0,0,-.04,(.18,.18,.04)),(0,0,-.25,(.18,.18,.04)),(-.08,-.08,-.14,(.025,.025,.19)),(.08,-.08,-.14,(.025,.025,.19)),(-.08,.08,-.14,(.025,.025,.19)),(.08,.08,-.14,(.025,.025,.19))]:
+    piece=block('Lantern frame', (0,0,0),dim,metal);piece.parent=hero['hand'];piece.location=(x,y,z)
 # Camera is Steve's POV; no Steve body is present in the scene.
 bpy.ops.object.camera_add(location=(.2,-3.6,1.55));cam=bpy.context.object
 cam.name='Steve POV camera';cam.rotation_euler=(Vector((0,1.8,1.2))-cam.location).to_track_quat('-Z','Y').to_euler()
@@ -66,7 +72,7 @@ s.view_settings.view_transform='AgX'
 s.render.filepath=str(OUT/'frame_')
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'walk-test.blend'))
 # Small, inspectable frame sequence; avoid claiming a motion preview without frames.
-for frame in [1,31,61]:
+for frame in (range(1, 62) if os.environ.get('MOTION_TEST') == '1' else [1,31,61]):
     s.frame_set(frame);s.render.filepath=str(OUT/f'frame_{frame:04d}.png')
     bpy.ops.render.render(write_still=True)
 print('Wrote QC scene and three frames to',OUT,flush=True)

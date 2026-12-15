@@ -7,7 +7,7 @@ No adaptive final resolution or silent changes to these requirements.
 ## Current first pass
 
 `blender/preview_walk.py` builds a Blender scene with a textured rigid Herobrine,
-a first-person camera, a first-pass forest, keyframed walk and a lantern attached
+a first-person camera, a first-pass forest, keyframed walk and a test lantern attached
 to the hand. It saves a real `.blend` and three PNGs for early QC. These are not
 approved assets: hat, trees, lighting, walk, grip and camera need review and work.
 No Steve body, audio, subtitles, story scenes, shelter or episode export exists yet.
@@ -15,7 +15,7 @@ A 3-frame check is not proof of continuous motion, foot contact or visual qualit
 
 ## Requirements and first check
 
-Blender's Python `bpy` 5.0.x (tested in CI only when the job succeeds) and repo
+Blender's Python `bpy` 5.0.x (5.0.1 locally tested on three frames) and repo
 textures. From the repository root:
 
 ```sh
@@ -47,3 +47,5 @@ and performance tests.
 5. Assemble and verify the final video, full decode, timestamps, scenes and audio.
 
 The shader pack has not been supplied. Direct compatibility cannot be assumed.
+
+Local test on 2026-12-15: Blender 5.0.1 rendered frames 1, 31 and 61 at 270 × 480 using 4 Cycles samples. Images were inspected; the result is an early blockout, with flat placeholder forest, simplified hat and lantern, unfinished motion and no first-person arms. It is not approved final quality. GitHub-hosted test was blocked by account billing; a temporary local library workaround was used instead and is not yet a reproducible setup.
