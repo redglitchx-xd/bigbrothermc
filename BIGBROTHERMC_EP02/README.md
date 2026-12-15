@@ -60,3 +60,13 @@ constant offset from the hand; that check alone does not prove good visible grip
 feet contact, anatomical articulation, smoothness or overall quality. The forest,
 lighting, hat and lantern remain draft placeholders, and the episode is not built.
 The CI workflow renders 61 genuine draft frames and encodes a silent 60 fps clip.
+
+### Work in progress: forest and voices
+The prototype forest now uses a deterministic block layout, packed project texture
+maps and a lantern light attached to the animated hand. The forest is an asset
+prototype: terrain is flat, lighting and tree composition still need improvement,
+and no lake, storm, shelter or real episode camera paths exist yet. Ten new raw
+voice takes for scenes 1–5 are under `audio/`; they require editing, interleaving
+and synchronization. Scenes 6–8 still need recording. `storyboard.json` lists the
+agreed eight ranges at 60 fps; it is timing metadata, not rendered content. Run
+`python BIGBROTHERMC_EP02/tests/test_storyboard.py` for schedule arithmetic.

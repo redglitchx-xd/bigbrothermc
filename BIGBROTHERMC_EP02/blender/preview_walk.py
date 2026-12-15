@@ -11,6 +11,7 @@ import bpy
 from mathutils import Vector
 from materials import textured, solid
 from characters import build_hero
+from environment import build_forest
 
 ROOT=Path(__file__).resolve().parents[2]
 OUT=ROOT/'BIGBROTHERMC_EP02'/'previews'/'walk-test'
@@ -26,9 +27,6 @@ s.world.use_nodes=True
 s.world.node_tree.nodes['Background'].inputs['Color'].default_value=(.055,.095,.17,1)
 s.world.node_tree.nodes['Background'].inputs['Strength'].default_value=.65
 skin=textured('Herobrine skin','textures/herobrine.png')
-# snow.png is a particle atlas, not a snow-block texture. Use a white material for this first pass.
-snow=solid('Snow test material',(.65,.78,.90));log=textured('Spruce bark','textures/spruce_log.png')
-leaves=solid('Spruce test material',(.025,.13,.11))
 red=solid('Hat red',(.5,.015,.02));white=solid('Eyes',(1,1,1),.4)
 lightmat=solid('Lantern warm glass',(1,.48,.08),2)
 
@@ -38,13 +36,7 @@ def block(name, position, dimensions, material):
     bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
     o.data.materials.append(material)
     return o
-block('Snow ground',(0,0,-.2),(18,22,.4),snow)
-for x in [-5,-3.2,3.2,5]:
-    for y in [-1,2,5,8]:
-        block('Spruce trunk',(x,y,2),(.4,.4,4),log)
-        for z,w in [(1.8,2.2),(2.4,1.8),(3,1.4),(3.6,1)]:
-            block('Spruce leaves',(x,y,z),(w,w,.48),leaves)
-            block('Snow layer',(x,y,z+.26),(w,w,.04),snow)
+build_forest()
 hero=build_hero(skin,white,red)
 # Frame 1 and 121 are both authored poses; travel is coupled to alternating strides.
 for frame in range(1,122,10):
@@ -71,7 +63,9 @@ bpy.ops.object.camera_add(location=(.2,-3.6,1.55));cam=bpy.context.object
 cam.name='Steve POV camera';cam.rotation_euler=(Vector((0,1.8,1.2))-cam.location).to_track_quat('-Z','Y').to_euler()
 cam.data.lens=32;s.camera=cam
 bpy.ops.object.light_add(type='AREA',location=(0,-4,7));bpy.context.object.data.energy=600;bpy.context.object.data.size=8;bpy.context.object.data.color=(.55,.7,1)
-bpy.ops.object.light_add(type='POINT',location=(1,-.2,1.2));bpy.context.object.data.energy=90;bpy.context.object.data.color=(1,.55,.25);bpy.context.object.data.shadow_soft_size=1.5
+bpy.ops.object.light_add(type='POINT'); lantern_light=bpy.context.object
+lantern_light.name='Lantern warm local light';lantern_light.parent=hero['hand'];lantern_light.location=(0,-.1,-.14)
+lantern_light.data.energy=12;lantern_light.data.color=(1,.55,.25);lantern_light.data.shadow_soft_size=.55
 # Verify the object hierarchy and exact grip distance over animated poses.
 for frame in (1, 11, 21, 31, 41, 51, 61):
     s.frame_set(frame)
