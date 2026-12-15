@@ -12,3 +12,5 @@ episode-01.json
 BIGBROTHERMC_EP02/previews/
 BIGBROTHERMC_EP02/renders/
 BIGBROTHERMC_EP02/output/
+__pycache__/
+*.py[cod]
