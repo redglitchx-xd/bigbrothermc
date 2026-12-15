@@ -26,6 +26,6 @@ assert len(sound)==31
 for x in sound:assert x.sound and x.sound.packed_file and 1<=x.frame_final_start<x.frame_final_end<=12601
 for before,after in zip(sound,sound[1:]):assert before.frame_final_end<=after.frame_final_start
 captions=[x for x in s.sequence_editor.strips if x.type=='TEXT']
-assert len(captions)==27
-print('PASS: 4 continuous scene strips, 31 packed provisional voice strips 27 provisional captions, and provisional FX')
+assert len(captions)==31
+print('PASS: 4 continuous scene strips, 31 packed provisional voice strips, 31 provisional captions, and provisional FX')
 print('NOT CHECKED: visual continuity, motion, sound sync/mix, subtitles, final output')

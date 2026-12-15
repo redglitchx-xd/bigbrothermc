@@ -70,7 +70,7 @@ for frame in range(1,1501,10):
     cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler()
     cam.keyframe_insert('location',frame=frame);cam.keyframe_insert('rotation_euler',frame=frame)
 # Steve arm parented in camera coordinates, not a duplicate third-person body.
-arm=pivot('Steve POV arm rig',cam,(.29,-.33,-1.08));arm.rotation_euler=(math.pi/2,0,-.12);arm.scale=(.7,.7,.7)
+arm=pivot('Steve POV arm rig',cam,(.29,-.39,-1.1));arm.rotation_euler=(math.pi/2,0,-.12);arm.scale=(.52,.52,.52)
 skin_part('Steve visible forearm',arm,(0,0,0),(40,22),(4,6,4),steve)
 for frame in range(1,1501,10):
     moving=75 <= frame < 500 or 790 <= frame < 1260

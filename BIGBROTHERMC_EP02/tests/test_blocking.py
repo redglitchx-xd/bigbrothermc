@@ -12,6 +12,15 @@ for file,start,end in [('scene-02/scene-02.blend',1501,3000),('scene-03-05/scene
     if start==3001:
         assert len([o for o in s.objects if o.name.startswith('Building block')])>40
         assert len([o for o in s.objects if o.name.startswith('Snowflake ')])==100
+        hand=bpy.data.objects['Construction left hand']
+        for i in (0,15,40,70):
+            obj=bpy.data.objects[f'Building block {i:03}'];start=6040+i*31;offsets=[]
+            for frame in (start,start+11,start+22):
+                s.frame_set(frame);bpy.context.view_layer.update()
+                offsets.append(hand.matrix_world.translation-obj.matrix_world.translation)
+            assert max((v-offsets[0]).length for v in offsets)<1e-4
+            assert offsets[0].length<=.5
+        print('PASS: sampled construction blocks maintain hand offset during carry')
     if start==8701:
         assert len(s.sequence_editor.strips)==12
         last=start

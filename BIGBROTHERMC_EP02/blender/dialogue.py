@@ -25,6 +25,10 @@ CUES=[
 (6860,'scene05-steve.wav',3.5,None,'I was just saying.'),
 ]
 CAPTIONS={
+'01-hero-01.wav':"Looks like the storm is getting closer.",
+'01-hero-02.wav':"We should probably head back.",
+'01-steve-01.wav':"It's just a little snow.",
+'01-steve-02.wav':"Come on. I'm not scared of the dark.",
 'scene06-steve-a.wav':'Okay, this is actually pretty nice.',
 'scene06-hero-a.wav':'Told you.',
 'scene06-steve-b.wav':'Not bad for something we built in a snowstorm.',
@@ -58,8 +62,7 @@ def add_dialogue(seq,project,out):
         src=project/'audio'/filename;dest=out/f'cue_{index:02}.wav';segment(src,dest,a,b)
         strip=seq.strips.new_sound(name=f'provisional dialogue {index:02}',filepath=str(dest),channel=2,frame_start=frame)
         strip.sound.pack();add_caption(seq,frame,strip.frame_final_end,text)
-    # Previously packed one-line takes in master. Scene 1 text is deliberately
-    # omitted until individual source lines are verified by ear.
+    # Previously packed one-line takes; all labels require audio review.
     for strip in list(seq.strips):
         if strip.type!='SOUND' or ': ' not in strip.name:continue
         filename=strip.name.split(': ',1)[1];text=CAPTIONS.get(filename)

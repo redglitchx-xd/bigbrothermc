@@ -58,14 +58,20 @@ for z in range(3):
         for x in (-2,2):targets.append((x,y,z+.5))
 for x in range(-2,3):
     for y in range(12,17):targets.append((x,y,3.5))
+# Left wrist gives a world-space contact point; the right hand keeps the lantern.
+wrist=bpy.data.objects.new('Construction left hand',None);bpy.context.collection.objects.link(wrist)
+wrist.parent=bpy.data.objects['Left elbow'];wrist.location=(0,0,-.375)
+blocks=[]
 for i,pos in enumerate(targets):
     obj=block('Building block %03d'%i,wm if pos[2]>2.5 else sm,pos)
-    # Blocks are initially at a source pile and travel visibly into their final slots.
-    start=6040+i*22;end=start+20
-    obj.location=(-3.5,10,.5);obj.keyframe_insert('location',frame=6001);obj.keyframe_insert('location',frame=start)
-    obj.location=pos;obj.keyframe_insert('location',frame=end);obj.keyframe_insert('location',frame=8700)
-    for f,hide in ((3001,True),(start-1,True),(start,False)):
-        obj.hide_render=hide;obj.keyframe_insert('hide_render',frame=f)
+    blocks.append((obj,pos))
+# Physical stock/scaffolding, visible only during construction. Final contact and
+# path planning still require visual review and improvement.
+for x in (-5,-4,-3):
+    for z in range(4):
+        obj=block('Material stockpile',sm,(x,9.5,z+.5))
+        for f,hide in ((3001,True),(6000,True),(6001,False)):
+            obj.hide_render=hide;obj.keyframe_insert('hide_render',frame=f)
 # Keyframed POV and hero beats. Camera angles interpolate smoothly.
 shots=[
 (3001,(.16,3.8,1.61),(3,8,.2),(0,8.1,0),math.pi),
@@ -74,19 +80,48 @@ shots=[
 (4501,(.16,3.8,1.61),(0,8.1,1.4),(0,8.1,0),0),
 (5200,(.16,5.5,1.61),(0,10,1.4),(0,10,0),math.pi),
 (6001,(.16,7.5,1.61),(0,13,1.4),(0,11,0),math.pi),
-(6900,(.16,7.5,1.61),(0,13,1.6),(-.8,11,0),math.pi),
-(7900,(.16,7.5,1.61),(0,13,1.8),(-.8,11,0),math.pi),
+(6900,(.16,3.5,1.7),(0,13,1.6),(-.8,11,0),math.pi),
+(7900,(.16,3.5,1.7),(0,13,1.8),(-.8,11,0),math.pi),
 (8700,(.16,8.5,1.61),(0,13,1.4),(-.8,11,0),math.pi)]
 for frame,loc,target,hloc,yaw in shots:
     cam.location=loc;cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler();cam.keyframe_insert('location',frame=frame);cam.keyframe_insert('rotation_euler',frame=frame)
     hero.location=hloc;hero.rotation_euler.z=yaw;hero.keyframe_insert('location',frame=frame);hero.keyframe_insert('rotation_euler',frame=frame)
-# A repeated arm reach is a blocking cue, not yet hand-to-block contact.
+# Each moving block follows the wrist with a consistent grip offset during
+# its carry. Explicit keys make this editable; feet, return path and overhead
+# scaffolding are still WIP and should not be described as finished animation.
 shoulder=bpy.data.objects['Left shoulder'];elbow=bpy.data.objects['Left elbow']
-for f in range(6020,8701,44):
-    for df,a in ((0,0),(15,-.9),(30,0)):
-        shoulder.rotation_euler.x=a;shoulder.keyframe_insert('rotation_euler',frame=f+df)
-        elbow.rotation_euler.x=-.35 if a else 0;elbow.keyframe_insert('rotation_euler',frame=f+df)
+for i,(obj,pos) in enumerate(blocks):
+    start=6040+i*31;end=start+22
+    x,y,z=pos
+    # Near face of a block, reachable by the wrist; top courses need support.
+    base=1.0 if z>3 else 0.0
+    wrist_z=min(base+2.10,max(base+.80,z))
+    theta=math.acos(max(-1,min(1,(1.46-(wrist_z-base))/.75)))
+    # Root turns away from the camera: local shoulder x=-.375 -> world +.375.
+    forward=.75*math.sin(theta)
+    pickup=(-3.5,9.5,z)
+    for f,point in ((start,pickup),(end,pos)):
+        hero.location=(point[0]-.375,point[1]+forward,base)
+        hero.rotation_euler=(0,0,math.pi)
+        hero.keyframe_insert('location',frame=f);hero.keyframe_insert('rotation_euler',frame=f)
+        shoulder.rotation_euler.x=theta;shoulder.keyframe_insert('rotation_euler',frame=f)
+        elbow.rotation_euler.x=0;elbow.keyframe_insert('rotation_euler',frame=f)
+        obj.location=point;obj.keyframe_insert('location',frame=f)
+    obj.location=pos;obj.keyframe_insert('location',frame=8700)
+    for f,hide in ((3001,True),(start-1,True),(start,False)):
+        obj.hide_render=hide;obj.keyframe_insert('hide_render',frame=f)
+    # Linear carry keys ensure wrist and block follow the same straight path.
+    action=obj.animation_data.action;bag=action.layers[0].strips[0].channelbag(obj.animation_data.action_slot)
+    for fc in bag.fcurves:
+        if fc.data_path=='location':
+            for key in fc.keyframe_points:key.interpolation='LINEAR'
+# The same interpolation on the carrier removes Bézier overshoot while holding.
+for part in (hero,shoulder,elbow):
+    action=part.animation_data.action;bag=action.layers[0].strips[0].channelbag(part.animation_data.action_slot)
+    for fc in bag.fcurves:
+        for key in fc.keyframe_points:
+            if key.co.x>=6001:key.interpolation='LINEAR'
 s.frame_set(3001);s.render.filepath=str(OUT/'draft_');bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'scene-03-05.blend'))
 for f in (3400,5200,6900,8400):
     s.frame_set(f);s.render.filepath=str(OUT/f'draft_{f}.png');bpy.ops.render.render(write_still=True)
-print('Built scenes 3–5 as blocking; construction contact, animation and reflection require correction.')
+print('Built scenes 3–5: wrist-linked carry blocking; staging, gait, scaffold and reflection remain WIP.')

@@ -77,7 +77,7 @@ for frame,location,target in cam_shots:
     cam.location=location
     cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler()
     cam.keyframe_insert('location',frame=frame);cam.keyframe_insert('rotation_euler',frame=frame)
-arm=pivot('Steve POV arm rig',cam,(.29,-.33,-1.08));arm.rotation_euler=(math.pi/2,0,-.12);arm.scale=(.7,.7,.7)
+arm=pivot('Steve POV arm rig',cam,(.29,-.39,-1.1));arm.rotation_euler=(math.pi/2,0,-.12);arm.scale=(.52,.52,.52)
 skin_part('Steve visible forearm',arm,(0,0,0),(40,22),(4,6,4),textured('Steve skin','textures/Steve.png'))
 bpy.ops.object.light_add(type='AREA',location=(-2,1,8));key=bpy.context.object;key.name='Dusk fill';key.data.energy=700;key.data.color=(.6,.73,1);key.data.size=9
 s.frame_set(1501);s.render.filepath=str(OUT/'camp_');bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'scene-02.blend'))

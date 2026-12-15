@@ -16,7 +16,7 @@ jobs:
       - name: Install Blender runtime libraries
         run: sudo apt-get update && sudo apt-get install -y libxrender1 libxi6 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1 ffmpeg
       - name: Install bpy
-        run: pip install bpy==5.0.1
+        run: pip install bpy==5.0.1 pillow imageio-ffmpeg
       - name: Build Blender scene and render 61-frame draft
         run: python BIGBROTHERMC_EP02/blender/preview_walk.py
         env:
@@ -47,6 +47,10 @@ jobs:
           python BIGBROTHERMC_EP02/tests/test_master.py
         env:
           OMP_NUM_THREADS: '2'
+      - name: Render silent draft motion checks
+        run: python BIGBROTHERMC_EP02/blender/render_motion_qc.py
+        env:
+          OMP_NUM_THREADS: '2'
       - name: Measure one draft frame at full output size
         run: python BIGBROTHERMC_EP02/tests/benchmark_native.py
         env:
@@ -67,6 +71,7 @@ jobs:
             BIGBROTHERMC_EP02/previews/scene-03-05/
             BIGBROTHERMC_EP02/previews/scene-06-08/
             BIGBROTHERMC_EP02/previews/master/
+            BIGBROTHERMC_EP02/previews/motion-qc/
           if-no-files-found: warn
 
 # Trigger a fresh preview from the current branch after billing changes.

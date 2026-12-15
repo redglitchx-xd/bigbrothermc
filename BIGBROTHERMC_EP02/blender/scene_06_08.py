@@ -37,7 +37,7 @@ bpy.ops.object.camera_add();cam=bpy.context.object;cam.name='Steve POV';cam.data
 shots=[(8701,(0,-1.85,1.62),(0,2.4,1.2)),(9800,(0,-1.15,1.62),(-.9,1.3,1.35)),(10500,(1.35,1.0,1.1),(-1.45,2.55,.8)),(11980,(1.35,1.0,.9),(-1.45,2.55,.8)),(12100,(1.45,1.1,.9),(0,-2.4,1.3)),(12600,(1.45,1.1,.9),(0,-2.4,1.3))]
 for f,loc,target in shots:
     cam.location=loc;cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler();cam.keyframe_insert('location',frame=f);cam.keyframe_insert('rotation_euler',frame=f)
-arm=pivot('Steve POV arm rig',cam,(.29,-.33,-1.08));arm.rotation_euler=(math.pi/2,0,-.12);arm.scale=(.7,.7,.7)
+arm=pivot('Steve POV arm rig',cam,(.29,-.39,-1.1));arm.rotation_euler=(math.pi/2,0,-.12);arm.scale=(.52,.52,.52)
 skin_part('Steve visible forearm',arm,(0,0,0),(40,22),(4,6,4),textured('Steve skin','textures/Steve.png'))
 bpy.ops.object.light_add(type='AREA',location=(0,0,2.65));bounce=bpy.context.object;bounce.name='Soft bounce';bounce.data.energy=45;bounce.data.color=(1,.73,.5);bounce.data.size=3
 # Temporary ending title; it is in camera space and must be replaced by final 2D type.

@@ -87,15 +87,15 @@ scene is **not polished**: environment, hat, lantern and lighting are incomplete
 arm placement and leg contact need animation review; dialogue timing is
 provisional; and there are no subtitles or final sound mix. Turning off the
 sequencer allows still render tests but means this scene is not yet an exported
-audiovisual sequence. The remaining seven scenes are not assembled.
+audiovisual sequence. Later blocking and the draft master are described below.
 
 ### Scene 2 and native-resolution measurement
 `blender/scene_02_camp.py` builds a separate rough second scene in the same
 coordinate system. It has a rudimentary ice patch, campfire, snowman, Herobrine
 and POV camera. Three stills were rendered and inspected locally. The assets,
 composition, lighting, timing, sound and continuity need significant work.
-It is **not** a finished or approved shot and it is not yet merged into a
-continuous master. Scenes 3–8 still have no assembled episode scene.
+It is **not** a finished or approved shot. Later blocking and the draft master
+are described below.
 
 The user requests a single continuous final render. Do not distribute frame
 ranges or silently reduce quality. A local Cycles CPU test of one draft frame at
@@ -114,10 +114,18 @@ any release or full render. Build scene 2 before running scene 3–5.
 ### Continuous master WIP
 `blender/build_master.py` appends the four Blender draft scenes into a single
 master .blend with scene strips spanning frames 1–12600. It contains 31 packed
-provisional dialogue strips, 27 provisional captions and draft sound effects.
-Scene 2–5 dialogue cut points were estimated, not reviewed by listening; scene
-1 subtitles are still missing. Sound mix, rights, timing and captions need QA. These are scene references, **not
+provisional dialogue strips, 31 provisional captions and draft sound effects.
+Scene 2–5 dialogue cut points were estimated, not reviewed by listening;
+scene 1 subtitle text was inferred and also needs listening review. Sound mix, rights, timing and captions need QA. These are scene references, **not
 pre-rendered video clips**: the intent is one future continuous Blender render,
 subject to fixing the blockers and proving runtime feasibility. Four stills
 were inspected and the master structure passed `tests/test_master.py`.
 This does not establish motion quality, A/V sync, or permission to release.
+
+### Motion-quality checks (not a final render)
+`render_motion_qc.py` renders ten silent 24-frame 60-fps Blender clips at draft
+resolution with a contact sheet. Only the contact sheet was inspected locally;
+actual clip playback, longer coverage, acting and audio still require review.
+`tests/test_blocking.py` checks the sampled wrist-to-block offset during four
+carry cycles; it does not prove grip, realistic locomotion, unobscured shots or
+physical construction quality.
