@@ -39,6 +39,7 @@ jobs:
           python BIGBROTHERMC_EP02/blender/scene_03_05.py
           python BIGBROTHERMC_EP02/blender/scene_06_08.py
           python BIGBROTHERMC_EP02/tests/test_blocking.py
+          python BIGBROTHERMC_EP02/tests/test_shelter_match.py
         env:
           OMP_NUM_THREADS: '2'
       - name: Assemble draft master and validate timeline

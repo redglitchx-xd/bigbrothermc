@@ -129,3 +129,11 @@ actual clip playback, longer coverage, acting and audio still require review.
 `tests/test_blocking.py` checks the sampled wrist-to-block offset during four
 carry cycles; it does not prove grip, realistic locomotion, unobscured shots or
 physical construction quality.
+
+### Final render gate
+`render_readiness.json` records unsatisfied release checks. `render_final.py`
+refuses to run until all are genuinely satisfied. Once unlocked it is configured
+for one continuous Blender animation render to a pending MP4, not multiple
+frame-range renders. The pending file must be verified before publishing.
+`test_shelter_match.py` checks wall/roof block coordinates against the interior;
+this does not certify floor, door, materials, motion or visual continuity.

@@ -14,16 +14,17 @@ A master .blend now contains four Blender scene strips spanning the entire timel
   actual moving preview and correction; still images cannot certify animation.
 - Scene 2: camera now pans past fire and snowman; reviewed stills show both.
   Motion and timing are not approved. Campfire sprite has no animated texture.
-- Scene 3: a physical silhouette and more reflective ice are present, but the
-  inspected still does not clearly show a reflection. Redesign the shot.
+- Scene 3: eyes of a physical figure reflect in the ice in the inspected still;
+  motion, timing and the shot as a whole still require review.
 - Scene 4: snowflake blocking has not been visually approved and storm lacks
   wind, effects, sound and reaction work.
 - Scene 5: sample tests show four blocks maintain a wrist offset at start, middle
   and end of carry. The hand intersects the block and the character is obscured
   by walls in the inspected view; stockpile, gait, return paths, elevated work
   and timing remain implausible. This is not approved construction animation.
-- Scene 6: interior does not match exterior construction. A draft hinged door was
-  added, but does not match or connect to the exterior geometry.
+- Scene 6: exterior wall/roof block positions now match the translated interior
+  blueprint (127 positions checked). The floor, door, materials and camera
+  transition have not been matched or visually approved.
 - Scene 7: sleeping pose was repositioned, but frame review shows the face still
   partly obscured; check bed contact, eye line, timing and emotional acting.
 - Scene 8: a door and temporary camera-space title exist; final 2D typography,
@@ -33,7 +34,9 @@ A master .blend now contains four Blender scene strips spanning the entire timel
   the final sound are draft FX, not synced or mixed. All 31 captions are
   provisional, and the inferred first-scene text requires listening review. Caption sizes are configured for
   draft 360x640 and need scaling for 1080x1920. Review sound rights and playback.
-- User requires one continuous render, not frame-range assembly. Local one-frame
+- `render_final.py` is deliberately QA-gated and configured for one animation
+  job; no final render has been started. User requires one continuous render,
+  not frame-range assembly. Local one-frame
   benchmark took 37.68 s at 1080x1920/8 samples (~132 h naive extrapolation).
   One hosted run needs an appropriate execution limit; do not claim feasibility
   until the actual full scene, hardware and limit have been tested.
@@ -51,3 +54,7 @@ A master .blend now contains four Blender scene strips spanning the entire timel
   draft stills rendered locally; those images revealed the blockers above.
 - Lantern now has modeled frame, handle, light and is parented to a hand pivot;
   cap has stepped geometry. This does not prove grip or final visual quality.
+
+- Eevee smoke test locally failed due to a missing `libEGL.so.1`; no performance
+  claim is made for that engine. The final script uses Cycles and must be
+  benchmarked at final quality on the actual render machine.

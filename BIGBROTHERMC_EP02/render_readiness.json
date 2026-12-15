@@ -1,0 +1,9 @@
+{
+  "approved": false,
+  "animation_and_motion_qc": false,
+  "lighting_and_visual_qc": false,
+  "dialogue_sound_and_subtitles_qc": false,
+  "asset_permissions_checked": false,
+  "continuous_runtime_feasible": false,
+  "note": "Draft scene blockers and unreviewed audio remain; no final render permitted."
+}
