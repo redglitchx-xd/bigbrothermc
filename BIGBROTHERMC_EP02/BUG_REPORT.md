@@ -14,8 +14,8 @@ A master .blend now contains four Blender scene strips spanning the entire timel
   actual moving preview and correction; still images cannot certify animation.
 - Scene 2: camera now pans past fire and snowman; reviewed stills show both.
   Motion and timing are not approved. Campfire sprite has no animated texture.
-- Scene 3: a temporary solid silhouette is now visible, but it stands on the lake
-  and there is no true reflection. Redesign as a subtle, physically plausible shot.
+- Scene 3: a physical silhouette and more reflective ice are present, but the
+  inspected still does not clearly show a reflection. Redesign the shot.
 - Scene 4: snowflake blocking has not been visually approved and storm lacks
   wind, effects, sound and reaction work.
 - Scene 5: camera intersects construction; blocks travel without hand contact,
@@ -27,9 +27,11 @@ A master .blend now contains four Blender scene strips spanning the entire timel
   partly obscured; check bed contact, eye line, timing and emotional acting.
 - Scene 8: a door and temporary camera-space title exist; final 2D typography,
   ominous sound and character reaction still need production/review.
-- Audio: scene 1 and 6–8 strips are provisional, not reviewed for sync; scene
-  2–5 audio is not assembled. Sound is disabled for still rendering. No final
-  mastering or sound effects mix. Derive subtitles from final dialogue; absent.
+- Audio: all scenes have provisional voice strips; scene 2–5 cuts were estimated
+  from silence, not listened to, and may be wrong. Wind, fire, snow footsteps and
+  the final sound are draft FX, not synced or mixed. Captions for scenes 2–8 are
+  provisional and scene 1 captions are missing. Caption sizes are configured for
+  draft 360x640 and need scaling for 1080x1920. Review sound rights and playback.
 - User requires one continuous render, not frame-range assembly. Local one-frame
   benchmark took 37.68 s at 1080x1920/8 samples (~132 h naive extrapolation).
   One hosted run needs an appropriate execution limit; do not claim feasibility
@@ -39,8 +41,8 @@ A master .blend now contains four Blender scene strips spanning the entire timel
 
 ## Verified so far
 
-- Draft master has four gapless Blender scene strips and 16 packed provisional
-  audio strips. Four rendered master stills were visually inspected. This does
+- Draft master has four gapless Blender scene strips, 31 packed provisional
+  voice strips, 27 provisional caption strips and draft sound effects. Four rendered master stills were visually inspected. This does
   not certify source frame mapping, motion, sync or final audiovisual quality.
 - 1,500-frame first-scene draft and four packed audio takes pass structural test.
 - Separate blocking builds exist for scenes 2, 3–5 and 6–8, with three/four/three

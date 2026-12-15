@@ -19,11 +19,15 @@ hero=bpy.data.objects['Herobrine root'];cam=s.camera
 for name in ('Herobrine root','Steve POV','Left hip','Right hip','Left shoulder','Right shoulder','Left elbow','Right elbow'):
     ob=bpy.data.objects.get(name)
     if ob and ob.animation_data:ob.animation_data_clear()
+# Real specular ice responds to scene geometry; the shot needs visual review.
+ice=bpy.data.materials.get('Frozen lake texture')
+if ice:
+    shader=ice.node_tree.nodes.get('Principled BSDF');shader.inputs['Roughness'].default_value=.08;shader.inputs['Metallic'].default_value=.3
 # World-based shape at a distance in the direction of the lake, not a screen overlay.
 # Opaque ice means this remains a physical distant silhouette, not a promised reflection.
 shadow=solid('Mysterious silhouette material',(.008,.012,.025));mesh=shared_box('Shadow figure',shadow)
-figure=block('Distant mysterious figure',mesh,(2.25,8.8,.85),(.50,.35,1.7))
-head=block('Distant mysterious head',mesh,(2.25,8.8,1.85),(.48,.38,.48))
+figure=block('Distant mysterious figure',mesh,(2.25,10.8,.85),(.50,.35,1.7))
+head=block('Distant mysterious head',mesh,(2.25,10.8,1.85),(.48,.38,.48))
 for ob in (figure,head):
     for f,hidden in ((3001,True),(3200,True),(3201,False),(3540,False),(3541,True)):
         ob.hide_render=hidden;ob.keyframe_insert('hide_render',frame=f)
@@ -65,7 +69,7 @@ for i,pos in enumerate(targets):
 # Keyframed POV and hero beats. Camera angles interpolate smoothly.
 shots=[
 (3001,(.16,3.8,1.61),(3,8,.2),(0,8.1,0),math.pi),
-(3400,(.16,3.8,1.61),(2.25,8.8,1.2),(0,8.1,0),math.pi),
+(3400,(.16,3.8,1.61),(2.25,8.2,.05),(0,8.1,0),math.pi),
 (3900,(.16,3.8,1.61),(0,8.1,1.4),(0,8.1,0),0),
 (4501,(.16,3.8,1.61),(0,8.1,1.4),(0,8.1,0),0),
 (5200,(.16,5.5,1.61),(0,10,1.4),(0,10,0),math.pi),

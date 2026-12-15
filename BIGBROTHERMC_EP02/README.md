@@ -113,8 +113,10 @@ any release or full render. Build scene 2 before running scene 3–5.
 
 ### Continuous master WIP
 `blender/build_master.py` appends the four Blender draft scenes into a single
-master .blend with scene strips spanning frames 1–12600. It copies 16 packed
-provisional dialogue strips to the master. These are scene references, **not
+master .blend with scene strips spanning frames 1–12600. It contains 31 packed
+provisional dialogue strips, 27 provisional captions and draft sound effects.
+Scene 2–5 dialogue cut points were estimated, not reviewed by listening; scene
+1 subtitles are still missing. Sound mix, rights, timing and captions need QA. These are scene references, **not
 pre-rendered video clips**: the intent is one future continuous Blender render,
 subject to fixing the blockers and proving runtime feasibility. Four stills
 were inspected and the master structure passed `tests/test_master.py`.

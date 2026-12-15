@@ -17,9 +17,15 @@ for x in video:
     assert x.scene.frame_start==x.frame_final_start
     expected=x.frame_final_end
 assert expected==12601
-sound=sorted((x for x in s.sequence_editor.strips if x.type=='SOUND'),key=lambda x:x.frame_final_start)
-assert len(sound)==16
+all_sound=[x for x in s.sequence_editor.strips if x.type=='SOUND']
+sound=sorted((x for x in all_sound if x.channel==2),key=lambda x:x.frame_final_start)
+fx=[x for x in all_sound if x.channel in (4,5)]
+assert len(fx)>25
+assert all(x.sound and x.sound.packed_file for x in fx)
+assert len(sound)==31
 for x in sound:assert x.sound and x.sound.packed_file and 1<=x.frame_final_start<x.frame_final_end<=12601
 for before,after in zip(sound,sound[1:]):assert before.frame_final_end<=after.frame_final_start
-print('PASS: 4 continuous scene strips and 16 packed provisional sound strips')
+captions=[x for x in s.sequence_editor.strips if x.type=='TEXT']
+assert len(captions)==27
+print('PASS: 4 continuous scene strips, 31 packed provisional voice strips 27 provisional captions, and provisional FX')
 print('NOT CHECKED: visual continuity, motion, sound sync/mix, subtitles, final output')

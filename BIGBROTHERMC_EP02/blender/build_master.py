@@ -6,6 +6,10 @@ unapproved. Render.use_sequencer is intentionally on so a future single Blender
 animation render can cover frames 1–12600 continuously.
 """
 from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from dialogue import add_dialogue
+from sound_design import add_sounds
 import bpy
 ROOT=Path(__file__).resolve().parents[2];P=ROOT/'BIGBROTHERMC_EP02';OUT=P/'previews'/'master';OUT.mkdir(parents=True,exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -34,6 +38,8 @@ for path,name,start,end in scenes:
             snd.sound=original.sound
             snd.frame_final_end=original.frame_final_end
             snd.volume=original.volume
+add_dialogue(seq,P,OUT/'dialogue-segments')
+add_sounds(seq,ROOT)
 # Output settings are placeholders; no render is started here.
 master.render.image_settings.color_mode='RGB';master.frame_set(1)
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'episode-02-master-WIP.blend'))
