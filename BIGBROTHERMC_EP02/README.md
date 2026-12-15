@@ -88,3 +88,19 @@ arm placement and leg contact need animation review; dialogue timing is
 provisional; and there are no subtitles or final sound mix. Turning off the
 sequencer allows still render tests but means this scene is not yet an exported
 audiovisual sequence. The remaining seven scenes are not assembled.
+
+### Scene 2 and native-resolution measurement
+`blender/scene_02_camp.py` builds a separate rough second scene in the same
+coordinate system. It has a rudimentary ice patch, campfire, snowman, Herobrine
+and POV camera. Three stills were rendered and inspected locally. The assets,
+composition, lighting, timing, sound and continuity need significant work.
+It is **not** a finished or approved shot and it is not yet merged into a
+continuous master. Scenes 3–8 still have no assembled episode scene.
+
+The user requests a single continuous final render. Do not distribute frame
+ranges or silently reduce quality. A local Cycles CPU test of one draft frame at
+1080×1920, 8 samples, took 37.68 seconds on this sandbox. A naive estimate of
+12,600 equally expensive frames would be ~132 hours; this is not a prediction
+for another machine or more complex frames. Benchmark the actual final scene and
+consider GitHub's job limits before committing to a final render; do not claim
+a single hosted 6-hour job can finish without evidence.

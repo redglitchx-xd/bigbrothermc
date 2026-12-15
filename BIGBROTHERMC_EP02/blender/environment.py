@@ -39,10 +39,10 @@ def build_forest():
     snow_mesh=shared_box('Snow',snow);bark_mesh=shared_box('Spruce log',bark);leaf_mesh=shared_box('Spruce leaf',leaf)
     # Block-based ground; terrain is deliberately flat in the walk test so that
     # gait/foot contact can be judged before introducing uneven elevation.
-    for x in range(-9,10):
-        for y in range(-8,13):block('Snow ground block',snow_mesh,(x,y,-.5))
+    for x in range(-12,13):
+        for y in range(-8,28):block('Snow ground block',snow_mesh,(x,y,-.5))
     # Keep a clear central path and place recognizable block-built trees.
-    for x,y in [(-6,-3),(-4,0),(-6,4),(-4,8),(-7,11),(4,-2),(6,1),(4,5),(6,9),(9,12),(-9,9)]:
+    for x,y in [(-6,-3),(-4,0),(-6,4),(-4,8),(-7,11),(4,-2),(6,1),(4,5),(6,9),(9,12),(-9,9),(-4,14),(4,14),(-8,17),(8,17),(-3,19),(3,19),(-10,23),(10,23),(-5,24),(5,24),(0,27)]:
         h=rng.choice([4,5,6]);
         for z in range(h):block('Spruce trunk block',bark_mesh,(x,y,z+.5))
         for level,z in enumerate(range(2,h+1)):
