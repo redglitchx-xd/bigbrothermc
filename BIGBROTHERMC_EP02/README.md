@@ -67,6 +67,14 @@ maps and a lantern light attached to the animated hand. The forest is an asset
 prototype: terrain is flat, lighting and tree composition still need improvement,
 and no lake, storm, shelter or real episode camera paths exist yet. Ten new raw
 voice takes for scenes 1–5 are under `audio/`; they require editing, interleaving
-and synchronization. Scenes 6–8 still need recording. `storyboard.json` lists the
+and synchronization. Raw takes for scenes 6–8 have also been recorded; they still need editing and synchronization. `storyboard.json` lists the
 agreed eight ranges at 60 fps; it is timing metadata, not rendered content. Run
 `python BIGBROTHERMC_EP02/tests/test_storyboard.py` for schedule arithmetic.
+
+### Shelter layout test
+`blender/preview_shelter.py` renders an independent draft still with a block
+room, two beds, placeholder fire and simple warm lighting. The result was
+rendered and inspected locally at 360 × 640. It needs furniture UV fixes, a
+door, believable fire, lighting polish, animation and a connection to the
+outside world. No snow simulation exists in this scene. A still is not proof of
+animated camera clearance or a finished interior.

@@ -1,10 +1,10 @@
 # Episode 02 — voice takes, work in progress
 
-Ten newly synthesized source takes for scenes 1–5. They are not the final audio
+Eighteen newly synthesized source takes for scenes 1–8. They are not the final audio
 mix and have not been synchronized, edited or visually reviewed. Some takes
 contain several lines from one speaker: these must be cut at natural silence and
 interleaved to match the agreed storyboard. Do not place an entire multi-line take
-as one uninterrupted conversation. No takes for scenes 6–8 have been generated yet.
+as one uninterrupted conversation. The takes for scene 7 also contain multiple lines and need careful cutting and interleaving.
 
 - `scene01-hero.wav`: Looks like the storm is getting closer. We should probably head back.
 - `scene01-steve.wav`: It's just a little snow. Come on. I'm not scared of the dark.
@@ -19,3 +19,12 @@ as one uninterrupted conversation. No takes for scenes 6–8 have been generated
 
 Subtitles must be derived from the final edited dialogue, not assumed from this
 list. Keep the original wave files for non-destructive editing.
+
+- `scene06-steve-a.wav`: Okay, this is actually pretty nice.
+- `scene06-hero-a.wav`: Told you.
+- `scene06-steve-b.wav`: Not bad for something we built in a snowstorm.
+- `scene06-hero-b.wav`: You're welcome.
+- `scene07-steve-a.wav`: Hey? I wasn't actually that comfortable outside. How?
+- `scene07-hero-a.wav`: Yeah? I know. You're my little brother. I can tell. Don't worry. I'm here.
+- `scene08-steve.wav`: Did you hear that?
+- `scene08-hero.wav`: Stay here.

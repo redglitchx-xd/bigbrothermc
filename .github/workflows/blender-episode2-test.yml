@@ -24,11 +24,17 @@ jobs:
           MOTION_TEST: '1'
       - name: Encode silent review clip
         run: ffmpeg -v error -framerate 60 -start_number 1 -i BIGBROTHERMC_EP02/previews/walk-test/frame_%04d.png -frames:v 61 -c:v libx264 -pix_fmt yuv420p -movflags +faststart -y BIGBROTHERMC_EP02/previews/walk-test/walk-test.mp4
+      - name: Render static shelter layout draft
+        run: python BIGBROTHERMC_EP02/blender/preview_shelter.py
+        env:
+          OMP_NUM_THREADS: '2'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: blender-walk-first-pass
-          path: BIGBROTHERMC_EP02/previews/walk-test/
+          path: |
+            BIGBROTHERMC_EP02/previews/walk-test/
+            BIGBROTHERMC_EP02/previews/shelter-test/
           if-no-files-found: warn
 
 # Trigger a fresh preview from the current branch after billing changes.
