@@ -17,10 +17,13 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libxrender1 libxi6 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1
       - name: Install bpy
         run: pip install bpy==5.0.1
-      - name: Build real Blender scene and render three frames
+      - name: Build Blender scene and render 61-frame draft
         run: python BIGBROTHERMC_EP02/blender/preview_walk.py
         env:
           OMP_NUM_THREADS: '2'
+          MOTION_TEST: '1'
+      - name: Encode silent review clip
+        run: ffmpeg -v error -framerate 60 -start_number 1 -i BIGBROTHERMC_EP02/previews/walk-test/frame_%04d.png -frames:v 61 -c:v libx264 -pix_fmt yuv420p -movflags +faststart -y BIGBROTHERMC_EP02/previews/walk-test/walk-test.mp4
       - uses: actions/upload-artifact@v4
         if: always()
         with:

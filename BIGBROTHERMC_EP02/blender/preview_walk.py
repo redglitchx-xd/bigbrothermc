@@ -57,6 +57,10 @@ for frame in range(1,122,10):
     for i,arm in enumerate(hero['arms']):
         arm.rotation_euler.x=math.sin(phase+i*math.pi+math.pi)*.25
         arm.keyframe_insert('rotation_euler',frame=frame)
+    # The carrying arm bends gently, while its prop follows the forearm pivot.
+    for i,elbow in enumerate(hero['elbows']):
+        elbow.rotation_euler.x = (-.12 if i == 0 else -.48) - .12*math.sin(phase+i*math.pi)
+        elbow.keyframe_insert('rotation_euler', frame=frame)
 lantern=block('Lantern warm core', (0,0,0),(.13,.13,.19),lightmat)
 lantern.parent=hero['hand'];lantern.location=(0,0,-.14)
 metal=solid('Lantern frame',(.13,.09,.07))
@@ -68,6 +72,15 @@ cam.name='Steve POV camera';cam.rotation_euler=(Vector((0,1.8,1.2))-cam.location
 cam.data.lens=32;s.camera=cam
 bpy.ops.object.light_add(type='AREA',location=(0,-4,7));bpy.context.object.data.energy=600;bpy.context.object.data.size=8;bpy.context.object.data.color=(.55,.7,1)
 bpy.ops.object.light_add(type='POINT',location=(1,-.2,1.2));bpy.context.object.data.energy=90;bpy.context.object.data.color=(1,.55,.25);bpy.context.object.data.shadow_soft_size=1.5
+# Verify the object hierarchy and exact grip distance over animated poses.
+for frame in (1, 11, 21, 31, 41, 51, 61):
+    s.frame_set(frame)
+    bpy.context.view_layer.update()
+    assert lantern.parent == hero['hand']
+    assert hero['hand'].parent == hero['elbows'][1]
+    assert all(leg.parent == hero['root'] for leg in hero['legs'])
+    assert abs((lantern.matrix_world.translation - hero['hand'].matrix_world.translation).length - .14) < 1e-5
+print('PASS: parented lantern and rigid leg hierarchy at 7 sampled frames', flush=True)
 s.view_settings.view_transform='AgX'
 s.render.filepath=str(OUT/'frame_')
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'walk-test.blend'))
