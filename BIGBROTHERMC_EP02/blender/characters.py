@@ -55,12 +55,18 @@ def build_hero(material, eye_material, hat_material):
         bpy.ops.mesh.primitive_cube_add(size=1)
         e=bpy.context.object; e.name='White eye'; e.parent=head
         e.location=(x,-.251,.28); e.dimensions=(.125,.008,.0625);e.data.materials.append(eye_material)
-    # Block hat is intentionally a first-pass construction, not the pack model yet.
-    bpy.ops.mesh.primitive_cube_add(size=1)
-    hat=bpy.context.object;hat.name='Hat red';hat.parent=head;hat.location=(0,0,.55);hat.dimensions=(.55,.55,.18);hat.data.materials.append(hat_material)
-    band_material=bpy.data.materials.new('Hat white band'); band_material.diffuse_color=(.9,.92,1,1)
-    bpy.ops.mesh.primitive_cube_add(size=1)
-    band=bpy.context.object;band.name='Hat white band';band.parent=head;band.location=(0,0,.495);band.dimensions=(.57,.57,.075);band.data.materials.append(band_material)
+    # Stepped cap: individual block-like volumes are parented to the head pivot.
+    def hat_box(name, location, dimensions, mat):
+        bpy.ops.mesh.primitive_cube_add(size=1)
+        ob=bpy.context.object;ob.name=name;ob.parent=head;ob.location=location
+        ob.dimensions=dimensions;ob.data.materials.append(mat)
+    band_material=bpy.data.materials.new('Hat white band');band_material.diffuse_color=(.9,.92,1,1)
+    band_material.use_nodes=True;band_material.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(.9,.92,1,1)
+    hat_box('Hat white band',(0,0,.505),(.57,.57,.09),band_material)
+    hat_box('Hat lower crown',(0,0,.60),(.52,.52,.12),hat_material)
+    hat_box('Hat upper crown',(.04,.02,.69),(.40,.42,.10),hat_material)
+    hat_box('Hat drooping tip',(.20,.03,.67),(.15,.20,.12),hat_material)
+    hat_box('Hat pompom',(.27,.03,.60),(.12,.14,.12),band_material)
     arm_l=pivot('Left shoulder',body,(-.375,0,-.04)); arm_r=pivot('Right shoulder',body,(.375,0,-.04))
     # Rigid upper and lower rectangular segments. The elbow is a separate pivot;
     # legs below deliberately remain one unbent block each.

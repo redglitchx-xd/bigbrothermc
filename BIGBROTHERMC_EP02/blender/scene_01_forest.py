@@ -11,6 +11,7 @@ from mathutils import Vector
 from materials import textured,solid
 from characters import build_hero,pivot,skin_part
 from environment import build_forest
+from props import lantern as build_lantern
 
 ROOT=Path(__file__).resolve().parents[2]
 OUT=ROOT/'BIGBROTHERMC_EP02'/'previews'/'scene-01'; OUT.mkdir(parents=True,exist_ok=True)
@@ -59,11 +60,8 @@ for frame in range(1,1501,10):
         arm.rotation_euler.x=-stride*.55*(1 if i==0 else -1);arm.keyframe_insert('rotation_euler',frame=frame)
     for i,elbow in enumerate(hero['elbows']):
         elbow.rotation_euler.x=(-.12 if i==0 else -.38);elbow.keyframe_insert('rotation_euler',frame=frame)
-# Test prop: geometry follows the forearm; this remains a placeholder for the pack lantern.
-lantern_mat=solid('Lantern luminous core',(1,.37,.05),1.7)
-bpy.ops.mesh.primitive_cube_add(size=1);lantern=bpy.context.object;lantern.name='Temporary lantern';lantern.parent=hero['hand'];lantern.location=(0,0,-.13);lantern.scale=(.13,.13,.20);lantern.data.materials.append(lantern_mat)
-light_data=bpy.data.lights.new('Lantern glow','POINT');light_data.energy=10;light_data.color=(1,.48,.2);light_data.shadow_soft_size=.5
-light=bpy.data.objects.new('Lantern glow',light_data);bpy.context.collection.objects.link(light);light.parent=hero['hand'];light.location=(0,-.05,-.13)
+# Block geometry and point light share the animated hand pivot.
+build_lantern(hero['hand'])
 # POV camera advances with Herobrine, without a separate visible Steve body.
 bpy.ops.object.camera_add();cam=bpy.context.object;cam.name='Steve POV';s.camera=cam;cam.data.lens=30
 for frame in range(1,1501,10):

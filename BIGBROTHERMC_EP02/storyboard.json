@@ -1,18 +1,69 @@
 {
   "title": "I'm Not Scared of the Dark",
   "frame_rate": 60,
-  "resolution": [1080, 1920],
+  "resolution": [
+    1080,
+    1920
+  ],
   "frame_count": 12600,
   "camera": "Steve POV; no unintended full Steve body",
-  "status": "story timing only; scenes, final audio and subtitles not built",
+  "status": "all scenes have separate rough blocking; no continuous master, final audio, subtitles or approved animation",
   "scenes": [
-    {"number": 1, "name": "The walk through the forest", "first": 1, "last": 1500, "status": "first 1500-frame scene drafted, not polished or visually approved"},
-    {"number": 2, "name": "Campfire and the lake", "first": 1501, "last": 3000, "status": "rough blocking only, no dialogue or final effects"},
-    {"number": 3, "name": "Something under the ice", "first": 3001, "last": 4500, "status": "not built"},
-    {"number": 4, "name": "The storm", "first": 4501, "last": 6000, "status": "not built"},
-    {"number": 5, "name": "Building the shelter", "first": 6001, "last": 8700, "status": "not built"},
-    {"number": 6, "name": "Inside the shelter", "first": 8701, "last": 10500, "status": "separate static shelter prototype only; not connected to timeline"},
-    {"number": 7, "name": "The night", "first": 10501, "last": 12000, "status": "not built"},
-    {"number": 8, "name": "Something at the door", "first": 12001, "last": 12600, "status": "not built"}
+    {
+      "number": 1,
+      "name": "The walk through the forest",
+      "first": 1,
+      "last": 1500,
+      "status": "first 1500-frame scene drafted, not polished or visually approved"
+    },
+    {
+      "number": 2,
+      "name": "Campfire and the lake",
+      "first": 1501,
+      "last": 3000,
+      "status": "rough blocking only, no dialogue or final effects"
+    },
+    {
+      "number": 3,
+      "name": "Something under the ice",
+      "first": 3001,
+      "last": 4500,
+      "status": "rough separate blocking only, major release blockers; see BUG_REPORT.md"
+    },
+    {
+      "number": 4,
+      "name": "The storm",
+      "first": 4501,
+      "last": 6000,
+      "status": "rough separate blocking only, major release blockers; see BUG_REPORT.md"
+    },
+    {
+      "number": 5,
+      "name": "Building the shelter",
+      "first": 6001,
+      "last": 8700,
+      "status": "rough separate blocking only, major release blockers; see BUG_REPORT.md"
+    },
+    {
+      "number": 6,
+      "name": "Inside the shelter",
+      "first": 8701,
+      "last": 10500,
+      "status": "rough separate blocking only, major release blockers; see BUG_REPORT.md"
+    },
+    {
+      "number": 7,
+      "name": "The night",
+      "first": 10501,
+      "last": 12000,
+      "status": "rough separate blocking only, major release blockers; see BUG_REPORT.md"
+    },
+    {
+      "number": 8,
+      "name": "Something at the door",
+      "first": 12001,
+      "last": 12600,
+      "status": "rough separate blocking only, major release blockers; see BUG_REPORT.md"
+    }
   ]
 }

@@ -1,0 +1,88 @@
+"""WIP: physically model lake mystery, storm and animated shelter construction.
+
+Extends the real camp .blend. This is blocking, not final approved animation.
+The mystery object exists in 3D; there is no fake Steve body or image overlay.
+"""
+import math, sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import bpy
+from mathutils import Vector
+from environment import shared_box, block
+from materials import solid,textured
+ROOT=Path(__file__).resolve().parents[2];OUT=ROOT/'BIGBROTHERMC_EP02'/'previews'/'scene-03-05';OUT.mkdir(parents=True,exist_ok=True)
+source=ROOT/'BIGBROTHERMC_EP02'/'previews'/'scene-02'/'scene-02.blend'
+if not source.exists():raise SystemExit('Build scene 02 first')
+bpy.ops.wm.open_mainfile(filepath=str(source));s=bpy.context.scene;s.name='03-05 - Mystery storm and construction WIP';s.frame_start=3001;s.frame_end=8700
+hero=bpy.data.objects['Herobrine root'];cam=s.camera
+# Remove old scene-specific animation before inserting new frame ranges.
+for name in ('Herobrine root','Steve POV','Left hip','Right hip','Left shoulder','Right shoulder','Left elbow','Right elbow'):
+    ob=bpy.data.objects.get(name)
+    if ob and ob.animation_data:ob.animation_data_clear()
+# World-based shape at a distance in the direction of the lake, not a screen overlay.
+# Opaque ice means this remains a physical distant silhouette, not a promised reflection.
+shadow=solid('Mysterious silhouette material',(.008,.012,.025));mesh=shared_box('Shadow figure',shadow)
+figure=block('Distant mysterious figure',mesh,(5.7,10.4,.85),(.50,.35,1.7))
+head=block('Distant mysterious head',mesh,(5.7,10.4,1.85),(.48,.38,.48))
+for ob in (figure,head):
+    for f,hidden in ((3001,True),(3200,True),(3201,False),(3540,False),(3541,True)):
+        ob.hide_render=hidden;ob.keyframe_insert('hide_render',frame=f)
+# Real geometry flakes. Their movement repeats through the storm; hidden elsewhere.
+snow=solid('Falling snow',(.8,.9,1),.18);snowmesh=shared_box('Snowflake blocks',snow)
+import random
+rng=random.Random(287)
+for i in range(100):
+    x=rng.uniform(-6,6);y=rng.uniform(3,20);z=rng.uniform(.4,5)
+    flake=block('Snowflake %03d'%i,snowmesh,(x,y,z),(.045,.045,.045))
+    for f,hidden in ((3001,True),(4490,True),(4600,False),(8500,False),(8600,True)):
+        flake.hide_render=hidden;flake.keyframe_insert('hide_render',frame=f)
+    for k in range(8):
+        f=4501+k*600;flake.location=(x+(k%2)*.4,y,z)
+        flake.keyframe_insert('location',frame=f);flake.location=(x+1.1+(k%2)*.4,y-.35,z-4.5);flake.keyframe_insert('location',frame=f+599)
+    for fc in flake.animation_data.action.fcurves if hasattr(flake.animation_data.action,'fcurves') else []:
+        for key in fc.keyframe_points:key.interpolation='LINEAR'
+# Shelter construction consists of individual physical blocks carried into place.
+stone=textured('Construction stone','textures/stone.png');wood=textured('Construction planks','textures/spruce_planks.png')
+sm=shared_box('Construction stone',stone);wm=shared_box('Construction wood',wood)
+targets=[]
+# A front opening, rear and side walls, and a partially visible roof, built at y=14.
+for z in range(3):
+    for x in range(-2,3):
+        targets.append((x,17,z+.5))
+        if abs(x)>0 or z==2:targets.append((x,11,z+.5))
+    for y in range(12,17):
+        for x in (-2,2):targets.append((x,y,z+.5))
+for x in range(-2,3):
+    for y in range(12,17):targets.append((x,y,3.5))
+for i,pos in enumerate(targets):
+    obj=block('Building block %03d'%i,wm if pos[2]>2.5 else sm,pos)
+    # Blocks are initially at a source pile and travel visibly into their final slots.
+    start=6040+i*22;end=start+20
+    obj.location=(-2.8+(i%3),10+(i//3%3),.5+(i//9)*.22);obj.keyframe_insert('location',frame=6001);obj.keyframe_insert('location',frame=start)
+    obj.location=pos;obj.keyframe_insert('location',frame=end);obj.keyframe_insert('location',frame=8700)
+    for f,hide in ((3001,True),(6000,True),(6001,False)):
+        obj.hide_render=hide;obj.keyframe_insert('hide_render',frame=f)
+# Keyframed POV and hero beats. Camera angles interpolate smoothly.
+shots=[
+(3001,(.16,3.8,1.61),(3,8,.2),(0,8.1,0),math.pi),
+(3400,(.16,3.8,1.61),(5.7,10.4,1.2),(0,8.1,0),math.pi),
+(3900,(.16,3.8,1.61),(0,8.1,1.4),(0,8.1,0),0),
+(4501,(.16,3.8,1.61),(0,8.1,1.4),(0,8.1,0),0),
+(5200,(.16,5.5,1.61),(0,10,1.4),(0,10,0),math.pi),
+(6001,(.16,7.5,1.61),(0,13,1.4),(0,11,0),math.pi),
+(6900,(.16,7.5,1.61),(0,13,1.6),(-.8,11,0),math.pi),
+(7900,(.16,7.5,1.61),(0,13,1.8),(-.8,11,0),math.pi),
+(8700,(.16,8.5,1.61),(0,13,1.4),(-.8,11,0),math.pi)]
+for frame,loc,target,hloc,yaw in shots:
+    cam.location=loc;cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler();cam.keyframe_insert('location',frame=frame);cam.keyframe_insert('rotation_euler',frame=frame)
+    hero.location=hloc;hero.rotation_euler.z=yaw;hero.keyframe_insert('location',frame=frame);hero.keyframe_insert('rotation_euler',frame=frame)
+# A repeated arm reach is a blocking cue, not yet hand-to-block contact.
+shoulder=bpy.data.objects['Left shoulder'];elbow=bpy.data.objects['Left elbow']
+for f in range(6020,8701,44):
+    for df,a in ((0,0),(15,-.9),(30,0)):
+        shoulder.rotation_euler.x=a;shoulder.keyframe_insert('rotation_euler',frame=f+df)
+        elbow.rotation_euler.x=-.35 if a else 0;elbow.keyframe_insert('rotation_euler',frame=f+df)
+s.frame_set(3001);s.render.filepath=str(OUT/'draft_');bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'scene-03-05.blend'))
+for f in (3400,5200,6900,8400):
+    s.frame_set(f);s.render.filepath=str(OUT/f'draft_{f}.png');bpy.ops.render.render(write_still=True)
+print('Built scenes 3–5 as blocking; construction contact, animation and reflection require correction.')

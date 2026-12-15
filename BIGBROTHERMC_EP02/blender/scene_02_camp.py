@@ -11,6 +11,7 @@ from mathutils import Vector
 from materials import solid,textured
 from characters import build_hero,pivot,skin_part
 from environment import build_forest,shared_box,block
+from props import lantern as build_lantern
 
 ROOT=Path(__file__).resolve().parents[2]
 OUT=ROOT/'BIGBROTHERMC_EP02'/'previews'/'scene-02';OUT.mkdir(parents=True,exist_ok=True)
@@ -44,9 +45,7 @@ for angle in (0,math.pi/2):
 fire=bpy.data.lights.new('Campfire glow','POINT');fire.energy=80;fire.color=(1,.4,.1);fire.shadow_soft_size=1
 ob=bpy.data.objects.new('Campfire glow',fire);bpy.context.collection.objects.link(ob);ob.location=(-2,5.8,.7)
 hero=build_hero(textured('Herobrine skin','textures/herobrine.png'),solid('Eyes',(.9,.95,1),.35),solid('Hat red',(.5,.015,.02)))
-lantern_mat=solid('Temporary lantern light',(1,.37,.05),1.4)
-bpy.ops.mesh.primitive_cube_add(size=1);lantern=bpy.context.object;lantern.name='Temporary lantern';lantern.parent=hero['hand'];lantern.location=(0,0,-.13);lantern.scale=(.13,.13,.20);lantern.data.materials.append(lantern_mat)
-ld=bpy.data.lights.new('Lantern glow','POINT');ld.energy=10;ld.color=(1,.48,.2);ld.shadow_soft_size=.5;lo=bpy.data.objects.new('Lantern glow',ld);bpy.context.collection.objects.link(lo);lo.parent=hero['hand'];lo.location=(0,-.05,-.13)
+build_lantern(hero['hand'])
 # Continuous world positions at the join with scene 1; turning and path are draft.
 for frame in range(1501,3001,10):
     t=frame-1501

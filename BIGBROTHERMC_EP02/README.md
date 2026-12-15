@@ -104,3 +104,9 @@ ranges or silently reduce quality. A local Cycles CPU test of one draft frame at
 for another machine or more complex frames. Benchmark the actual final scene and
 consider GitHub's job limits before committing to a final render; do not claim
 a single hosted 6-hour job can finish without evidence.
+
+### Separate blocking for scenes 3–8
+`scene_03_05.py` builds a rough continuation from scene 2;
+`scene_06_08.py` builds an independent interior. These are not yet a continuous
+film and the rendered stills exposed major issues. See `BUG_REPORT.md` before
+any release or full render. Build scene 2 before running scene 3–5.
