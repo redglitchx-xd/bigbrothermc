@@ -27,3 +27,5 @@ jobs:
           name: blender-walk-first-pass
           path: BIGBROTHERMC_EP02/previews/walk-test/
           if-no-files-found: warn
+
+# Trigger a fresh preview from the current branch after billing changes.
