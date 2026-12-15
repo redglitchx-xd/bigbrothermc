@@ -110,3 +110,12 @@ a single hosted 6-hour job can finish without evidence.
 `scene_06_08.py` builds an independent interior. These are not yet a continuous
 film and the rendered stills exposed major issues. See `BUG_REPORT.md` before
 any release or full render. Build scene 2 before running scene 3–5.
+
+### Continuous master WIP
+`blender/build_master.py` appends the four Blender draft scenes into a single
+master .blend with scene strips spanning frames 1–12600. It copies 16 packed
+provisional dialogue strips to the master. These are scene references, **not
+pre-rendered video clips**: the intent is one future continuous Blender render,
+subject to fixing the blockers and proving runtime feasibility. Four stills
+were inspected and the master structure passed `tests/test_master.py`.
+This does not establish motion quality, A/V sync, or permission to release.

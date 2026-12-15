@@ -41,6 +41,12 @@ jobs:
           python BIGBROTHERMC_EP02/tests/test_blocking.py
         env:
           OMP_NUM_THREADS: '2'
+      - name: Assemble draft master and validate timeline
+        run: |
+          python BIGBROTHERMC_EP02/blender/build_master.py
+          python BIGBROTHERMC_EP02/tests/test_master.py
+        env:
+          OMP_NUM_THREADS: '2'
       - name: Measure one draft frame at full output size
         run: python BIGBROTHERMC_EP02/tests/benchmark_native.py
         env:
@@ -60,6 +66,7 @@ jobs:
             BIGBROTHERMC_EP02/previews/scene-02/
             BIGBROTHERMC_EP02/previews/scene-03-05/
             BIGBROTHERMC_EP02/previews/scene-06-08/
+            BIGBROTHERMC_EP02/previews/master/
           if-no-files-found: warn
 
 # Trigger a fresh preview from the current branch after billing changes.

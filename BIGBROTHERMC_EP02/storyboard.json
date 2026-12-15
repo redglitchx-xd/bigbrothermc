@@ -7,7 +7,7 @@
   ],
   "frame_count": 12600,
   "camera": "Steve POV; no unintended full Steve body",
-  "status": "all scenes have separate rough blocking; no continuous master, final audio, subtitles or approved animation",
+  "status": "draft master assembled from Blender scene strips; no approved animation, final audio, subtitles or video",
   "scenes": [
     {
       "number": 1,

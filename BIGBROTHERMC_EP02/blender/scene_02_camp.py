@@ -62,15 +62,25 @@ for frame in range(1501,3001,10):
     hero['elbows'][1].rotation_euler.x=-.38;hero['elbows'][1].keyframe_insert('rotation_euler',frame=frame)
 # Steve sees fire and snowman in the same world, then looks toward the lake.
 bpy.ops.object.camera_add();cam=bpy.context.object;cam.name='Steve POV';cam.data.lens=28;s.camera=cam
-for frame in range(1501,3001,10):
-    t=frame-1501;progress=0 if t<720 else min(1,(t-720)/570)*2.3
-    cam.location=(.16,1.5+progress,1.61)
-    a=max(0,min(1,(t-1250)/150));target=Vector((a*3.0,5.8+progress+a*2,1.3*(1-a)+.1*a))
-    cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler();cam.keyframe_insert('location',frame=frame);cam.keyframe_insert('rotation_euler',frame=frame)
+# Deliberate look toward fire, snowman and then the lake; camera returns to the
+# shared starting pose at the cut before surveying the surroundings.
+cam_shots=[
+    (1501,(.16,1.5,1.61),(0,5.8,1.3)),
+    (1800,(.16,1.5,1.61),(-2,6,.8)),
+    (2070,(.16,1.5,1.61),(-2,6,.8)),
+    (2300,(.16,1.5,1.61),(3,5.35,1.05)),
+    (2500,(.16,2.1,1.61),(3,5.35,1.05)),
+    (2700,(.16,3.4,1.61),(0,8,1.3)),
+    (3000,(.16,3.8,1.61),(3,8,.2)),
+]
+for frame,location,target in cam_shots:
+    cam.location=location
+    cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler()
+    cam.keyframe_insert('location',frame=frame);cam.keyframe_insert('rotation_euler',frame=frame)
 arm=pivot('Steve POV arm rig',cam,(.29,-.33,-1.08));arm.rotation_euler=(math.pi/2,0,-.12);arm.scale=(.7,.7,.7)
 skin_part('Steve visible forearm',arm,(0,0,0),(40,22),(4,6,4),textured('Steve skin','textures/Steve.png'))
 bpy.ops.object.light_add(type='AREA',location=(-2,1,8));key=bpy.context.object;key.name='Dusk fill';key.data.energy=700;key.data.color=(.6,.73,1);key.data.size=9
 s.frame_set(1501);s.render.filepath=str(OUT/'camp_');bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'scene-02.blend'))
-for frame in (1700,2200,2850):
+for frame in (1900,2400,2850):
     s.frame_set(frame);s.render.filepath=str(OUT/f'camp_{frame:04d}.png');bpy.ops.render.render(write_still=True)
 print('WIP scene 2 saved and three QA stills rendered')

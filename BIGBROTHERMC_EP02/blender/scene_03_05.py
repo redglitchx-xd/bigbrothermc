@@ -22,8 +22,8 @@ for name in ('Herobrine root','Steve POV','Left hip','Right hip','Left shoulder'
 # World-based shape at a distance in the direction of the lake, not a screen overlay.
 # Opaque ice means this remains a physical distant silhouette, not a promised reflection.
 shadow=solid('Mysterious silhouette material',(.008,.012,.025));mesh=shared_box('Shadow figure',shadow)
-figure=block('Distant mysterious figure',mesh,(5.7,10.4,.85),(.50,.35,1.7))
-head=block('Distant mysterious head',mesh,(5.7,10.4,1.85),(.48,.38,.48))
+figure=block('Distant mysterious figure',mesh,(2.25,8.8,.85),(.50,.35,1.7))
+head=block('Distant mysterious head',mesh,(2.25,8.8,1.85),(.48,.38,.48))
 for ob in (figure,head):
     for f,hidden in ((3001,True),(3200,True),(3201,False),(3540,False),(3541,True)):
         ob.hide_render=hidden;ob.keyframe_insert('hide_render',frame=f)
@@ -58,14 +58,14 @@ for i,pos in enumerate(targets):
     obj=block('Building block %03d'%i,wm if pos[2]>2.5 else sm,pos)
     # Blocks are initially at a source pile and travel visibly into their final slots.
     start=6040+i*22;end=start+20
-    obj.location=(-2.8+(i%3),10+(i//3%3),.5+(i//9)*.22);obj.keyframe_insert('location',frame=6001);obj.keyframe_insert('location',frame=start)
+    obj.location=(-3.5,10,.5);obj.keyframe_insert('location',frame=6001);obj.keyframe_insert('location',frame=start)
     obj.location=pos;obj.keyframe_insert('location',frame=end);obj.keyframe_insert('location',frame=8700)
-    for f,hide in ((3001,True),(6000,True),(6001,False)):
+    for f,hide in ((3001,True),(start-1,True),(start,False)):
         obj.hide_render=hide;obj.keyframe_insert('hide_render',frame=f)
 # Keyframed POV and hero beats. Camera angles interpolate smoothly.
 shots=[
 (3001,(.16,3.8,1.61),(3,8,.2),(0,8.1,0),math.pi),
-(3400,(.16,3.8,1.61),(5.7,10.4,1.2),(0,8.1,0),math.pi),
+(3400,(.16,3.8,1.61),(2.25,8.8,1.2),(0,8.1,0),math.pi),
 (3900,(.16,3.8,1.61),(0,8.1,1.4),(0,8.1,0),0),
 (4501,(.16,3.8,1.61),(0,8.1,1.4),(0,8.1,0),0),
 (5200,(.16,5.5,1.61),(0,10,1.4),(0,10,0),math.pi),
