@@ -25,11 +25,6 @@ on:
         required: false
         type: string
         default: ''
-      inspect_run_id:
-        description: 'Download and inspect collector diagnostics plus shard 00481-00600 without rendering'
-        required: false
-        type: string
-        default: ''
 
 permissions:
   actions: read
@@ -42,7 +37,6 @@ concurrency:
 jobs:
   plan:
     name: Plan the complete frame matrix
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.inspect_run_id == '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -286,9 +280,11 @@ jobs:
           OPENBLAS_NUM_THREADS: '1'
           MKL_NUM_THREADS: '1'
 
+      # v8 paginates cross-run artifact lists correctly. v4.3.0 stopped before
+      # page 2, silently omitting some ranges once the run had over 100 artifacts.
       - name: Restore this range from prior attempts or a validated run
         id: restore
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: episode-02-review-shard-${{ matrix.shard.id }}-attempt-*
           path: ${{ runner.temp }}/episode-02-review-proxy-restore
@@ -395,8 +391,10 @@ jobs:
           OPENBLAS_NUM_THREADS: '1'
           MKL_NUM_THREADS: '1'
 
+      # Keep this on v8 too: assembly must enumerate all 105 range artifacts,
+      # not just the first 100 returned by download-artifact v4.3.0.
       - name: Download every range artifact from this workflow run
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: episode-02-review-shard-*-attempt-*
           path: ${{ runner.temp }}/episode-02-review-proxy-shards
@@ -523,102 +521,3 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
-
-  inspect:
-    name: Inspect collector diagnostics and one shard (no render)
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.inspect_run_id != '' }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - name: Download collector diagnostics
-        uses: actions/download-artifact@v4
-        with:
-          name: episode-02-review-proxy-collection-diagnostics-attempt-1
-          path: ${{ runner.temp }}/episode-02-inspection/diagnostic
-          run-id: ${{ inputs.inspect_run_id }}
-          github-token: ${{ github.token }}
-
-      - name: Download the reported range artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: episode-02-review-shard-00481-00600-attempt-1
-          path: ${{ runner.temp }}/episode-02-inspection/shard
-          run-id: ${{ inputs.inspect_run_id }}
-          github-token: ${{ github.token }}
-
-      - name: Recheck bulk artifact download without rendering
-        uses: actions/download-artifact@v4
-        with:
-          pattern: episode-02-review-shard-*-attempt-*
-          path: ${{ runner.temp }}/episode-02-inspection/bulk
-          merge-multiple: false
-          run-id: ${{ inputs.inspect_run_id }}
-          github-token: ${{ github.token }}
-
-      - name: Surface exact diagnostic and archive contents
-        env:
-          RUNNER_TEMP: ${{ runner.temp }}
-        run: |
-          python3 - <<'PY'
-          import base64
-          import json
-          import os
-          from pathlib import Path
-
-          root = Path(os.environ['RUNNER_TEMP']) / 'episode-02-inspection'
-          diagnostic_files = list((root / 'diagnostic').rglob('shard-collection-diagnostics.json'))
-          if len(diagnostic_files) != 1:
-              raise SystemExit(f'Expected one diagnostic JSON; found {len(diagnostic_files)}')
-          diagnostic = json.loads(diagnostic_files[0].read_text(encoding='utf-8'))
-          shard_root = root / 'shard'
-          shard_files = sorted(
-              ({'path': str(path.relative_to(shard_root)), 'bytes': path.stat().st_size}
-               for path in shard_root.rglob('*') if path.is_file()),
-              key=lambda item: item['path'],
-          )
-          manifests = [json.loads(path.read_text(encoding='utf-8'))
-                       for path in shard_root.rglob('shard-manifest.json')]
-          compact_manifests = [{
-              key: manifest.get(key) for key in (
-                  'schema_version', 'source_sha', 'master_sha256', 'range',
-                  'status', 'run_id', 'run_attempt', 'segment',
-              )
-          } | {'frames_count': len(manifest.get('frames', {}))}
-              for manifest in manifests]
-
-          bulk_root = root / 'bulk'
-          bulk_ids = set()
-          bulk_manifest_count = 0
-          for path in bulk_root.rglob('shard-manifest.json'):
-              try:
-                  manifest = json.loads(path.read_text(encoding='utf-8'))
-              except (OSError, json.JSONDecodeError):
-                  continue
-              if isinstance(manifest, dict):
-                  bulk_manifest_count += 1
-                  range_data = manifest.get('range')
-                  if isinstance(range_data, dict) and isinstance(range_data.get('id'), str):
-                      bulk_ids.add(range_data['id'])
-          expected_ids = {f'{start:05d}-{start + 119:05d}' for start in range(1, 12601, 120)}
-          report = {
-              'diagnostic': {
-                  key: diagnostic.get(key) for key in (
-                      'error', 'manifest_count', 'matching_range_manifest_count',
-                      'rejection_counts', 'range',
-                  )
-              },
-              'selected_shard_files': shard_files,
-              'selected_manifests': compact_manifests,
-              'bulk_download_manifest_count': bulk_manifest_count,
-              'bulk_download_unique_range_count': len(bulk_ids),
-              'bulk_download_missing_ranges': sorted(expected_ids - bulk_ids),
-          }
-          rendered = json.dumps(report, indent=2, sort_keys=True)
-          Path(os.environ['GITHUB_STEP_SUMMARY']).write_text(
-              '## Episode 02 artifact inspection (no render)\n\n```json\n'
-              + rendered + '\n```\n', encoding='utf-8'
-          )
-          encoded = base64.b64encode(json.dumps(report, sort_keys=True, separators=(',', ':')).encode()).decode()
-          print('::notice title=EP02 compact artifact report (base64)::' + encoded)
-          print(f"Bulk download found {bulk_manifest_count} manifests covering {len(bulk_ids)} unique ranges.")
-          PY
