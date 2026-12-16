@@ -17,6 +17,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libxrender1 libxi6 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1 ffmpeg
       - name: Install bpy
         run: pip install bpy==5.0.1 pillow imageio-ffmpeg
+      - name: Verify deterministic, sample-free ice cue
+        run: python BIGBROTHERMC_EP02/tests/test_procedural_fx.py
       - name: Build Blender scene and render 61-frame draft
         run: python BIGBROTHERMC_EP02/blender/preview_walk.py
         env:
@@ -40,16 +42,23 @@ jobs:
           python BIGBROTHERMC_EP02/blender/scene_06_08.py
           python BIGBROTHERMC_EP02/tests/test_blocking.py
           python BIGBROTHERMC_EP02/tests/test_shelter_match.py
+          python BIGBROTHERMC_EP02/tests/test_reflection_physics.py
         env:
           OMP_NUM_THREADS: '2'
       - name: Assemble draft master and validate timeline
         run: |
           python BIGBROTHERMC_EP02/blender/build_master.py
           python BIGBROTHERMC_EP02/tests/test_master.py
+      - name: Verify short native Blender VSE H.264/AAC export
+        run: |
+          python BIGBROTHERMC_EP02/tests/verify_encoder.py
+          python BIGBROTHERMC_EP02/tests/verify_vse_audio.py
         env:
           OMP_NUM_THREADS: '2'
-      - name: Render silent draft motion checks
-        run: python BIGBROTHERMC_EP02/blender/render_motion_qc.py
+      - name: Render and decode 17 targeted scene-motion checks
+        run: |
+          python BIGBROTHERMC_EP02/blender/render_motion_qc.py
+          python BIGBROTHERMC_EP02/tests/verify_motion_previews.py
         env:
           OMP_NUM_THREADS: '2'
       - name: Measure one draft frame at full output size

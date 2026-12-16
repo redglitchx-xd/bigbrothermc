@@ -5,6 +5,8 @@ not transcript-level forced alignment. Captions are 2D VSE text, provisional.
 """
 from pathlib import Path
 import wave
+import numpy as np
+from title_graphics import subtitle_asset
 
 # frame, source, in seconds, out seconds (None = end), provisional caption
 CUES=[
@@ -48,22 +50,47 @@ def segment(source, output, a, b):
         inp.setpos(lo);frames=inp.readframes(hi-lo)
     with wave.open(str(output),'wb') as out:out.setparams(params);out.writeframes(frames)
 
-def add_caption(seq,start,end,text,channel=3):
-    effect=seq.strips.new_effect(name='Subtitle: '+text,type='TEXT',channel=channel,frame_start=int(start),length=int(end-start))
-    effect.text=text;effect.font_size=22;effect.color=(1,1,1,1);effect.wrap_width=.82;effect.location=(.5,.17)
-    effect.use_box=True;effect.box_color=(0,0,0,.72);effect.box_margin=.01
-    effect.alignment_x='CENTER';effect.anchor_x='CENTER';effect.anchor_y='CENTER'
-    effect.use_shadow=True;effect.shadow_offset=.025;effect.shadow_blur=.12;effect.use_outline=True;effect.outline_width=.06
-    return effect
+def audible_window(path):
+    """Return first/last active 20 ms window for a PCM dialogue file."""
+    with wave.open(str(path),'rb') as src:
+        rate=src.getframerate();channels=src.getnchannels();width=src.getsampwidth()
+        count=src.getnframes();raw=src.readframes(count)
+    if width!=2 or not count:return 0.0,count/max(rate,1)
+    samples=np.frombuffer(raw,dtype='<i2').astype(np.float32)
+    if channels>1:samples=samples.reshape(-1,channels).mean(axis=1)
+    hop=max(1,int(rate*.01));win=max(hop,int(rate*.02))
+    env=np.array([np.sqrt(np.mean(samples[i:i+win]**2)) for i in range(0,len(samples)-win+1,hop)])
+    if not len(env) or not np.any(env):return 0.0,count/rate
+    threshold=max(48.0,float(env.max())*.015)
+    active=np.flatnonzero(env>threshold)
+    if not len(active):return 0.0,count/rate
+    return max(0.0,active[0]*hop/rate),min(count/rate,(active[-1]*hop+win)/rate)
+
+def add_caption(seq,start,end,text,channel=3,audio_path=None):
+    start=int(start);end=int(end)
+    if audio_path and Path(audio_path).is_file():
+        lead,tail=audible_window(audio_path)
+        # Show the phrase a few frames before onset and retain a short reading
+        # tail, but don't leave captions up over long source silence.
+        clip_start=start
+        start=max(clip_start,clip_start+round(lead*60)-2)
+        end=min(end,clip_start+round(tail*60)+4)
+    if end<=start:end=start+1
+    image=subtitle_asset(text)
+    strip=seq.strips.new_image(name='Minecraft subtitle: '+text,filepath=str(image),channel=channel,frame_start=start)
+    strip.frame_final_end=end
+    strip.transform.scale_x=1/3;strip.transform.scale_y=1/3
+    return strip
 
 def add_dialogue(seq,project,out):
     out.mkdir(parents=True,exist_ok=True)
     for index,(frame,filename,a,b,text) in enumerate(CUES):
         src=project/'audio'/filename;dest=out/f'cue_{index:02}.wav';segment(src,dest,a,b)
         strip=seq.strips.new_sound(name=f'provisional dialogue {index:02}',filepath=str(dest),channel=2,frame_start=frame)
-        strip.sound.pack();add_caption(seq,frame,strip.frame_final_end,text)
-    # Previously packed one-line takes; all labels require audio review.
+        strip.sound.pack();strip.volume=.8
+        add_caption(seq,frame,strip.frame_final_end,text,audio_path=dest)
+    # Previously packed one-line takes; captions now follow audible phrase bounds.
     for strip in list(seq.strips):
         if strip.type!='SOUND' or ': ' not in strip.name:continue
         filename=strip.name.split(': ',1)[1];text=CAPTIONS.get(filename)
-        if text:add_caption(seq,strip.frame_final_start,strip.frame_final_end,text)
+        if text:add_caption(seq,strip.frame_final_start,strip.frame_final_end,text,audio_path=strip.sound.filepath)

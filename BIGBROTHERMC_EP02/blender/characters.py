@@ -11,6 +11,20 @@ def pivot(name, parent, loc):
     obj.rotation_mode = 'XYZ'
     return obj
 
+def linearize(obj, first_frame=None):
+    """Use linear interpolation for densely sampled authored motion channels."""
+    ad=getattr(obj,'animation_data',None)
+    if not ad or not ad.action or not hasattr(ad.action,'layers'):
+        return
+    for layer in ad.action.layers:
+        for strip in layer.strips:
+            bag=strip.channelbag(ad.action_slot)
+            if not bag:continue
+            for curve in bag.fcurves:
+                for key in curve.keyframe_points:
+                    if first_frame is None or key.co.x>=first_frame:
+                        key.interpolation='LINEAR'
+
 def skin_part(name, parent, location, uv, dims, material, head=False):
     # World: +Z up, face toward -Y. Origin is at the shoulder/hip/head base.
     w, h, d = dims
@@ -77,7 +91,12 @@ def build_hero(material, eye_material, hat_material):
     skin_part('Left forearm',elbow_l,(0,0,0),(40,22),(4,6,4),material)
     skin_part('Right forearm',elbow_r,(0,0,0),(40,22),(4,6,4),material)
     hip_l=pivot('Left hip',root,(-.125,0,.75));hip_r=pivot('Right hip',root,(.125,0,.75))
-    skin_part('Left leg',hip_l,(0,0,0),(0,16),(4,12,4),material)
-    skin_part('Right leg',hip_r,(0,0,0),(0,16),(4,12,4),material)
+    # Two rigid six-pixel sections retain the Minecraft silhouette while adding
+    # knee flex for readable, less sliding walk cycles.
+    upper_l=skin_part('Left leg',hip_l,(0,0,0),(0,16),(4,6,4),material)
+    upper_r=skin_part('Right leg',hip_r,(0,0,0),(0,16),(4,6,4),material)
+    knee_l=pivot('Left knee',hip_l,(0,0,-.375));knee_r=pivot('Right knee',hip_r,(0,0,-.375))
+    shin_l=skin_part('Left shin',knee_l,(0,0,0),(0,22),(4,6,4),material)
+    shin_r=skin_part('Right shin',knee_r,(0,0,0),(0,22),(4,6,4),material)
     hand=pivot('Lantern attachment',elbow_r,(0,0,-.375))
-    return dict(root=root,body=body,head=head,arms=(arm_l,arm_r),elbows=(elbow_l,elbow_r),legs=(hip_l,hip_r),hand=hand)
+    return dict(root=root,body=body,head=head,arms=(arm_l,arm_r),elbows=(elbow_l,elbow_r),legs=(hip_l,hip_r),upper_legs=(upper_l,upper_r),knees=(knee_l,knee_r),shins=(shin_l,shin_r),hand=hand)

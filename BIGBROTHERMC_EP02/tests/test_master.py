@@ -1,8 +1,9 @@
 """Structural regression check for draft master; NOT a visual/audio approval."""
 from pathlib import Path
+import os
 import bpy
 root=Path(__file__).resolve().parents[1]
-path=root/'previews'/'master'/'episode-02-master-WIP.blend'
+path=Path(os.environ.get('EP02_MASTER_BLEND',str(root/'previews'/'master'/'episode-02-master-WIP.blend'))).expanduser().resolve()
 if not path.exists():raise SystemExit('Build master first')
 bpy.ops.wm.open_mainfile(filepath=str(path))
 s=bpy.context.scene
@@ -25,7 +26,12 @@ assert all(x.sound and x.sound.packed_file for x in fx)
 assert len(sound)==31
 for x in sound:assert x.sound and x.sound.packed_file and 1<=x.frame_final_start<x.frame_final_end<=12601
 for before,after in zip(sound,sound[1:]):assert before.frame_final_end<=after.frame_final_start
-captions=[x for x in s.sequence_editor.strips if x.type=='TEXT']
+titles=[x for x in s.sequence_editor.strips if x.type=='IMAGE' and x.channel==6]
+assert len(titles)==2 and [(t.frame_final_start,t.frame_final_end) for t in titles]==[(1,145),(12480,12601)]
+captions=[x for x in s.sequence_editor.strips if x.type=='IMAGE' and x.channel==3]
 assert len(captions)==31
-print('PASS: 4 continuous scene strips, 31 packed provisional voice strips, 31 provisional captions, and provisional FX')
+subtitle_dir=(root/'assets'/'subtitles').resolve()
+assert all(x.elements and Path(bpy.path.abspath(x.directory)).resolve()==subtitle_dir for x in captions)
+assert all((subtitle_dir/element.filename).is_file() for caption in captions for element in caption.elements)
+print('PASS: 4 continuous scene strips, 31 packed provisional voice strips, 31 Minecraft-atlas subtitle overlays, two atlas title overlays, and provisional FX')
 print('NOT CHECKED: visual continuity, motion, sound sync/mix, subtitles, final output')

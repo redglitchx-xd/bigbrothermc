@@ -1,9 +1,13 @@
-"""Rough VSE ambience/FX layout from existing repository sounds.
+"""Rough VSE ambience/FX layout.
 
-These are editing placeholders pending rights, playback, levels and sync review.
+Pack-derived ambience/foley still need publication clearance and listening review.
+The ice reveal cue is synthesized locally from code, not from an unknown recording.
 """
+from pathlib import Path
+from procedural_fx import write_ice_reveal_wav
 
 def add_sounds(seq,root):
+    root=Path(root)
     def clip(name,path,frame,channel,volume,end=None):
         strip=seq.strips.new_sound(name=name,filepath=str(root/path),channel=channel,frame_start=frame)
         strip.sound.pack();strip.volume=volume
@@ -18,6 +22,15 @@ def add_sounds(seq,root):
     repeat('storm wind','episode2/wind2.ogg',4520,8701,4,.12)
     repeat('fire outside','episode2/fire_crackle1.ogg',1501,3001,4,.15)
     repeat('fire shelter','episode2/fire_crackle1.ogg',8701,12001,4,.11)
+    ice_cue=write_ice_reveal_wav(root/'BIGBROTHERMC_EP02'/'assets'/'procedural'/'ice-reveal.wav')
+    clip('FX procedural ice reveal shimmer',ice_cue,3210,4,.12,3290)
     clip('FX final mysterious sound','episode2/cave3.ogg',12020,4,.23,12601)
-    for f in list(range(100,500,52))+list(range(800,1250,52))+list(range(2250,2760,52)):
-        clip(f'FX snow footstep {f}','sounds/step/snow1.ogg',f,5,.12)
+    # The authored gait has alternating contacts every 36 frames. Match the
+    # Foley cadence and rotate the four snow-step samples to avoid a repeated tick.
+    walks=((93,500),(808,1290),(2239,2551))
+    steps=('sounds/step/snow1.ogg','sounds/step/snow2.ogg','sounds/step/snow3.ogg','sounds/step/snow4.ogg')
+    index=0
+    for first,last in walks:
+        for frame in range(first,last,36):
+            clip(f'FX snow footstep {frame:05}',steps[index%len(steps)],frame,5,.10)
+            index+=1
