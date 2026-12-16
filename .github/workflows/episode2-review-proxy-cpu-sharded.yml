@@ -174,10 +174,27 @@ jobs:
 
       - name: Install Blender runtime libraries and FFmpeg tools
         run: |
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends -y \
-            libxrender1 libxi6 libxxf86vm1 libxfixes3 libxkbcommon0 \
-            libsm6 libice6 libgl1 ffmpeg
+          install_system_packages() {
+            local attempt stage
+            for attempt in 1 2 3; do
+              if ! sudo apt-get -o Acquire::Retries=5 update; then
+                stage=update
+              elif ! sudo apt-get -o Acquire::Retries=5 install --no-install-recommends -y \
+                  libxrender1 libxi6 libxxf86vm1 libxfixes3 libxkbcommon0 \
+                  libsm6 libice6 libgl1 ffmpeg; then
+                stage=install
+              else
+                return 0
+              fi
+              if (( attempt < 3 )); then
+                echo "apt-get ${stage} failed on attempt ${attempt}/3; retrying..." >&2
+                sleep "$((attempt * 7 + RANDOM % 5))"
+              fi
+            done
+            echo "Failed to install Blender runtime and FFmpeg after 3 attempts (last stage: ${stage})." >&2
+            return 1
+          }
+          install_system_packages
           python -m pip install --disable-pip-version-check \
             -r BIGBROTHERMC_EP02/external-render/cpu-proxy-requirements.txt
           python - <<'PY'
@@ -227,10 +244,27 @@ jobs:
 
       - name: Install CPU Blender runtime and FFmpeg
         run: |
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends -y \
-            libxrender1 libxi6 libxxf86vm1 libxfixes3 libxkbcommon0 \
-            libsm6 libice6 libgl1 ffmpeg
+          install_system_packages() {
+            local attempt stage
+            for attempt in 1 2 3; do
+              if ! sudo apt-get -o Acquire::Retries=5 update; then
+                stage=update
+              elif ! sudo apt-get -o Acquire::Retries=5 install --no-install-recommends -y \
+                  libxrender1 libxi6 libxxf86vm1 libxfixes3 libxkbcommon0 \
+                  libsm6 libice6 libgl1 ffmpeg; then
+                stage=install
+              else
+                return 0
+              fi
+              if (( attempt < 3 )); then
+                echo "apt-get ${stage} failed on attempt ${attempt}/3; retrying..." >&2
+                sleep "$((attempt * 7 + RANDOM % 5))"
+              fi
+            done
+            echo "Failed to install Blender runtime and FFmpeg after 3 attempts (last stage: ${stage})." >&2
+            return 1
+          }
+          install_system_packages
           python -m pip install --disable-pip-version-check \
             -r BIGBROTHERMC_EP02/external-render/cpu-proxy-requirements.txt
           python - <<'PY'
@@ -321,10 +355,27 @@ jobs:
 
       - name: Install Blender runtime and FFmpeg for full VSE audio mix and QA
         run: |
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends -y \
-            libxrender1 libxi6 libxxf86vm1 libxfixes3 libxkbcommon0 \
-            libsm6 libice6 libgl1 ffmpeg
+          install_system_packages() {
+            local attempt stage
+            for attempt in 1 2 3; do
+              if ! sudo apt-get -o Acquire::Retries=5 update; then
+                stage=update
+              elif ! sudo apt-get -o Acquire::Retries=5 install --no-install-recommends -y \
+                  libxrender1 libxi6 libxxf86vm1 libxfixes3 libxkbcommon0 \
+                  libsm6 libice6 libgl1 ffmpeg; then
+                stage=install
+              else
+                return 0
+              fi
+              if (( attempt < 3 )); then
+                echo "apt-get ${stage} failed on attempt ${attempt}/3; retrying..." >&2
+                sleep "$((attempt * 7 + RANDOM % 5))"
+              fi
+            done
+            echo "Failed to install Blender runtime and FFmpeg after 3 attempts (last stage: ${stage})." >&2
+            return 1
+          }
+          install_system_packages
           python -m pip install --disable-pip-version-check \
             -r BIGBROTHERMC_EP02/external-render/cpu-proxy-requirements.txt
           python - <<'PY'
