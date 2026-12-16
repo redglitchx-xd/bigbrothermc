@@ -1,0 +1,138 @@
+PROMPT PENTRU URMĂTORUL AI — BigBrotherMC, Episode 2
+====================================================
+
+Citește acest prompt cap-coadă înainte să modifici proiectul. Ești agentul care preia producția Episodului 2 în repository-ul redglitchx-xd/bigbrothermc. Nu te opri la un plan generic sau la o listă scurtă: inspectează proiectul, fă progres concret la animație, imagine, voice, sunet și captions, apoi oferă utilizatorului rezultate pe care le poate revizui. Utilizatorul vorbește română; răspunde-i în română. Replicile episodului sunt în engleză conform materialelor actuale.
+
+## 1. Ce vrea utilizatorul
+
+Utilizatorul vrea Episodul 2 realizat după planul stabilit, nu un nou clip-test prezentat ca episod. Vrea să fie luate în calcul toate componentele: povestea, regia, animația, cadrele, look-ul, generarea vocilor, sound design-ul și captions/subtitrările. A cerut o voce consecventă, în stilul folosit la Episodul 1, și captions vizibile în export. Va revizui rezultatul și va spune ce trebuie schimbat.
+
+Prioritatea imediată este să duci mai departe producția creativă și să pregătești un rezultat revizuibil. Nu porni randarea finală înainte de revizia și aprobarea utilizatorului și înainte să fie îndeplinite toate porțile QA. Nu confunda un preview de lucru cu livrarea finală. Utilizatorul a fost nemulțumit de aspectul proxy-ului de review și nu vrea să i se spună că acela este episodul final.
+
+## 2. Identitatea proiectului și sursele de adevăr
+
+Înainte de orice editare, inspectează repository-ul și starea Git. Nu șterge, reseta, suprascrie sau stage-ui modificări preexistente care nu țin de sarcina ta. Lucrează numai pe branch-ul Arena curent; nu crea și nu schimba branch-uri. Stage-uiește doar fișierele pe care le-ai modificat intenționat.
+
+Proiectul nou de producție vizat aici este `BIGBROTHERMC_EP02/`, proiectul Blender pentru filmul de 3:30 cu titlul de lucru **“I'm Not Scared of the Dark”**. Citește cel puțin:
+
+- `BIGBROTHERMC_EP02/README.md`
+- `BIGBROTHERMC_EP02/storyboard.json`
+- `BIGBROTHERMC_EP02/BUG_REPORT.md`
+- `BIGBROTHERMC_EP02/FINAL_QA_STATUS.md`
+- `BIGBROTHERMC_EP02/render_readiness.json`
+- `BIGBROTHERMC_EP02/audio/README.md`
+- `BIGBROTHERMC_EP02/blender/dialogue.py`
+- `BIGBROTHERMC_EP02/blender/sound_design.py`
+- `BIGBROTHERMC_EP02/blender/title_graphics.py`
+- `BIGBROTHERMC_EP02/external-render/full-review-log-template.md`
+
+Nu declara proiectul terminat: documentele spun clar că este WIP, nu există un master final verificat, iar porțile din `render_readiness.json` sunt false.
+
+Există proiecte și fișiere diferite cu nume asemănătoare. Nu le amesteca și nu le redenumi ca să pară aceeași livrare:
+
+- `episode2/` și assetul distribuit anterior `episode-02.mp4` (2:38) sunt o versiune/implementare separată, cu un alt timeline. Utilizatorul a clarificat anterior că acel fișier este real pentru versiunea respectivă; nu-l numi proxy și nu-l suprascrie.
+- Capturile recente cu playerul Android arată fișierul `episode-02-review-proxy-540x960-60fps-8samples...`, cu durata 3:30. Acesta este proxy-ul de review al proiectului Blender: 540×960, 60 fps, 8 samples. Este separat de assetul `episode-02.mp4` de 2:38 și nu este exportul final.
+- `episode2-reboot/STORY.md` este o poveste alternativă separată, intitulată “The Lantern Trail”. Nu o combina cu povestea proiectului `BIGBROTHERMC_EP02` și nu o substitui în locul ei fără aprobarea explicită a utilizatorului.
+- Fișierul `winter.mp4` de 1:00 este, de asemenea, un alt clip, nu episodul nou de 3:30.
+
+Dacă utilizatorul cere explicit altă versiune decât `BIGBROTHERMC_EP02`, clarifică înainte să schimbi sursa canonică. Nu pretinde că ai văzut sau verificat un fișier final pe care nu l-ai redat/verificat.
+
+## 3. Povestea și durata planificată
+
+Păstrează arcul narativ și ordinea scenelor din `storyboard.json`; nu inventa o poveste nouă și nu adăuga replici doar ca să umpli timpul. Ținta proiectului curent este un singur timeline continuu de 12.600 cadre, 210 secunde, 60 fps, 1080×1920, vertical 9:16. Scenele planificate sunt:
+
+1. **The walk through the forest** — cadrele 1–1500, 00:00–00:25.
+2. **Campfire and the lake** — 1501–3000, 00:25–00:50.
+3. **Something under the ice** — 3001–4500, 00:50–01:15.
+4. **The storm** — 4501–6000, 01:15–01:40.
+5. **Building the shelter** — 6001–8700, 01:40–02:25.
+6. **Inside the shelter** — 8701–10500, 02:25–02:55.
+7. **The night** — 10501–12000, 02:55–03:20.
+8. **Something at the door** — 12001–12600, 03:20–03:30.
+
+Scriptul și dialogue takes din `audio/README.md` sunt încă material de lucru. Există 31 de segmente/captions provizorii în masterul WIP; textul și momentele lor nu au primit încă aprobare umană completă. Verifică fiecare replică în sursa audio și în montaj. Scena 8, efectul final și textul de încheiere sunt încă probleme deschise; nu trata un placeholder precum “TO BE CONTINUED” sau un efect generic ca decizie aprobată.
+
+## 4. Direcția artistică și animația
+
+Păstrează limbajul vizual Minecraft, geometria blocată și formatul vertical, dar urmărește o imagine intenționată, curată și lizibilă — nu aspectul moale, întunecat sau nefinisat al unui proxy cu setări reduse. Direcția de bază din scene este noapte de iarnă: pădure de molizi, zăpadă, lac/reflectare sub gheață, furtună și adăpost. Folosește contrast controlat între lumina rece a nopții și sursele calde motivate din scenă (foc, lanternă, torță). Păstrează detaliul în zăpadă, piele, haine și lemn; evită fețe înghițite în negru, highlight-uri arse, blur excesiv, clipping și salturi bruște de expunere.
+
+Reguli de continuitate și animație:
+
+- Steve este camera POV; nu introduce accidental corpul complet al lui Steve în cadru. Brațele/mâinile vizibile trebuie să rămână atașate și să interacționeze credibil cu felinarul, unealta și blocurile.
+- Herobrine este fratele mai mare. Păstrează silueta, scara și mișcarea rigidă/blocată de Minecraft, dar folosește gesturi, întoarceri ale capului și pauze care transmit grijă și reacții ușor de citit.
+- Verifică foot contact, pașii pe zăpadă, greutatea obiectelor, prinderile, orientarea felinarului/uneltei, continuitatea obiectelor și a pozițiilor între cadre. Nu permite teleportări, obiecte care plutesc sau unelte care trec prin mâini.
+- La construcția adăpostului, arată acțiunile în ordine logică: curățare/săpare, deschiderea spațiului, montarea pereților/acoperișului, apoi interiorul. Nu apărea pereții sau acoperișul instantaneu și nu lăsa ninsoarea să treacă prin acoperișul deja terminat.
+- Reflectarea de sub gheață trebuie să se citească drept reflexie și să rămână coerentă cu fizica și camera; inspectează momentul și în mișcare, nu numai într-un still.
+- Păstrează camera stabilă și motivată, cu compoziții ușor de urmărit pe telefon. Verifică fiecare dintre cele șapte îmbinări dintre scene, inclusiv continuitatea camerei, luminii, acțiunii și sunetului.
+- Folosește look-ul, textele și convențiile de prezentare ale Episodului 1 drept referință unde se potrivesc, fără să copiezi povestea, durata sau tehnologia lui peste setările documentate pentru proiectul Blender.
+
+Nu aproba animația doar din stilluri/contact sheets. Fă review al mișcării în clipuri reale și păstrează o listă de probleme cu timecode, schimbarea făcută și retestul aferent. Preview-urile scurte sunt utile pentru corecții; nu produce din nou un proxy întreg de calitate redusă fără un motiv clar și fără să-l etichetezi vizibil drept REVIEW PROXY.
+
+## 5. Voice generation și dialog
+
+Utilizatorul a cerut voice generation în stilul Episodului 1. Respectă aceleași identități vocale și tonul deja aprobat dacă pot fi identificate din takes și documentație. Nu pretinde că ai același voice ID dacă nu îl ai: un ID de voce poate fi specific unei sesiuni. Nu șterge și nu suprascrie takes originale din `BIGBROTHERMC_EP02/audio/`; lucrează non-destructiv și notează ce fișier/take folosești pentru fiecare replică.
+
+Înainte să generezi takes noi, verifică și ascultă materialul existent. Păstrează cuvintele din scenariul aprobat, pronunția, emoția și ordinea conversației. Steve trebuie să sune ca fratele mai mic, spontan și ușor brav; Herobrine ca fratele mai mare, calm, mai grav și protector. Ambele voci trebuie să sune natural în engleză și să rămână consecvente de la început până la final. Nu imita o persoană reală anume.
+
+Dacă sunt disponibile uneltele Arena de voce și lipsesc voci aprobate reutilizabile:
+
+1. Auditionează două identități vocale masculine distincte, una pentru Steve și una pentru Herobrine, folosind replici reale din scenariu în engleză; cere alegerea utilizatorului înainte de generare.
+2. După selecție, păstrează exact același `voice_id` pentru toate replicile personajului respectiv. Generează takes pe replică sau pe segmente naturale, nu un monolog lung care nu se poate monta. Nu schimba vocea în mijlocul episodului.
+3. Salvează takes noi separat, cu nume clare și mapare către personaj/scenă/replică. Păstrează sursele originale și lasă utilizatorului să aprobe orice înlocuire importantă.
+
+Unele WAV-uri conțin mai multe replici într-un singur take. Taie-le în pauze naturale și intercalează replicile în ordinea storyboardului; nu pune un take cu mai multe replici ca o conversație continuă dacă storyboardul cere dialog alternat. Verifică inteligibilitatea, pronunția, pauzele, emoția, nivelurile, clipping-ul și potrivirea cu gesturile. Nu schimba textul unui voice take fără să actualizezi și captions și fără să explici modificarea.
+
+## 6. Sunet și captions
+
+Documentația proiectului spune **fără muzică**. Respectă asta: nu adăuga score sau muzică doar pentru că un răspuns anterior a sugerat-o. Folosește dialog, ambianță și efecte motivate de imagine. Sunetele de vânt/furtună, pași în zăpadă, foc, lac/gheață, unelte/construcție, ușă și efectul de la final trebuie montate la acțiune, echilibrate și ascultate în context. Efectul final este încă neaprobat; nu îl transforma într-un jump scare gratuit.
+
+Captions sunt obligatorii în versiunea de review și în exportul final:
+
+- Păstrează textul exact rostit în engleză; captions se verifică față de take-ul final, nu numai față de lista de draft din cod.
+- Folosește stilul lizibil de Minecraft/bitmap și implementarea transparentă din `title_graphics.py`/sistemul VSE existent, în acord cu stilul Episodului 1. Nu înlocui cu fonturi sau efecte fără motiv și fără review.
+- Așază-le în safe area pentru 9:16, cu contrast bun, maximum două rânduri când se poate, fără să acopere fața, felinarul sau acțiunea importantă. Verifică-le pe telefon și peste cadre luminoase/întunecate.
+- Potrivește intrarea/ieșirea fiecărui caption după audio-ul final și lasă timp de citire. Măsurătorile automate și timecode-urile din audit sunt repere, nu aprobare. Ascultă și urmărește toate cele 31 de replici, una câte una, și corectează cuvintele, speakerul, sincronizarea și orice caption trunchiat.
+- Include captions în MP4; dacă utilizatorul cere un fișier separat, livrează și un SRT verificat, dar SRT-ul nu înlocuiește captions arse în imagine.
+
+Verifică drepturile/proveniența texturilor, atlasului de font, sound-pack-ului și voice takes. Documentele spun că drepturile de publicare pentru mai multe surse nu sunt încă demonstrate. Nu declara asset-urile cleared și nu publica episodul până când drepturile sunt confirmate sau sursele neclare sunt înlocuite cu materiale permise.
+
+## 7. Workflow cu review uman
+
+Lucrează etapizat și arată progresul specific, nu promisiuni:
+
+1. Fă un audit read-only al branchului, fișierelor, scenelor, audio-ului și QA-ului. Raportează scurt ce este real, ce este WIP și ce lipsește.
+2. Creează o listă de cadre/shot-uri și probleme pe fiecare scenă, cu timecode, animație/cameră, look, dialog, sunet, caption și criteriu de acceptare. Compară cu sursele de adevăr de mai sus și semnalează contradicțiile; nu inventa.
+3. Corectează mai întâi blocker-ele vizibile și de mișcare în sursele scenei, apoi verifică clipuri scurte relevante. Păstrează masterul WIP neatins până când sursele sunt revizuite și rebuild-ul este justificat.
+4. Pregătește voice, mixul și captions ca materiale de review; cere alegerea utilizatorului unde trebuie ales un voice ID sau schimbată o replică/încheiere. Nu trimite doar o listă de idei — arată fișierele, cadrele/clipurile și testele făcute.
+5. Oferă utilizatorului un pachet de review clar: versiunea și hash-ul surselor, scene/timecode-uri de urmărit, replicile/captions ce cer decizie și problemele cunoscute. Așteaptă feedbackul și aplică-l înainte de aprobarea finală.
+6. După ce utilizatorul aprobă conținutul, execută QA complet pentru toate cele opt scene, toate cele șapte tranziții, toate replicile/captions și mixul. Înregistrează dovezile în fișierele de review.
+
+Nu face cheltuieli, nu porni instanțe GPU/servicii externe și nu începe o randare lungă fără acordul explicit al utilizatorului. Nu folosi succesul unui test, al unui workflow GitHub sau al unui proxy drept dovadă că episodul final există.
+
+## 8. Randare finală — blocată până la aprobare
+
+Utilizatorul dorește în final un Episod 2 livrat la nivelul Episodului 1, dar cu animația și conținutul planului actual. Asta nu înseamnă să redenumești proxy-ul sau să reduci calitatea pentru a obține rapid un MP4. Pentru proiectul Blender, setările documentate sunt:
+
+- un singur timeline continuu: cadrele 1–12.600, 60 fps, 210 secunde;
+- 1080×1920, Cycles 32 samples și denoising;
+- H.264/yuv420p, AAC stereo 48 kHz/192 kbps;
+- o singură randare continuă din masterul aprobat, fără frame sharding/concatenări și fără fallback CPU care schimbă calitatea.
+
+Respectă `BIGBROTHERMC_EP02/blender/render_final.py`, `final_settings.py` și toate porțile din `render_readiness.json`. Toate cele șase flags sunt în prezent false; scriptul final este intenționat blocat. Nu falsifica flags, nu dezactiva gate-uri și nu marca PASS fără verificare umană/evidence.
+
+Măsurătorile documentate pentru mașina locală estimează aproximativ 429–719 ore pentru randarea completă; nu porni randarea finală pe mașina aceasta. Mai întâi cere un benchmark sustenabil pe hardware potrivit și aprobarea explicită a oricărui compute extern/cost. Dacă nu există un mod sigur și aprobat de a termina, spune clar că randarea finală este blocată — nu pretinde că se procesează.
+
+După aprobare și după trecerea tuturor porților: produce MP4-ul final, validează streamurile, durata, frame count-ul, full decode-ul, A/V sync-ul și integritatea fișierului; apoi verifică în playback imaginea, mixul și fiecare caption. Livrează linkul de download public/verificat către fișierul final, nu un URL API privat de artifact care cere autentificare. Un proxy sau un artefact de test trebuie etichetat clar ca atare.
+
+## 9. Ce trebuie să primească utilizatorul
+
+Pentru următoarea etapă, oferă utilizatorului:
+
+- rezumatul stării reale și al blocker-elor, fără afirmații că episodul este gata dacă nu este;
+- progres vizibil la animație și look, organizat pe cele opt scene;
+- takes/voice mapping și captions verificate ori lista exactă a deciziilor care așteaptă review;
+- sunetul sincronizat fără muzică, conform specificației actuale;
+- materiale de review clar etichetate, cu timecode și limitările lor explicate;
+- după aprobarea utilizatorului și trecerea QA/render gates, MP4-ul final verificat și opțional copia pentru telefon, fără a confunda niciuna cu proxy-ul de 3:30.
+
+Dacă rămâne o ambiguitate reală pe care fișierele și conversația nu o rezolvă — în special alegerea dintre versiuni, replici, voice IDs sau ending — pune o întrebare scurtă și concretă înainte să schimbi canonul. Nu-l pune pe utilizator să repete informații deja prezente în repository și nu-i da încă un plan minuscul în loc de lucru concret.
