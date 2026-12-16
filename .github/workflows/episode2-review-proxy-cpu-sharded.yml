@@ -45,6 +45,8 @@ jobs:
       source_sha: ${{ steps.source.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Validate optional resume source
         id: resume
@@ -94,6 +96,10 @@ jobs:
           fi
           if ! git cat-file -e "${source_sha}^{commit}" 2>/dev/null; then
             echo '::error title=Resume source rejected::The completed source commit is unavailable locally.'
+            exit 2
+          fi
+          if ! git merge-base --is-ancestor "$source_sha" "$CURRENT_SHA"; then
+            echo '::error title=Resume source rejected::The completed source commit is not an ancestor of the current branch commit.'
             exit 2
           fi
           render_inputs=(

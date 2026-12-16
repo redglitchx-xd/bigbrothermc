@@ -3,10 +3,11 @@ from __future__ import annotations
 
 import json
 import os
-from pathlib import Path
 import sys
 import tempfile
 import unittest
+from io import StringIO
+from pathlib import Path
 from unittest import mock
 
 PROJECT = Path(__file__).resolve().parents[1]
@@ -80,6 +81,7 @@ class CollectReviewProxyShardsTests(unittest.TestCase):
             "--source-sha", self.source_sha,
             "--run-id", self.run_id,
         ]
+        # Keep expected fail() output from becoming GitHub workflow annotations.
         with (
             mock.patch.object(sys, "argv", argv),
             mock.patch.object(
@@ -87,6 +89,8 @@ class CollectReviewProxyShardsTests(unittest.TestCase):
                 side_effect=lambda path, frames: {"frames": frames},
             ),
             mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": ""}),
+            mock.patch("sys.stdout", new=StringIO()),
+            mock.patch("sys.stderr", new=StringIO()),
         ):
             return collector.main()
 
