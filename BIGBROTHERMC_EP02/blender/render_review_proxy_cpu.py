@@ -642,6 +642,41 @@ def _apply_review_audio_cue(master) -> None:
              f"{len(legacy)} legacy and {len(procedural)} procedural.")
 
 
+def preflight_master(master_path: Path) -> dict:
+    """Validate Blender 5.0.1, the complete VSE master, and CPU proxy setup only."""
+    bpy, master = _prepare_review_scene(master_path)
+    strips = list(master.sequence_editor.strips)
+    scene_strips = sorted((strip for strip in strips if strip.type == "SCENE"),
+                          key=lambda strip: strip.frame_final_start)
+    report = {
+        "status": "PASS: review-proxy preflight only; no frame rendered",
+        "kind": "review-only; not the final episode",
+        "blender_version": bpy.app.version_string,
+        "master": str(master_path.resolve()),
+        "master_sha256": sha256_file(master_path),
+        "profile": PROFILE,
+        "scene_strip_count": len(scene_strips),
+        "dialogue_strip_count": sum(
+            strip.type == "SOUND" and strip.channel == 2 for strip in strips
+        ),
+        "subtitle_overlay_count": sum(
+            strip.type == "IMAGE" and strip.name.startswith("Minecraft subtitle: ")
+            for strip in strips
+        ),
+        "title_overlay_count": sum(
+            strip.type == "IMAGE" and strip.channel == 6 for strip in strips
+        ),
+        "full_scene_coverage": [FIRST_FRAME, LAST_FRAME],
+        "audio_mixdown_rendered": False,
+        "picture_frames_rendered": False,
+        "master_saved": False,
+        "readiness_flags_changed": False,
+        "final_render_started": False,
+    }
+    print(json.dumps(report, indent=2), flush=True)
+    return report
+
+
 def mixdown_audio(master_path: Path, output_path: Path) -> dict:
     require_proxy_ack()
     bpy, master = _prepare_review_scene(master_path)
@@ -705,6 +740,11 @@ def main() -> int:
                         help="prior Actions artifact extraction directory")
     render.add_argument("--source-sha", default=os.environ.get("GITHUB_SHA", "local"))
 
+    preflight = subparsers.add_parser("preflight", help="validate the master/profile without rendering")
+    preflight.add_argument("--master", type=Path, default=DEFAULT_MASTER)
+    preflight.add_argument("--report", type=Path,
+                          help="optional JSON report path for the non-rendering preflight")
+
     mix = subparsers.add_parser("mixdown", help="mix the full VSE audio, no picture render")
     mix.add_argument("--master", type=Path, default=DEFAULT_MASTER)
     mix.add_argument("--output", type=Path, required=True)
@@ -718,6 +758,13 @@ def main() -> int:
             args.restore_dir.expanduser().resolve() if args.restore_dir else None,
             args.start, args.end, args.source_sha, args.id,
         )
+    if args.command == "preflight":
+        report = preflight_master(args.master.expanduser().resolve())
+        if args.report:
+            report_path = args.report.expanduser().resolve()
+            report_path.parent.mkdir(parents=True, exist_ok=True)
+            report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        return 0
     if args.command == "mixdown":
         report = mixdown_audio(args.master.expanduser().resolve(), args.output.expanduser().resolve())
         if args.report:
@@ -729,5 +776,22 @@ def main() -> int:
     return 2
 
 
+def _emit_github_error(message: str) -> None:
+    # Put the actual fail-closed reason in the check-run annotation, not just the
+    # generic "process exited with code 1" summary. Escape workflow-command data.
+    escaped = str(message).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    print(f"::error title=Episode 02 review-proxy failure::{escaped}", file=sys.stderr, flush=True)
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        exit_code = main()
+    except SystemExit as exc:
+        if exc.code not in (None, 0):
+            message = exc.code if isinstance(exc.code, str) else f"Process exited with code {exc.code}."
+            _emit_github_error(message)
+        raise
+    except Exception as exc:
+        _emit_github_error(f"{type(exc).__name__}: {exc}")
+        raise
+    raise SystemExit(exit_code)

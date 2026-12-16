@@ -80,14 +80,15 @@ jobs:
           print(f"Validated resume run {run['id']} at {run['head_sha']} on {run['head_branch']}.")
           PY
 
-      - name: Check proxy profile, resume identity, and full frame coverage
+      - name: Check proxy profile, resume identity, and complete frame coverage
         run: |
           python3 BIGBROTHERMC_EP02/tests/test_review_proxy_pipeline.py
           python3 -m py_compile \
             BIGBROTHERMC_EP02/blender/plan_review_proxy_ranges.py \
             BIGBROTHERMC_EP02/blender/render_review_proxy_cpu.py \
             BIGBROTHERMC_EP02/blender/collect_review_proxy_shards.py \
-            BIGBROTHERMC_EP02/tests/verify_review_proxy_mp4.py
+            BIGBROTHERMC_EP02/tests/verify_review_proxy_mp4.py \
+            BIGBROTHERMC_EP02/tests/test_review_proxy_pipeline.py
 
       - name: Generate 105 contiguous 120-frame ranges
         id: ranges
@@ -97,9 +98,57 @@ jobs:
             --output "$RUNNER_TEMP/episode-02-review-proxy-ranges.json" \
             --github-output "$GITHUB_OUTPUT"
 
+  preflight:
+    name: Validate the master and CPU profile (no render)
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: BIGBROTHERMC_EP02/external-render/cpu-proxy-requirements.txt
+
+      - name: Install Blender runtime libraries and FFmpeg tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            libxrender1 libxi6 libxxf86vm1 libxfixes3 libxkbcommon0 \
+            libsm6 libice6 libgl1 ffmpeg
+          python -m pip install --disable-pip-version-check \
+            -r BIGBROTHERMC_EP02/external-render/cpu-proxy-requirements.txt
+          python - <<'PY'
+          import bpy
+          if tuple(bpy.app.version[:3]) != (5, 0, 1):
+              raise SystemExit(f'Expected bpy 5.0.1, got {bpy.app.version_string}')
+          print('CPU Blender:', bpy.app.version_string)
+          PY
+        env:
+          OMP_NUM_THREADS: '2'
+          OPENBLAS_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+
+      - name: Verify Steve's requested eye edit
+        run: python BIGBROTHERMC_EP02/tests/test_steve_eye.py
+
+      - name: Validate timeline, VSE overlays, audio, and CPU-only Cycles settings
+        env:
+          EP02_REVIEW_PROXY_ACK: YES
+          OMP_NUM_THREADS: '2'
+          OPENBLAS_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+        run: |
+          python BIGBROTHERMC_EP02/blender/render_review_proxy_cpu.py preflight \
+            --master BIGBROTHERMC_EP02/previews/master/episode-02-master-WIP.blend \
+            --report "$RUNNER_TEMP/episode-02-review-proxy-preflight.json"
+          cat "$RUNNER_TEMP/episode-02-review-proxy-preflight.json" >> "$GITHUB_STEP_SUMMARY"
+
   render:
     name: 'CPU frames ${{ matrix.shard.id }}'
-    needs: plan
+    needs: [plan, preflight]
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     strategy:
@@ -137,11 +186,8 @@ jobs:
           OPENBLAS_NUM_THREADS: '1'
           MKL_NUM_THREADS: '1'
 
-      - name: Verify Steve's requested eye edit
-        if: ${{ matrix.shard.start == 1 }}
-        run: python BIGBROTHERMC_EP02/tests/test_steve_eye.py
-
       - name: Restore this range from prior attempts or a validated run
+        id: restore
         uses: actions/download-artifact@v4
         with:
           pattern: episode-02-review-shard-${{ matrix.shard.id }}-attempt-*
@@ -200,8 +246,8 @@ jobs:
 
   assemble:
     name: Assemble and verify one continuous review proxy
-    needs: [plan, render]
-    if: ${{ always() && needs.plan.result == 'success' && needs.render.result == 'success' }}
+    needs: [plan, preflight, render]
+    if: ${{ always() && needs.plan.result == 'success' && needs.preflight.result == 'success' && needs.render.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
