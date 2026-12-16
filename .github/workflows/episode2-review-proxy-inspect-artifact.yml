@@ -1,0 +1,69 @@
+name: Inspect Episode 02 review-proxy artifacts (no render)
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: 'Completed review-proxy workflow run to inspect'
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  inspect:
+    name: Inspect collector diagnostics and one shard artifact
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Download the collector diagnostic artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: episode-02-review-proxy-collection-diagnostics-attempt-1
+          path: ${{ runner.temp }}/episode-02-inspection/diagnostic
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Download the range reported missing by the collector
+        uses: actions/download-artifact@v4
+        with:
+          name: episode-02-review-shard-00481-00600-attempt-1
+          path: ${{ runner.temp }}/episode-02-inspection/shard
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Surface exact diagnostic and archive contents
+        env:
+          RUNNER_TEMP: ${{ runner.temp }}
+        run: |
+          python3 - <<'PY'
+          import base64
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path(os.environ['RUNNER_TEMP']) / 'episode-02-inspection'
+          diagnostic_files = list((root / 'diagnostic').rglob('shard-collection-diagnostics.json'))
+          if len(diagnostic_files) != 1:
+              raise SystemExit(f'Expected one diagnostic JSON; found {len(diagnostic_files)}')
+          diagnostic = json.loads(diagnostic_files[0].read_text(encoding='utf-8'))
+          shard_root = root / 'shard'
+          shard_files = sorted(str(path.relative_to(shard_root)) for path in shard_root.rglob('*') if path.is_file())
+          manifest_files = list(shard_root.rglob('shard-manifest.json'))
+          report = {
+              'diagnostic': diagnostic,
+              'shard_files': shard_files,
+              'manifest_file_count': len(manifest_files),
+              'shard_manifests': [json.loads(path.read_text(encoding='utf-8')) for path in manifest_files],
+          }
+          rendered = json.dumps(report, indent=2, sort_keys=True)
+          Path(os.environ['GITHUB_STEP_SUMMARY']).write_text(
+              '## Episode 02 artifact inspection (no render)\n\n```json\n'
+              + rendered + '\n```\n', encoding='utf-8'
+          )
+          encoded = base64.b64encode(json.dumps(report, sort_keys=True, separators=(',', ':')).encode()).decode()
+          print('::notice title=EP02 artifact report (base64)::' + encoded)
+          print(f"Found {len(shard_files)} files and {len(manifest_files)} shard manifests in the selected artifact.")
+          PY
