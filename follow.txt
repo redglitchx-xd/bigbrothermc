@@ -1,19 +1,32 @@
-PROMPT PENTRU URMĂTORUL AI — BigBrotherMC, Episode 2
-====================================================
+PROMPT DE PREDARE PENTRU URMĂTORUL AI
+BigBrotherMC — Episode 2: plan de producție scenă-cu-scenă
+=========================================================
 
-Citește acest prompt cap-coadă înainte să modifici proiectul. Ești agentul care preia producția Episodului 2 în repository-ul redglitchx-xd/bigbrothermc. Nu te opri la un plan generic sau la o listă scurtă: inspectează proiectul, fă progres concret la animație, imagine, voice, sunet și captions, apoi oferă utilizatorului rezultate pe care le poate revizui. Utilizatorul vorbește română; răspunde-i în română. Replicile episodului sunt în engleză conform materialelor actuale.
+Citește acest document înainte să atingi proiectul. Nu răspunde cu încă o listă generică de tipul „facem scene, sunete și captions”. Utilizatorul a cerut explicit ca fiecare scenă să fie descrisă concret: ce vede publicul, ce face personajul în fiecare cadru, unde stă camera, cum se mișcă, ce lumină/look are, ce replică se aude, ce caption apare, ce efect sonor intră și cum se face tranziția. Folosește planul detaliat de mai jos ca bază de producție și corectează-l numai pe baza documentelor proiectului sau cu aprobarea utilizatorului.
 
-## 1. Ce vrea utilizatorul
+Ținta este să duci înainte producția reală a episodului, nu să mai scrii doar un mini-plan. Trebuie să lucrezi la animație, acting, camera, look, voice, sound design și captions; să păstrezi progresul verificabil; să oferi utilizatorului materiale reale pentru review; și să nu numești un proxy „episodul final”. Utilizatorul vorbește română; comunică în română. Replicile actuale sunt în engleză.
 
-Utilizatorul vrea Episodul 2 realizat după planul stabilit, nu un nou clip-test prezentat ca episod. Vrea să fie luate în calcul toate componentele: povestea, regia, animația, cadrele, look-ul, generarea vocilor, sound design-ul și captions/subtitrările. A cerut o voce consecventă, în stilul folosit la Episodul 1, și captions vizibile în export. Va revizui rezultatul și va spune ce trebuie schimbat.
+====================================================================
+A. CERINȚA UTILIZATORULUI ȘI PRIORITĂȚILE
+====================================================================
 
-Prioritatea imediată este să duci mai departe producția creativă și să pregătești un rezultat revizuibil. Nu porni randarea finală înainte de revizia și aprobarea utilizatorului și înainte să fie îndeplinite toate porțile QA. Nu confunda un preview de lucru cu livrarea finală. Utilizatorul a fost nemulțumit de aspectul proxy-ului de review și nu vrea să i se spună că acela este episodul final.
+Utilizatorul vrea Episodul 2 realizat după povestea și planul stabilit, cu scenele descrise și animate intenționat. El a cerut să nu fie uitate textele/dialogul, voice generation, sunetele și look-ul. Va urmări/revizui rezultatele și va spune ce e bun sau ce trebuie schimbat. Nu-i prezenta un plan minuscul drept progres și nu-i cere să repete informații care există deja în repository.
 
-## 2. Identitatea proiectului și sursele de adevăr
+Priorități, în ordine:
+1. Poveste coerentă și scene cu acțiune vizibilă, nu numai cadre statice.
+2. Animație/acting/cameră/continuitate credibile în stil Minecraft și în compoziție verticală.
+3. Dialog și voice-uri consecvente, cu fiecare replică montabilă separat.
+4. Sunet sincronizat cu imaginea; captions corecte, lizibile și sincronizate cu vocea.
+5. Review uman pe scene, îmbinări, voci și captions înainte de aprobarea finală.
+6. Abia după aprobare și verificarea tuturor porților: randarea finală și livrarea unui MP4 verificat.
 
-Înainte de orice editare, inspectează repository-ul și starea Git. Nu șterge, reseta, suprascrie sau stage-ui modificări preexistente care nu țin de sarcina ta. Lucrează numai pe branch-ul Arena curent; nu crea și nu schimba branch-uri. Stage-uiește doar fișierele pe care le-ai modificat intenționat.
+Nu adăuga muzică: documentația proiectului spune explicit „No music”. Un răspuns anterior a sugerat muzică, dar acea sugestie contrazice specificația din repository și nu trebuie urmată fără aprobarea expresă a utilizatorului.
 
-Proiectul nou de producție vizat aici este `BIGBROTHERMC_EP02/`, proiectul Blender pentru filmul de 3:30 cu titlul de lucru **“I'm Not Scared of the Dark”**. Citește cel puțin:
+====================================================================
+B. IDENTITATEA PROIECTULUI ȘI VERSIUNILE CARE NU TREBUIE CONFUNDATE
+====================================================================
+
+Proiectul vizat aici este `BIGBROTHERMC_EP02/`: producția Blender de 210 secunde / 3:30 cu titlul de lucru **“I'm Not Scared of the Dark”**. Începe prin audit read-only al fișierelor și al stării Git. Citește cel puțin:
 
 - `BIGBROTHERMC_EP02/README.md`
 - `BIGBROTHERMC_EP02/storyboard.json`
@@ -23,116 +36,372 @@ Proiectul nou de producție vizat aici este `BIGBROTHERMC_EP02/`, proiectul Blen
 - `BIGBROTHERMC_EP02/audio/README.md`
 - `BIGBROTHERMC_EP02/blender/dialogue.py`
 - `BIGBROTHERMC_EP02/blender/sound_design.py`
+- `BIGBROTHERMC_EP02/blender/scene_01_forest.py`
+- `BIGBROTHERMC_EP02/blender/scene_02_camp.py`
+- `BIGBROTHERMC_EP02/blender/scene_03_05.py`
+- `BIGBROTHERMC_EP02/blender/scene_06_08.py`
 - `BIGBROTHERMC_EP02/blender/title_graphics.py`
 - `BIGBROTHERMC_EP02/external-render/full-review-log-template.md`
 
-Nu declara proiectul terminat: documentele spun clar că este WIP, nu există un master final verificat, iar porțile din `render_readiness.json` sunt false.
+Repository-ul conține mai multe artefacte și versiuni cu nume asemănătoare. Nu le amesteca și nu le redenumi ca să pară aceeași livrare:
 
-Există proiecte și fișiere diferite cu nume asemănătoare. Nu le amesteca și nu le redenumi ca să pară aceeași livrare:
+- `BIGBROTHERMC_EP02/` este noua producție Blender de 3:30 descrisă în acest prompt.
+- `episode-02-review-proxy-540x960-60fps-8samples...` din capturile recente este un proxy de review de 3:30, la 540×960 și 8 samples. Nu este exportul final. Utilizatorul a văzut că arată ca un test și nu vrea să fie prezentat ca episod final.
+- `episode2/` și fișierul distribuit anterior `episode-02.mp4` de 2:38 sunt o versiune/implementare distinctă. Utilizatorul a clarificat că fișierul de 2:38 este real pentru acea versiune; nu-l numi proxy și nu-l suprascrie.
+- `winter.mp4` de 1:00 este un alt fișier, nu versiunea Blender de 3:30.
+- `episode2-reboot/STORY.md` este o poveste alternativă, “The Lantern Trail”. Nu o combina cu “I'm Not Scared of the Dark” și nu o folosi în locul poveștii de aici fără aprobarea utilizatorului.
 
-- `episode2/` și assetul distribuit anterior `episode-02.mp4` (2:38) sunt o versiune/implementare separată, cu un alt timeline. Utilizatorul a clarificat anterior că acel fișier este real pentru versiunea respectivă; nu-l numi proxy și nu-l suprascrie.
-- Capturile recente cu playerul Android arată fișierul `episode-02-review-proxy-540x960-60fps-8samples...`, cu durata 3:30. Acesta este proxy-ul de review al proiectului Blender: 540×960, 60 fps, 8 samples. Este separat de assetul `episode-02.mp4` de 2:38 și nu este exportul final.
-- `episode2-reboot/STORY.md` este o poveste alternativă separată, intitulată “The Lantern Trail”. Nu o combina cu povestea proiectului `BIGBROTHERMC_EP02` și nu o substitui în locul ei fără aprobarea explicită a utilizatorului.
-- Fișierul `winter.mp4` de 1:00 este, de asemenea, un alt clip, nu episodul nou de 3:30.
+Nu pretinde că există un final nou verificat: documentele spun că masterul Blender este WIP, nu există MP4 final verificat, iar toate cele șase porți din `render_readiness.json` sunt false.
 
-Dacă utilizatorul cere explicit altă versiune decât `BIGBROTHERMC_EP02`, clarifică înainte să schimbi sursa canonică. Nu pretinde că ai văzut sau verificat un fișier final pe care nu l-ai redat/verificat.
+### Conflict de cameră care trebuie tratat explicit
 
-## 3. Povestea și durata planificată
+`storyboard.json` descrie camera ca **Steve POV; no unintended full Steve body**. În schimb, comentariile și anumite cadre din `scene_03_05.py` spun că scenele 3–5 folosesc third-person blocking și ascund brațul POV. Nu ignora această contradicție și nu transforma în tăcere episodul din POV în third-person. Înainte de a finaliza acele cadre, prezintă utilizatorului exact conflictul și o propunere clară; până la aprobare, default-ul este camera din storyboard (POV Steve, fără corp complet accidental al lui Steve). Dacă e necesar un cadru third-person pentru o acțiune care nu se poate citi altfel, cere aprobarea lui și justifică acel singur cadru.
 
-Păstrează arcul narativ și ordinea scenelor din `storyboard.json`; nu inventa o poveste nouă și nu adăuga replici doar ca să umpli timpul. Ținta proiectului curent este un singur timeline continuu de 12.600 cadre, 210 secunde, 60 fps, 1080×1920, vertical 9:16. Scenele planificate sunt:
+====================================================================
+C. SPECIFICAȚIA GLOBALĂ A FILMULUI
+====================================================================
 
-1. **The walk through the forest** — cadrele 1–1500, 00:00–00:25.
-2. **Campfire and the lake** — 1501–3000, 00:25–00:50.
-3. **Something under the ice** — 3001–4500, 00:50–01:15.
-4. **The storm** — 4501–6000, 01:15–01:40.
-5. **Building the shelter** — 6001–8700, 01:40–02:25.
-6. **Inside the shelter** — 8701–10500, 02:25–02:55.
-7. **The night** — 10501–12000, 02:55–03:20.
-8. **Something at the door** — 12001–12600, 03:20–03:30.
+- Titlu de lucru: **“I'm Not Scared of the Dark”**.
+- Durată: 210 secunde / 3:30.
+- Timeline continuu: cadre 1–12.600, 60 fps.
+- Cadru final: 1080×1920, vertical 9:16.
+- Camera: POV Steve conform storyboardului; Herobrine este fratele mai mare prezent în acțiune.
+- Look: Minecraft blocat și recognoscibil, dar cu lumină, siluete, texturi, apă/gheață și mișcare lizibile pe telefon.
+- Sunet: dialog + ambianță + efecte motivate; fără muzică, dacă utilizatorul nu schimbă explicit această decizie.
+- Captions: în engleză, exacte față de replicile auzite, stil Minecraft/bitmap, arse în imagine în exportul final; verificare umană pentru toate replicile.
+- Nu există încă aprobare pentru textul final, mix, ending, drepturile tuturor asset-urilor sau fezabilitatea unei randări continue.
 
-Scriptul și dialogue takes din `audio/README.md` sunt încă material de lucru. Există 31 de segmente/captions provizorii în masterul WIP; textul și momentele lor nu au primit încă aprobare umană completă. Verifică fiecare replică în sursa audio și în montaj. Scena 8, efectul final și textul de încheiere sunt încă probleme deschise; nu trata un placeholder precum “TO BE CONTINUED” sau un efect generic ca decizie aprobată.
+Toate timecode-urile din planul de mai jos sunt repere de staging. Respectă audio-ul real și sincronizează mișcarea după takes; dacă un take are durată diferită, mută micro-beat-ul fără să strici durata scenei sau să tai o replică.
 
-## 4. Direcția artistică și animația
+====================================================================
+D. BIBLIA VIZUALĂ ȘI REGULI DE ANIMAȚIE
+====================================================================
 
-Păstrează limbajul vizual Minecraft, geometria blocată și formatul vertical, dar urmărește o imagine intenționată, curată și lizibilă — nu aspectul moale, întunecat sau nefinisat al unui proxy cu setări reduse. Direcția de bază din scene este noapte de iarnă: pădure de molizi, zăpadă, lac/reflectare sub gheață, furtună și adăpost. Folosește contrast controlat între lumina rece a nopții și sursele calde motivate din scenă (foc, lanternă, torță). Păstrează detaliul în zăpadă, piele, haine și lemn; evită fețe înghițite în negru, highlight-uri arse, blur excesiv, clipping și salturi bruște de expunere.
+### Look general
 
-Reguli de continuitate și animație:
+1. Exteriorul este o noapte/albastru de iarnă: ambient rece albastru-oțel, molizi întunecați dar cu detaliu, zăpadă care păstrează textura. Focul, felinarul și torța sunt sursele calde, localizate; trebuie să lumineze obiectele din apropiere, nu să ardă alb cadrul.
+2. Păstrează textura de bloc și margini clare. Nu folosi blur puternic ca să ascunzi geometrie/rig, nu lăsa fețele și mâinile să dispară în negru și nu lăsa zăpada să fie o suprafață albă fără detalii.
+3. Gheața trebuie să pară gheață: suprafață orizontală, reflexie inversată coerentă cu poziția/camera și o siluetă suficient de lizibilă, dar misterioasă. Nu folosi imagine lipită peste ecran ca să simulezi reflexia. Nu reflecta felinarul ca un glyph accidental.
+4. În adăpost, temperatura vizuală devine mai caldă și mai sigură, cu sursa de lumină motivată. Păstrează textura pereților, ușii și podelei; nu transforma interiorul într-o pată portocalie și nu schimba lumina printr-un salt brusc.
+5. Camera verticală trebuie să păstreze capul, gestul activ, obiectul și captionul în safe area. Evită mișcări rapide fără motivație, zoom-uri bruște, whip pans, mișcări care pierd acțiunea și compoziții în care personajul/unealta se taie accidental la margine.
 
-- Steve este camera POV; nu introduce accidental corpul complet al lui Steve în cadru. Brațele/mâinile vizibile trebuie să rămână atașate și să interacționeze credibil cu felinarul, unealta și blocurile.
-- Herobrine este fratele mai mare. Păstrează silueta, scara și mișcarea rigidă/blocată de Minecraft, dar folosește gesturi, întoarceri ale capului și pauze care transmit grijă și reacții ușor de citit.
-- Verifică foot contact, pașii pe zăpadă, greutatea obiectelor, prinderile, orientarea felinarului/uneltei, continuitatea obiectelor și a pozițiilor între cadre. Nu permite teleportări, obiecte care plutesc sau unelte care trec prin mâini.
-- La construcția adăpostului, arată acțiunile în ordine logică: curățare/săpare, deschiderea spațiului, montarea pereților/acoperișului, apoi interiorul. Nu apărea pereții sau acoperișul instantaneu și nu lăsa ninsoarea să treacă prin acoperișul deja terminat.
-- Reflectarea de sub gheață trebuie să se citească drept reflexie și să rămână coerentă cu fizica și camera; inspectează momentul și în mișcare, nu numai într-un still.
-- Păstrează camera stabilă și motivată, cu compoziții ușor de urmărit pe telefon. Verifică fiecare dintre cele șapte îmbinări dintre scene, inclusiv continuitatea camerei, luminii, acțiunii și sunetului.
-- Folosește look-ul, textele și convențiile de prezentare ale Episodului 1 drept referință unde se potrivesc, fără să copiezi povestea, durata sau tehnologia lui peste setările documentate pentru proiectul Blender.
+### Reguli de continuitate
 
-Nu aproba animația doar din stilluri/contact sheets. Fă review al mișcării în clipuri reale și păstrează o listă de probleme cu timecode, schimbarea făcută și retestul aferent. Preview-urile scurte sunt utile pentru corecții; nu produce din nou un proxy întreg de calitate redusă fără un motiv clar și fără să-l etichetezi vizibil drept REVIEW PROXY.
+- Herobrine este personajul cu care Steve vorbește și care îl ajută; mișcările trebuie să transmită fratele mai mare protector, nu un monstru care îl amenință pe Steve.
+- Nu dubla, nu muta și nu schimba arbitrar modelul Steve/Herobrine între scene. Nu arăta accidental corpul complet al lui Steve dacă utilizatorul nu aprobă abaterea de la POV.
+- Mâinile vizibile, umerii, coatele și props-urile trebuie să rămână articulate și conectate. O unealtă/felinar trebuie să rămână prinsă în aceeași mână până când vedem o acțiune de transfer/depunere.
+- Pașii trebuie să atingă solul; corpul să aibă greutate; blocurile se iau, se transportă și se așază cu contact. Nu accepta teleportări, clipping, treceri prin pereți/acoperiș, obiecte plutitoare ori schimbări de poziție dintre două cadre fără acțiune.
+- Repetiția de mining/construcție poate fi condensată prin montaj, dar spectatorul trebuie să înțeleagă cum s-a format adăpostul. Nu sări direct de la teren gol la adăpost complet.
+- Verifică mișcarea în clip, nu doar în still. Verifică toate cele șapte îmbinări dintre scene.
 
-## 5. Voice generation și dialog
+====================================================================
+E. REGIE COMPLETĂ, SCENĂ CU SCENĂ
+====================================================================
 
-Utilizatorul a cerut voice generation în stilul Episodului 1. Respectă aceleași identități vocale și tonul deja aprobat dacă pot fi identificate din takes și documentație. Nu pretinde că ai același voice ID dacă nu îl ai: un ID de voce poate fi specific unei sesiuni. Nu șterge și nu suprascrie takes originale din `BIGBROTHERMC_EP02/audio/`; lucrează non-destructiv și notează ce fișier/take folosești pentru fiecare replică.
+Următoarele descrieri sunt instrucțiuni concrete pentru animatic și regie. Ele nu pretind că WIP-ul actual conține deja aceste cadre. Următorul AI trebuie să compare fiecare punct cu scenele existente, să repare animația și să semnaleze utilizatorului orice decizie creativă ce schimbă planul.
 
-Înainte să generezi takes noi, verifică și ascultă materialul existent. Păstrează cuvintele din scenariul aprobat, pronunția, emoția și ordinea conversației. Steve trebuie să sune ca fratele mai mic, spontan și ușor brav; Herobrine ca fratele mai mare, calm, mai grav și protector. Ambele voci trebuie să sune natural în engleză și să rămână consecvente de la început până la final. Nu imita o persoană reală anume.
+--------------------------------------------------------------------
+SCENA 1 — THE WALK THROUGH THE FOREST
+Cadre 1–1500 | 00:00–00:25 | pădure, furtună care se apropie
+--------------------------------------------------------------------
 
-Dacă sunt disponibile uneltele Arena de voce și lipsesc voci aprobate reutilizabile:
+**Scop dramatic:** îl cunoaștem pe Steve din POV și pe Herobrine ca fratele care îl conduce prin pădure. Steve insistă că nu îi este frică; vremea și întunericul creează premisa, nu un jump scare imediat.
 
-1. Auditionează două identități vocale masculine distincte, una pentru Steve și una pentru Herobrine, folosind replici reale din scenariu în engleză; cere alegerea utilizatorului înainte de generare.
-2. După selecție, păstrează exact același `voice_id` pentru toate replicile personajului respectiv. Generează takes pe replică sau pe segmente naturale, nu un monolog lung care nu se poate monta. Nu schimba vocea în mijlocul episodului.
-3. Salvează takes noi separat, cu nume clare și mapare către personaj/scenă/replică. Păstrează sursele originale și lasă utilizatorului să aprobe orice înlocuire importantă.
+**Cadre și acțiune:**
+- 00:00–00:02: deschide pe pădurea de molizi și traseul de zăpadă. Titlul “I'M NOT SCARED / OF THE DARK” poate apărea în Minecraft bitmap conform assetului existent, dar să nu acopere complet indiciul vizual sau primul gest. Verifică poziția/timpul titlului în raport cu dialogul; nu lăsa titlul să rămână peste captions.
+- 00:02–00:08: POV Steve urmărește mersul lui Herobrine prin pădure. Herobrine înaintează cu pași alternanți, genunchi articulați și brațe cu swing mic; pasul se potrivește distanței, nu alunecă pe zăpadă. Camera are bob discret, sincronizat cu mersul, nu shake constant. Păstrează în cadru direcția traseului și un reper de molizi.
+- 00:08–00:12: Herobrine încetinește și se întoarce suficient cât să-l audă pe Steve. Nu face un pivot instant de 180°; folosește oprire, întoarcere a capului, apoi umeri/corp. Ține reacția la nivelul camerei, astfel încât să simțim conversația dintre frați.
+- 00:12–00:21: cei doi continuă să meargă pe traseu. Dă o mică pauză după “I'm not scared of the dark” ca replica să aibă loc; Herobrine reacționează printr-o întoarcere scurtă/înclinare a capului, nu prin râs sau sperietură exagerată. Păstrează urme de pași coerente cu direcția de mers.
+- 00:21–00:25: camera începe să vadă o lumină caldă îndepărtată între copaci ori un spațiu mai deschis care conduce spre scena 2. Nu teleporta focul în cadru și nu tăia brusc din pădure într-un set nou.
 
-Unele WAV-uri conțin mai multe replici într-un singur take. Taie-le în pauze naturale și intercalează replicile în ordinea storyboardului; nu pune un take cu mai multe replici ca o conversație continuă dacă storyboardul cere dialog alternat. Verifică inteligibilitatea, pronunția, pauzele, emoția, nivelurile, clipping-ul și potrivirea cu gesturile. Nu schimba textul unui voice take fără să actualizezi și captions și fără să explici modificarea.
+**Dialog/captions — draftul existent, de verificat pe WAV:**
+- Herobrine: “Looks like the storm is getting closer.”
+- Steve: “It's just a little snow.”
+- Herobrine: “We should probably head back.”
+- Steve: “Come on. I'm not scared of the dark.”
 
-## 6. Sunet și captions
+**Look și lumină:** blue dusk/night în background, zăpadă cu detaliu, personaje separate de copaci prin rim light rece foarte subtil. Sursele calde îndepărtate sunt prevestire, nu încă umplere puternică a cadrului. Fără supraexpunerea zăpezii; păstrează contrast pentru a distinge mâini/props.
 
-Documentația proiectului spune **fără muzică**. Respectă asta: nu adăuga score sau muzică doar pentru că un răspuns anterior a sugerat-o. Folosește dialog, ambianță și efecte motivate de imagine. Sunetele de vânt/furtună, pași în zăpadă, foc, lac/gheață, unelte/construcție, ușă și efectul de la final trebuie montate la acțiune, echilibrate și ascultate în context. Efectul final este încă neaprobat; nu îl transforma într-un jump scare gratuit.
+**Sunet:** ambianță rece joasă, vânt rar și pași în zăpadă alternați corect. Haine/lanternă numai dacă se văd/mișcă. Dialogul e în față, clar, fără muzică. Nu lăsa efectul de vânt să acopere consoanele.
 
-Captions sunt obligatorii în versiunea de review și în exportul final:
+**Caption:** câte un card pentru fiecare propoziție exactă auzită, nu un card lung cu ambele replici ale aceluiași WAV. Începe puțin înainte sau chiar la începutul vocii, păstrează timp de citire și închide înaintea următoarei replici.
 
-- Păstrează textul exact rostit în engleză; captions se verifică față de take-ul final, nu numai față de lista de draft din cod.
-- Folosește stilul lizibil de Minecraft/bitmap și implementarea transparentă din `title_graphics.py`/sistemul VSE existent, în acord cu stilul Episodului 1. Nu înlocui cu fonturi sau efecte fără motiv și fără review.
-- Așază-le în safe area pentru 9:16, cu contrast bun, maximum două rânduri când se poate, fără să acopere fața, felinarul sau acțiunea importantă. Verifică-le pe telefon și peste cadre luminoase/întunecate.
-- Potrivește intrarea/ieșirea fiecărui caption după audio-ul final și lasă timp de citire. Măsurătorile automate și timecode-urile din audit sunt repere, nu aprobare. Ascultă și urmărește toate cele 31 de replici, una câte una, și corectează cuvintele, speakerul, sincronizarea și orice caption trunchiat.
-- Include captions în MP4; dacă utilizatorul cere un fișier separat, livrează și un SRT verificat, dar SRT-ul nu înlocuiește captions arse în imagine.
+**Acceptare:** mers fără foot sliding, POV lizibil, titlu și captions separate, Herobrine nu se teleportează la întoarcere, tranziție vizuală firească spre camp.
 
-Verifică drepturile/proveniența texturilor, atlasului de font, sound-pack-ului și voice takes. Documentele spun că drepturile de publicare pentru mai multe surse nu sunt încă demonstrate. Nu declara asset-urile cleared și nu publica episodul până când drepturile sunt confirmate sau sursele neclare sunt înlocuite cu materiale permise.
+--------------------------------------------------------------------
+SCENA 2 — CAMPFIRE AND THE LAKE
+Cadre 1501–3000 | 00:25–00:50 | foc, snowman, lac înghețat
+--------------------------------------------------------------------
 
-## 7. Workflow cu review uman
+**Scop dramatic:** scena respiră după mers; băieții observă locul, focul/snowman-ul și apoi lacul. Tonul rămâne cald și curios. Finalul pregătește misterul de sub gheață.
 
-Lucrează etapizat și arată progresul specific, nu promisiuni:
+**Cadre și acțiune:**
+- 00:25–00:27: leagă traseul din scena 1 de lumina focului. Camera ajunge în poiană cu mișcare continuă, oferind spectatorului orientare: pădure în spate, foc lateral, snowman și lac în același spațiu. Nu schimba instantaneu poziția camerei.
+- 00:27–00:34: reveal-ul focului: cadru mediu/wide în care focul este vizibil, dar Herobrine rămâne în compoziție. Flacăra are animație subtilă și light flicker mic, neregulat și motivat; lemnele nu plutesc, iar sursa luminii cade pe zăpadă și pe apropiere. Dialogul Steve “This place actually looks pretty cool.” / Herobrine “Yeah. Just don't wander too far.” se aude peste acest cadru, în timpii reali ai takes.
+- 00:34–00:38: Steve răspunde “I know, I know.” Camera/privirea se deplasează spre Herobrine și apoi către snowman; mișcarea să pară o privire a lui Steve, nu orbită de cameră fără motiv. Dacă Herobrine pornește spre snowman, arată pașii de apropiere și oprirea.
+- 00:38–00:44: un cadru clar al snowman-ului: întâi silueta completă, apoi detaliul feței/elementelor sale. Nu-i anima zâmbetul ori ridicarea unei pălării dacă storyboardul nu cere. Focul poate rămâne în plan secund ca sursă caldă.
+- 00:44–00:50: camera pleacă de la snowman și găsește lacul înghețat. Încheie cu o privire joasă, calmă asupra suprafeței, la unghi potrivit să pregătească reflexia din scena 3. Ține 1–2 secunde de compoziție stabilă înainte de cut.
 
-1. Fă un audit read-only al branchului, fișierelor, scenelor, audio-ului și QA-ului. Raportează scurt ce este real, ce este WIP și ce lipsește.
-2. Creează o listă de cadre/shot-uri și probleme pe fiecare scenă, cu timecode, animație/cameră, look, dialog, sunet, caption și criteriu de acceptare. Compară cu sursele de adevăr de mai sus și semnalează contradicțiile; nu inventa.
-3. Corectează mai întâi blocker-ele vizibile și de mișcare în sursele scenei, apoi verifică clipuri scurte relevante. Păstrează masterul WIP neatins până când sursele sunt revizuite și rebuild-ul este justificat.
-4. Pregătește voice, mixul și captions ca materiale de review; cere alegerea utilizatorului unde trebuie ales un voice ID sau schimbată o replică/încheiere. Nu trimite doar o listă de idei — arată fișierele, cadrele/clipurile și testele făcute.
-5. Oferă utilizatorului un pachet de review clar: versiunea și hash-ul surselor, scene/timecode-uri de urmărit, replicile/captions ce cer decizie și problemele cunoscute. Așteaptă feedbackul și aplică-l înainte de aprobarea finală.
-6. După ce utilizatorul aprobă conținutul, execută QA complet pentru toate cele opt scene, toate cele șapte tranziții, toate replicile/captions și mixul. Înregistrează dovezile în fișierele de review.
+**Dialog/captions — draft existent:**
+- Steve: “This place actually looks pretty cool.”
+- Herobrine: “Yeah. Just don't wander too far.”
+- Steve: “I know, I know.”
 
-Nu face cheltuieli, nu porni instanțe GPU/servicii externe și nu începe o randare lungă fără acordul explicit al utilizatorului. Nu folosi succesul unui test, al unui workflow GitHub sau al unui proxy drept dovadă că episodul final există.
+**Look și lumină:** exterior rece albastru, foc portocaliu/amber local. Flicker-ul nu trebuie să facă expunerea să pulseze în tot cadrul. Snowman-ul trebuie să se citească pe fundal fără să pară decupat; lake texture să rămână plană și coerentă cu terenul.
 
-## 8. Randare finală — blocată până la aprobare
+**Sunet:** crackle de foc sincronizat și moderat, pașii se opresc când personajele se opresc, vânt slab în fundal. Când privirea ajunge la lac, diminuează focul natural prin distanță, nu îl tăia brusc. Fără muzică.
 
-Utilizatorul dorește în final un Episod 2 livrat la nivelul Episodului 1, dar cu animația și conținutul planului actual. Asta nu înseamnă să redenumești proxy-ul sau să reduci calitatea pentru a obține rapid un MP4. Pentru proiectul Blender, setările documentate sunt:
+**Acceptare:** spectatorul înțelege geometria poienii; focul/snowman/lacul sunt în același spațiu; dialogul nu e îngropat în efecte; ultima compoziție poate continua direct în scena 3.
 
-- un singur timeline continuu: cadrele 1–12.600, 60 fps, 210 secunde;
-- 1080×1920, Cycles 32 samples și denoising;
-- H.264/yuv420p, AAC stereo 48 kHz/192 kbps;
-- o singură randare continuă din masterul aprobat, fără frame sharding/concatenări și fără fallback CPU care schimbă calitatea.
+--------------------------------------------------------------------
+SCENA 3 — SOMETHING UNDER THE ICE
+Cadre 3001–4500 | 00:50–01:15 | reflexie misterioasă
+--------------------------------------------------------------------
 
-Respectă `BIGBROTHERMC_EP02/blender/render_final.py`, `final_settings.py` și toate porțile din `render_readiness.json`. Toate cele șase flags sunt în prezent false; scriptul final este intenționat blocat. Nu falsifica flags, nu dezactiva gate-uri și nu marca PASS fără verificare umană/evidence.
+**Scop dramatic:** Steve observă o formă/reflexie, iar Herobrine o minimalizează ca posibilă reflexie. Suspansul este mic și controlat: publicul trebuie să distingă indiciul, dar să nu primească o apariție horror bruscă.
 
-Măsurătorile documentate pentru mașina locală estimează aproximativ 429–719 ore pentru randarea completă; nu porni randarea finală pe mașina aceasta. Mai întâi cere un benchmark sustenabil pe hardware potrivit și aprobarea explicită a oricărui compute extern/cost. Dacă nu există un mod sigur și aprobat de a termina, spune clar că randarea finală este blocată — nu pretinde că se procesează.
+**Cadre și acțiune:**
+- 00:50–00:52: continuă axa lacului din scena 2. Cadru jos, aproape de suprafață, cu molizi sau luminile taberei reflectate. Nu arăta figura înainte ca privirea să ajungă la locul potrivit.
+- 00:52–00:57: apariția/reflexia se dezvăluie subtil în zona indicată de camera POV. Steve își coboară/îndreaptă privirea către gheață; nu mișca toată camera ca un jump. Linia “Uh, Herobrine? Did you see that?” intră cu o pauză de surpriză mică, nu țipat.
+- 00:57–01:02: Herobrine privește în direcția indicată și spune “What is it? See what? It's probably just a reflection.” Figura/reflexia face doar o alunecare laterală controlată în timpul beat-ului, apoi se estompează. Nu arăta un model complet de monstru în camera directă dacă povestea cere numai reflexia.
+- 01:02–01:08: ține un moment de tăcere suficient ca publicul să compare suprafața și copacii reflectați. Steve poate reveni cu privirea de la lac spre Herobrine, dar fără pan rapid.
+- 01:08–01:15: intensifică vântul foarte treptat și pregătește scena furtunii. Un flare/glint mic pe gheață este acceptabil doar dacă vine dintr-o sursă vizibilă; nu inventa rune, ochi sau text pe ecran.
 
-După aprobare și după trecerea tuturor porților: produce MP4-ul final, validează streamurile, durata, frame count-ul, full decode-ul, A/V sync-ul și integritatea fișierului; apoi verifică în playback imaginea, mixul și fiecare caption. Livrează linkul de download public/verificat către fișierul final, nu un URL API privat de artifact care cere autentificare. Un proxy sau un artefact de test trebuie etichetat clar ca atare.
+**Dialog/captions — draft existent:**
+- Steve: “Uh, Herobrine? Did you see that?”
+- Herobrine: “What is it? See what? It's probably just a reflection.”
 
-## 9. Ce trebuie să primească utilizatorul
+**Look și cameră:** figura este geometrie 3D reală folosită pentru reflexia fizică, nu overlay plat. Reflexia trebuie să fie inversată, în poziția și scara corectă și lizibilă prin gheață. Contrastul este albastru rece; silueta rămâne discretă, nu neagră complet și nu albastru neon. Încadrează astfel încât lanternă/luminile să nu producă glyph-uri accidentale pe lac. Camera trebuie să respecte aceeași axă ca finalul scenei 2.
 
-Pentru următoarea etapă, oferă utilizatorului:
+**Sunet:** ambianța de pădure scade puțin la observarea formei. Poți folosi un scârțâit de gheață sau un shimmer procedural foarte discret, numai sincronizat cu indiciul; nu pune un boom, whoosh horror sau muzică. Replicile rămân curate.
 
-- rezumatul stării reale și al blocker-elor, fără afirmații că episodul este gata dacă nu este;
-- progres vizibil la animație și look, organizat pe cele opt scene;
-- takes/voice mapping și captions verificate ori lista exactă a deciziilor care așteaptă review;
-- sunetul sincronizat fără muzică, conform specificației actuale;
-- materiale de review clar etichetate, cu timecode și limitările lor explicate;
-- după aprobarea utilizatorului și trecerea QA/render gates, MP4-ul final verificat și opțional copia pentru telefon, fără a confunda niciuna cu proxy-ul de 3:30.
+**Acceptare:** reflexia se citește în mișcare, figura nu apare accidental direct în cadru, nu există reflexie falsă de lanternă, iar explicația lui Herobrine rămâne credibilă. Testează și cut-ul spre furtună.
 
-Dacă rămâne o ambiguitate reală pe care fișierele și conversația nu o rezolvă — în special alegerea dintre versiuni, replici, voice IDs sau ending — pune o întrebare scurtă și concretă înainte să schimbi canonul. Nu-l pune pe utilizator să repete informații deja prezente în repository și nu-i da încă un plan minuscul în loc de lucru concret.
+--------------------------------------------------------------------
+SCENA 4 — THE STORM
+Cadre 4501–6000 | 01:15–01:40 | vântul obligă frații să se oprească
+--------------------------------------------------------------------
+
+**Scop dramatic:** furtuna devine suficient de puternică încât frații nu se mai pot întoarce în siguranță. Herobrine decide să construiască un adăpost; Steve acceptă, deși gluma lui trădează nesiguranță.
+
+**Cadre și acțiune:**
+- 01:15–01:18: începe cu aceeași zonă rece, dar vântul ridică ninsoarea lateral. Intensitatea crește progresiv în câteva secunde, nu apare dintr-o dată o perdea opacă. Camera răspunde cu o mișcare scurtă, amortizată; nu folosi shake care face imposibilă citirea.
+- 01:17–01:21: Herobrine spune “Okay. We're not going anywhere in this weather.” El își plantează picioarele și își întoarce corpul către Steve. Un gest de protecție este mic și clar — umăr sau braț ridicat împotriva vântului — nu o îmbrățișare sau acțiune nouă nescrisă.
+- 01:22–01:24: Steve întreabă “So, what now?” Camera se întoarce spre spațiul pe care îl pot folosi, apoi înapoi la Herobrine. Ține o pauză pentru răspuns.
+- 01:25–01:31: Herobrine explică “We build a little shelter, just until the storm passes. Then you can help me.” Încadrează-l lizibil, cu ninsoarea în profunzime și cu un indiciu de adăpost/versant în fundal. Nu lăsa fulgii să acopere fața sau captions.
+- 01:32–01:35: Steve răspunde “Right. Sounds easy.” Reacția este un gest mic de hotărâre cu puțină nesiguranță, nu panică exagerată.
+- 01:35–01:40: cei doi pornesc către locul ales. Vântul poate rămâne tare în fundal; camera se ridică/craning către un cadru de orientare numai în ultimele secunde, cu easing lin, pregătind scena de construcție. Nu trece din close-up la overhead instantaneu.
+
+**Dialog/captions — draft existent:** toate cele cinci intervenții de mai sus, în exact cuvintele auzite. Împarte propoziția lungă a lui Herobrine în captions citibile, nu într-un singur bloc care ocupă jumătate din ecran.
+
+**Look și mișcare:** 240 de fulgi sau alt sistem de particule pot funcționa numai dacă mișcarea are direcție și adâncime. Evită fulgi de aceeași mărime pe tot ecranul, clipirea la reset, particule ce trec prin personaje/adăpost și suprapunere opacă. Herobrine se apleacă ușor în vânt; Steve POV rămâne stabil destul cât să urmărească.
+
+**Sunet:** vântul crește gradual în stereo, pași în zăpadă și material textil dacă se văd gesturile. Sidechain/ducking doar cât să păstreze dialogul inteligibil. Fără muzică.
+
+**Acceptare:** spectatorul înțelege decizia de a construi; toate replicile se aud și captions sunt citibile; tranziția/camera la cadrul 6001 este lină și motivată.
+
+--------------------------------------------------------------------
+SCENA 5 — BUILDING THE SHELTER
+Cadre 6001–8700 | 01:40–02:25 | acțiune principală de construcție
+--------------------------------------------------------------------
+
+**Scop dramatic:** munca în echipă transformă o poiană expusă într-un loc sigur. Construcția este o secvență importantă, nu 45 de secunde de blocuri care apar singure. Publicul trebuie să înțeleagă poziția adăpostului, cine face fiecare pas și cum s-a ajuns la acoperiș/ușă.
+
+**Sub-secvențe obligatorii:**
+- 01:40–01:42 — **stabilirea locului:** un cadru care arată terenul, spațiul de lucru și materialele. Lasă spectatorul să vadă forma orientativă a adăpostului și unde va fi intrarea. Dacă păstrezi cadrul overhead existent, scurtează-l și coboară camera apoi lin la înălțime utilă; nu ține publicul la bird's-eye view pentru toată scena.
+- 01:42–01:56 — **planul și primele blocuri:** începe dialogul: Steve “How big should we make it?”, Herobrine “Big enough for both of us.” Apoi Steve “That's a lot of digging.” Arată Herobrine indicând amprenta/peretele și alegând primul bloc. Pentru fiecare contact important: mână spre material, prindere, ridicare, transport scurt, aliniere, blocul atinge blocul precedent și se oprește. Nu folosi teleport.
+- 01:56–02:07 — **ritmul muncii:** Herobrine răspunde “You're the one who said you weren't scared.” Steve “I was just saying.” Taie între un wide care arată progresul, un cadru mediu cu worker și un insert doar pentru un placement relevant. Nu tăia la fiecare bloc; construiește un ritm crescător și lizibil.
+- 02:07–02:17 — **pereți și înălțime:** pereții cresc pe straturi și în ordine, cu colțuri și golul ușii păstrate. Dacă scaffold-ul temporar rămâne, arată cum este folosit și cum worker-ul ajunge în siguranță pe el. Dacă modelul nu poate arăta un grip/urcare credibil, simplifică acțiunea și arată doar pașii care pot fi susținuți fizic; nu ascunde problema printr-un camera whip.
+- 02:17–02:22 — **acoperișul:** închide acoperișul progresiv din partea îndepărtată spre partea camerei; păstrează un aperture până când worker-ul termină poziționarea. Nu închide roof-ul peste cap/camera și nu permite zăpezii să treacă prin el după finalizare. Verifică că fața, corpul, mâna activă și blocul nu se suprapun într-un singur siluetă greu de citit.
+- 02:22–02:25 — **ușa și confirmarea:** instalează cele două foi de ușă/feroneria cu axă și balamale continue, verifică deschiderea fără clipping, apoi dă un cadru scurt al formei exterioare terminate și al intrării. Camera încheie cu direcția către interior, nu cu o tăietură aleatorie.
+
+**Dialog/captions — draft existent:**
+- Steve: “How big should we make it?”
+- Herobrine: “Big enough for both of us.”
+- Steve: “That's a lot of digging.”
+- Herobrine: “You're the one who said you weren't scared.”
+- Steve: “I was just saying.”
+
+Distribuie dialogul în pauze de lucru; nu lăsa captions să acopere mâna care plasează blocul sau forma intrării.
+
+**Problemă majoră de continuitate:** storyboardul general specifică Steve POV, dar scriptul acestei scene spune că 3–5 sunt third-person și ascunde brațul POV. Înainte de aprobarea acestei scene, cere utilizatorului să aleagă camera. Default-ul până primești răspuns rămâne storyboard POV. Dacă el aprobă un plan third-person, nu arăta corpul complet al lui Steve drept personaj separat fără să fie justificat; păstrează axa și identitatea celui care construiește. Nu schimba camera și personajele doar fiindcă este mai ușor de randat.
+
+**Look/cameră:** începe cu wide scurt de orientare, coboară într-un 3/4/POV cu muncitorul și blocul activ în cadru, folosește inserts numai pentru contact și unghiuri care explică munca. Evită camera să treacă prin acoperiș sau să se rotească în spatele peretelui în timp ce scena se închide. Moon fill rece și moale face vizibile hainele/unealta fără să elimine aspectul de noapte.
+
+**Sunet:** vântul rămâne, dar se domolește pe măsură ce adăpostul prinde formă; pași, ridicare/atingere de bloc, săpare/mining și lemn/scaffold după acțiunea vizibilă. Efectele trebuie să fie discrete și să aibă proveniență permisă. Fără muzică și fără SFX de plasare în lipsa unui contact vizual.
+
+**Acceptare:** ordinea construcției este de înțeles, cel puțin două cicluri reprezentative au contact credibil, ușa/roof-ul nu au clipping, camera respectă decizia POV, toate cele cinci intervenții sunt sincronizate, iar trecerea spre interior se poate monta fără salt spațial.
+
+--------------------------------------------------------------------
+SCENA 6 — INSIDE THE SHELTER
+Cadre 8701–10500 | 02:25–02:55 | prima liniște după furtună
+--------------------------------------------------------------------
+
+**Scop dramatic:** spectatorul intră într-un spațiu sigur, vede interiorul construit de frați și simte contrastul față de furtună. Glumele sunt mici și calde; scena nu devine reclamă sau tur rapid al camerei.
+
+**Cadre și acțiune:**
+- 02:25–02:28: camera ajunge la intrarea stabilită la finalul scenei 5. Începe cu ușa deschisă sau în curs de deschidere, continuă înăuntru cu trecere clară prin prag. Exteriorul și interiorul trebuie să aibă aceeași geometrie la cut; nu trece camera printr-un zid închis.
+- 02:28–02:32: cadrul de stabilire interior: pereți, ușă, paturi, sursa caldă și felinarul într-o compoziție simplă. Lasă ochiul să se adapteze la lumină. Herobrine intră/își pune lucrurile numai dacă gestul este animat; obiectele nu apar pe poziție fără acțiune.
+- 02:30–02:35: Steve: “Okay, this is actually pretty nice.” Herobrine: “Told you.” Arată reacția POV a lui Steve și o privire/gest liniștit al lui Herobrine. Nu folosi mai multe head turns care se bat cap în cap cu replicile.
+- 02:36–02:43: Steve: “Not bad for something we built in a snowstorm.” Herobrine: “You're welcome.” Arată cel puțin un element pe care îl apreciază (patul, ușa, lumina sau pereții) fără insert-uri care întrerup dialogul.
+- 02:43–02:55: Herobrine asigură spațiul; închide ușa dacă asta e acțiunea aprobată. Furtuna se aude înăbușită din afară. Camera se așază pentru momentul de noapte/odihnă din scena 7; folosește un fade sau schimbare graduală de intensitate numai dacă este motivată de trecerea timpului.
+
+**Dialog/captions — draft existent:**
+- Steve: “Okay, this is actually pretty nice.”
+- Herobrine: “Told you.”
+- Steve: “Not bad for something we built in a snowstorm.”
+- Herobrine: “You're welcome.”
+
+**Look:** amber local de la felinar/foc/torță și umbre moi, cu o rămășiță rece la ușă. Păstrează textura lemnului, stone, paturi și podea. Evită pereți care devin portocaliu uniform, umbre complet negre sau flicker de lumină ce pare strobe.
+
+**Sunet:** odată ce ușa se închide, taie frecvențele înalte ale furtunii, nu tot vântul; păstrează room tone, foc și mișcări de obiecte numai când se văd. Dialogul aproape, clar. Fără muzică.
+
+**Acceptare:** spectatorul știe unde este, ușa se potrivește cu exteriorul, paturile sunt accesibile, camera nu lovește pereții, fiecare obiect este manipulat vizibil și contrastul interior/exterior se citește fără supraexpunere.
+
+--------------------------------------------------------------------
+SCENA 7 — THE NIGHT
+Cadre 10501–12000 | 02:55–03:20 | încredere și confesiune
+--------------------------------------------------------------------
+
+**Scop dramatic:** Steve recunoaște că nu s-a simțit confortabil afară; Herobrine îl înțelege fără să-l rușineze. Aceasta este inima emoțională a episodului. Joacă scena încet și sincer, fără gag și fără să o grăbești.
+
+**Cadre și acțiune:**
+- 02:55–03:00: trecere către noapte și poziția de odihnă. Herobrine se așază/culcă pe pat cu mișcare clară a corpului și contact cu salteaua; nu îl teleporta direct în poziție culcată. POV Steve rămâne compatibil cu patul lui și cu camera de la margine.
+- 03:00–03:04: Steve: “Hey?” Herobrine: “Yeah?” Pauză mică după fiecare; camera se întoarce spre fratele care răspunde. Herobrine mișcă doar capul/ochii/umărul cât trebuie pentru a-l auzi, fără noduri repetate.
+- 03:04–03:11: Steve: “I wasn't actually that comfortable outside.” Herobrine: “I know.” Ține privirea pe Herobrine, cu respirație/poziție calmă dacă există rigging pentru asta. Nu întrerupe mărturisirea cu tăieturi spre ușă.
+- 03:10–03:17: Steve: “How?” Herobrine: “You're my little brother. I can tell. Don't worry. I'm here.” Lasă pauze în interiorul răspunsului; folosește un singur gest de reasigurare (întoarcere, mic nod sau braț în apropiere) fără a intra în spațiul lui Steve dacă planul nu cere contact.
+- 03:17–03:20: tăcere și hold pe cadrul confortabil. În ultimele momente poate intra un tap discret de la ușă numai dacă se potrivește cu începutul scenei 8; nu anticipa un jump scare.
+
+**Dialog/captions — draft existent:**
+- Steve: “Hey?”
+- Herobrine: “Yeah?”
+- Steve: “I wasn't actually that comfortable outside.”
+- Herobrine: “I know.”
+- Steve: “How?”
+- Herobrine: “You're my little brother. I can tell. Don't worry. I'm here.”
+
+**Acting/look:** lumină foarte calmă, caldă, nivel redus, ochi/față vizibili. Cameră fixă sau cu mișcare minimă, cu focalizarea pe reacții. Evită nodul mare al capului care pare robotizat, camera care se apropie prea mult de față și caption care acoperă expresia/gestul.
+
+**Sunet:** room tone, foc slab, vânt foarte înăbușit dincolo de pereți. Lasă spațiu între replici; fără muzică. Normalizează takes astfel încât vocea lui Herobrine să nu fie mult mai tare decât Steve.
+
+**Acceptare:** dialogul poate fi înțeles fără context extern; îmbrățișarea/gestul nu este forțat; poziția culcată arată contact cu patul; captions urmăresc toate cele șapte intervenții, iar scena se închide liniștit înaintea sunetului de la ușă.
+
+--------------------------------------------------------------------
+SCENA 8 — SOMETHING AT THE DOOR
+Cadre 12001–12600 | 03:20–03:30 | suspans și final de episod
+--------------------------------------------------------------------
+
+**Scop dramatic:** un sunet exterior întrerupe liniștea. Steve îl aude, Herobrine îl protejează și se îndreaptă să verifice. Încheierea rămâne misterioasă fără un reveal neaprobat sau o sperietură gratuită.
+
+**Cadre și acțiune:**
+- 03:20–03:22: POV Steve rămâne în interior; ușa închisă ocupă o parte clară a cadrului, dar patul/camera rămân suficient de vizibile ca să știm unde sunt frații. Un singur tap/knock sau sunet aprobat vine din afara ușii; sincronizează exact cu ușa sau cu mediul. Nu porni efectul înainte ca publicul să-l poată localiza.
+- 03:22–03:25: Steve întreabă “Did you hear that?” Camera se îndreaptă puțin spre ușă, apoi revine spre Herobrine/poziția lui fără o mișcare bruscă. Subtitrarea stă în safe area.
+- 03:25–03:27: o pauză de suspans. Herobrine se ridică/își schimbă postura și spune “Stay here.” Dacă acțiunea este să se apropie de ușă, arată direcția privirii și primul pas; nu face salt instant la ușă.
+- 03:25–03:27.2 în timeline-ul existent (cadrele 12310–12410 aproximativ): poate exista o tăietură intenționată la reacția lui Herobrine și înapoi la ușă. Verifică marker-ele/camera active; nu zbura camera prin cameră și înapoi în sub o secundă.
+- 03:27–03:30: ține ușa în cadru, apoi folosește numai finalul aprobat de utilizator. “TO BE CONTINUED” există ca placeholder grafic în proiect; nu îl considera automat aprobat și nu-l lăsa să acopere captionul “Stay here.” Poți termina pe hold/cut to black dacă utilizatorul aprobă. Nu arăta cine/ce este la ușă dacă povestea aprobată nu cere asta.
+
+**Dialog/captions — draft existent:**
+- Steve: “Did you hear that?”
+- Herobrine: “Stay here.”
+
+**Sunet:** verifică sursa `episode2/cave3.ogg` din layout-ul actual; este efect draft și drepturile lui nu sunt clarificate. Preferă un knock/creak de ușă/vânt cu sursă și timing motivat, fără bass hit sau monstru neaprobat. Efectul nu trebuie să mascheze niciuna dintre replici. Fără muzică.
+
+**Acceptare:** ușa, camera și sunetul coincid; reacțiile au direcție; captionul “Stay here.” se termină înaintea end-card-ului; finalul nu inventează un intrus; titlul/ending-ul a fost revizuit de utilizator.
+
+====================================================================
+F. VOICE GENERATION — IDENTITATE, TAKE-URI ȘI MONTaj
+====================================================================
+
+Documentația Episodului 1 spune că au fost folosite două voci sintetice selectate de utilizator. Pentru Episodul 2, verifică mai întâi takes existente din `BIGBROTHERMC_EP02/audio/` și `audio/README.md`. Nu șterge și nu suprascrie takes; păstrează sursele, fă copii/tăieturi non-destructive și notează în manifest ce fișier/segment se aude în fiecare cue.
+
+Ținta auditivă: aceeași consecvență/abordare ca Episodul 1, nu neapărat aceeași sesiune tehnică. Steve este fratele mai mic, spontan și ușor brav, apoi vulnerabil în scena 7; Herobrine este fratele mai mare, calm, mai grav și protector. Amândoi vorbesc clar în engleză. Nu imita o persoană reală anume și nu schimba vocea personajului de la o scenă la alta.
+
+Dacă voice ID-urile selectate anterior nu pot fi accesate în sesiunea următoare, nu pretinde că le-ai păstrat. Folosește takes existente dacă utilizatorul le acceptă; pentru take-uri noi, audizionează distinct cele două personaje cu dialog real și cere utilizatorului să aleagă înainte de a genera. După selecție, folosește același ID pentru toate replicile personajului. Generează pe replică/segment natural, nu un monolog imposibil de montat. Păstrează numele de fișiere, limbajul și maparea scene/personaj/replică.
+
+Verifică integral înregistrările; unele takes conțin două replici și trebuie tăiate în locuri naturale și intercalate cu celălalt speaker. Compară exact ce se aude cu scenariul/captionul. Nu considera un wave neascultat „voice aprobat”. Pentru fiecare linie verifică: cuvinte, pronunție, emoție, pauză, volum, zgomote, început/sfârșit și sync cu mișcarea.
+
+====================================================================
+G. SOUND DESIGN ȘI CAPTIONS
+====================================================================
+
+### Sunet
+
+Specificația de bază este fără muzică. Construiește un plan de cue-uri per scenă folosind doar dialog, ambianță și efecte motivate: vântul/ninsoarea, pașii în zăpadă, focul, lacul/gheața, săpatul și plasarea blocurilor, lemnul/scaffold-ul, ușa și ending cue-ul. Efectul de gheață procedural din proiect și efectul final sunt încă draft; ascultă-le în imagine înainte de păstrare. Nu folosi un sunet de monster/horror doar pentru că există în folder.
+
+Ține dialogul inteligibil. Verifică mixul stereo în întregime, nu doar 5 secunde; urmărește clipping, volume, balansul dintre voci, ambianță și foley, cue-uri care intră fără acțiune, pauze tăiate și finalul. Audio-ul final documentat este AAC stereo 48 kHz / 192 kbps. Nu inventa PASS doar din măsurători numerice.
+
+### Captions/text în imagine
+
+- Replicile de bază sunt în engleză; caption-ul trebuie să reproducă exact take-ul final, inclusiv punctuația/sensul, fără parafrazare.
+- Folosește bitmap font-ul Minecraft și overlay-urile transparente din sistemul existent `title_graphics.py`/VSE, în stilul de captions al Episodului 1. Păstrează contrastul și margini sigure pentru 9:16; de preferat maximum două rânduri; nu acoperi ochi/față, mână, obiectul important sau ușa în scena 8.
+- Un take cu două replici trebuie tăiat, iar fiecare propoziție are caption-ul ei și speaker-ul corect. Nu lăsa un caption să rămână peste replica celuilalt.
+- Aliniază intrarea/ieșirea după vocea finală, cu timp de citire. Estimările de silence-detection/ASR sunt doar punct de pornire; un om trebuie să vadă și să audă fiecare dintre cele 31 de linii/captions.
+- Title card-ul trebuie să aibă poziție/timing aprobate și să nu se suprapună cu captions. End card-ul este provizoriu până la confirmarea utilizatorului.
+- Include captions arse în imagine în MP4; livrează și `.srt` numai dacă utilizatorul îl cere sau dacă este util, dar nu folosi SRT-ul în locul captions vizibile.
+
+Verifică drepturile texturilor, atlasului de font, sound-pack-ului și voice assets înainte de publicare. Sursele curente nu au toate permisiuni documentate. Nu marca rights gate PASS fără dovezi sau fără înlocuirea materialelor neclare cu surse aprobate.
+
+====================================================================
+H. WORKFLOW DE PRODUCȚIE ȘI REVIEW
+====================================================================
+
+1. **Audit înainte de editare:** verifică branch-ul curent și `git status`; citește sursele de adevăr și inspectează ce există deja. Nu reseta/curăța repository-ul și nu atinge schimbări fără legătură.
+2. **Plan concret, nu plan mic:** transformă secțiunile D–G într-un shot sheet cu timecode/frame range, camera, acțiune, look, voice, SFX, caption, tranziție și criteriu PASS pentru fiecare shot din fiecare dintre cele opt scene. Marchează clar ce există, ce e WIP, ce trebuie schimbat și ce necesită aprobarea userului.
+3. **Fă progres la sursă:** corectează întâi camera/acting/contact/continuitate și look-ul în sursele Blender. Nu reconstruiești masterul peste WIP până când scenele nu au fost revizuite. Nu schimba story-ul, camera POV, replicile, voice identities sau ending-ul în tăcere.
+4. **Preview pentru review:** folosește clipuri scurte reprezentative pentru mișcări dificile și tranziții, în special reflexia, storm handoff, purtarea/plasarea blocurilor, roof/door, intrarea în shelter, patul și ending camera cut. Un contact sheet sau still singur nu dovedește motion. Nu produce automat încă un full-duration proxy de 540×960/8 samples; proxy-ul respectiv a fost deja vizionat și nu este imaginea finală. Dacă un nou full review proxy este necesar, explică de ce, etichetează-l REVIEW ONLY și cere aprobarea utilizatorului pentru cost/timp/setări.
+5. **Voice/captions:** prezintă voice IDs/takes, cue sheet și captions într-un mod verificabil. Cere decizia userului numai pentru ambiguitățile reale (voce nouă, replică schimbată, camera third-person vs POV, ending). Nu cere aprobarea fiecărei alegeri tehnice minore dacă documentele deja o stabilesc.
+6. **Review complet:** completează `external-render/full-review-log-template.md` sau un log echivalent. Revizuiește fiecare scenă, fiecare îmbinare, fiecare replică și caption, iar pentru MP4-ul final verifică exportul exact, nu numai `.blend`, WAV sau proxy. Înregistrează timecode, build/hash, problema, schimbarea și retestul.
+7. **Comunicare:** răspunde în română, direct și cu rezultate concrete. Separă clar “făcut”, “verificat”, “WIP”, “neaprobat” și “blocat”. Dacă ceva e încă imposibil, spune exact de ce; nu pretinde că un render a început sau s-a terminat.
+
+====================================================================
+I. RANDARAREA FINALĂ — NUMAI DUPĂ APROBARE ȘI QA
+====================================================================
+
+Utilizatorul dorește în final un episod finisat și livrat ca Episodul 1, dar versiunea nouă trebuie să urmeze storyboardul/proiectul `BIGBROTHERMC_EP02`. Nu copia formatul/tehnologia Episodului 1 peste proiectul Blender fără verificare și nu redenumi proxy-ul.
+
+Setările documentate pentru finalul Blender sunt:
+- 12.600 cadre, timeline continuu, 60 fps, 210 secunde;
+- 1080×1920, Cycles 32 samples, denoising;
+- H.264/yuv420p, AAC stereo 48 kHz / 192 kbps;
+- o singură randare continuă din masterul aprobat, nu frame ranges concatenate și nu sharding ca înlocuitor.
+
+`render_final.py` este blocat intenționat până când toate cele șase porți din `render_readiness.json` sunt `true`: approval, animation/motion QC, lighting/visual QC, dialogue/sound/subtitles QC, asset permissions, continuous runtime feasibility. Nu falsifica flag-uri, nu slăbi setările și nu folosi un test tehnic ca aprobare artistică.
+
+Măsurătorile existente estimează aproximativ 429–719 ore pentru randarea completă pe mașina locală cu 2 CPU și fără GPU; nu porni renderul final acolo. Nu crea GPU Pod, cloud job sau cost fără permisiunea expresă a utilizatorului și fără benchmark realist pentru jobul continuu. Dacă compute-ul potrivit nu este disponibil, episodul rămâne WIP și trebuie spus clar.
+
+Numai după aprobarea utilizatorului, drepturi rezolvate și QA complet: rulează fluxul final documentat; validează frame count, durata, codec/profile, audio, A/V sync, full decode și hash-ul exportului; urmărește MP4-ul exact cap-coadă; verifică toate captions și scenele în fișierul codificat; apoi oferă un link direct, verificat și accesibil. Nu trimite un URL privat de artifact API care cere autentificare și nu numi un proxy “final”.
+
+====================================================================
+J. CHECKLIST DE ACCEPTARE PENTRU FIECARE SCENĂ
+====================================================================
+
+O scenă nu trece review până când sunt bifate și documentate toate punctele aplicabile:
+
+- [ ] Înțeleg fără explicații externe ce se întâmplă și de ce.
+- [ ] Camera POV/planurile respectă decizia aprobată; personajul potrivit este vizibil, fără corp accidental sau identity swap.
+- [ ] Acțiunea se citește în mișcare: intrare, gest, contact, reacție, ieșire; nimic nu apare/dispare fără motiv.
+- [ ] Pașii, mâinile, props-urile, pereții, ușa, zăpada și gheața nu au clipping/float/sliding vizibil.
+- [ ] Focusul, camera, vertical composition și ritmul sunt lizibile pe un telefon.
+- [ ] Look-ul are expunere controlată și personaje separate de background; nici highlights arse, nici fețe complet negre.
+- [ ] Fiecare replică este take-ul aprobat și sincronizat cu reacția/gestul.
+- [ ] Caption-ul este text exact, speaker corect, lizibil, în safe area, și nu acoperă acțiunea.
+- [ ] Foley/ambianța pornesc numai când sunt motivate și nu acoperă dialogul; mixul este ascultat.
+- [ ] Cut-ul de intrare și ieșire este verificat împreună cu scena vecină.
+- [ ] Timpul/frames și orice problemă rămasă sunt înregistrate pentru user review.
+
+Pentru tranziții, verifică ambele părți în playback: poziția/personajele, direcția privirii, temperatura luminii, sunetul de fundal, saltul de cameră, frame flash/black și captions care rămân prea mult.
+
+====================================================================
+K. CE PRIMEȘTE UTILIZATORUL
+====================================================================
+
+Nu răspunde doar “am un plan”. Oferă utilizatorului:
+
+1. un rezumat al auditului și al stării reale;
+2. progres concret scene-cu-scene la animație, look și camera;
+3. voice/take mapping și lista exactă a replicilor/captions verificate ori încă în așteptare;
+4. un sound cue sheet și materiale de review clar etichetate;
+5. un log de probleme/timecode și ce ai schimbat;
+6. după aprobarea utilizatorului și trecerea porților, MP4-ul final verificat și, dacă e cerut, copia pentru telefon.
+
+Dacă rămâne neclară o decizie creativă reală — mai ales POV versus third-person în scenele 3–5, textul exact din ending, înlocuirea unei voci sau sensul unui cue — pune o întrebare scurtă și concretă înainte să schimbi povestea. Nu inventa o soluție și nu livra din nou un mini-plan în locul scene-by-scene direction și al muncii concrete.
