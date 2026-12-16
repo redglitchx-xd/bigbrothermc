@@ -13,6 +13,7 @@ on:
       - 'BIGBROTHERMC_EP02/blender/procedural_fx.py'
       - 'BIGBROTHERMC_EP02/tests/verify_review_proxy_mp4.py'
       - 'BIGBROTHERMC_EP02/tests/test_review_proxy_pipeline.py'
+      - 'BIGBROTHERMC_EP02/tests/test_collect_review_proxy_shards.py'
       - 'BIGBROTHERMC_EP02/tests/test_steve_eye.py'
       - 'BIGBROTHERMC_EP02/external-render/cpu-proxy-requirements.txt'
       - 'BIGBROTHERMC_EP02/previews/master/episode-02-master-WIP.blend'
@@ -20,7 +21,7 @@ on:
   workflow_dispatch:
     inputs:
       resume_run_id:
-        description: 'Optional completed run ID to resume; must use the same branch and commit'
+        description: 'Optional completed run ID to resume; same branch and unchanged render inputs are required'
         required: false
         type: string
         default: ''
@@ -41,15 +42,17 @@ jobs:
     outputs:
       ranges: ${{ steps.ranges.outputs.ranges }}
       range_count: ${{ steps.ranges.outputs.range_count }}
+      source_sha: ${{ steps.source.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Validate optional resume source
+        id: resume
         if: ${{ inputs.resume_run_id != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
           RESUME_RUN_ID: ${{ inputs.resume_run_id }}
-          EXPECTED_SHA: ${{ github.sha }}
+          CURRENT_SHA: ${{ github.sha }}
           EXPECTED_BRANCH: ${{ github.ref_name }}
           EXPECTED_PATH: .github/workflows/episode2-review-proxy-cpu-sharded.yml
         run: |
@@ -61,15 +64,16 @@ jobs:
           gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RESUME_RUN_ID}" \
             > "$RUNNER_TEMP/resume-run.json"
           python - <<'PY'
-          import json, os, sys
+          import json, os, re, sys
           from pathlib import Path
           run = json.loads(Path(os.environ['RUNNER_TEMP'] + '/resume-run.json').read_text())
           actual_path = str(run.get('path', '')).split('@', 1)[0]
+          source_sha = str(run.get('head_sha', ''))
           checks = {
               'repository': run.get('repository', {}).get('full_name') == os.environ['GITHUB_REPOSITORY'],
               'workflow path': actual_path == os.environ['EXPECTED_PATH'],
               'branch': run.get('head_branch') == os.environ['EXPECTED_BRANCH'],
-              'commit': run.get('head_sha') == os.environ['EXPECTED_SHA'],
+              'source SHA': re.fullmatch(r'[0-9a-f]{40}', source_sha) is not None,
               'completed run': run.get('status') == 'completed',
           }
           failed = [name for name, passed in checks.items() if not passed]
@@ -77,18 +81,61 @@ jobs:
               print('Resume source rejected; failed checks: ' + ', '.join(failed), file=sys.stderr)
               print({key: run.get(key) for key in ('id', 'path', 'head_branch', 'head_sha', 'status')}, file=sys.stderr)
               raise SystemExit(2)
-          print(f"Validated resume run {run['id']} at {run['head_sha']} on {run['head_branch']}.")
+          print(f"Validated resume run {run['id']} at {source_sha} on {run['head_branch']}.")
           PY
+          source_sha="$(jq -r '.head_sha' "$RUNNER_TEMP/resume-run.json")"
+          git fetch --no-tags origin "$source_sha"
+          if ! git merge-base --is-ancestor "$source_sha" "$CURRENT_SHA"; then
+            echo 'Resume source commit is not an ancestor of the current branch commit.' >&2
+            exit 2
+          fi
+          render_inputs=(
+            BIGBROTHERMC_EP02/blender/plan_review_proxy_ranges.py
+            BIGBROTHERMC_EP02/blender/render_review_proxy_cpu.py
+            BIGBROTHERMC_EP02/blender/dialogue.py
+            BIGBROTHERMC_EP02/blender/title_graphics.py
+            BIGBROTHERMC_EP02/blender/procedural_fx.py
+            BIGBROTHERMC_EP02/external-render/cpu-proxy-requirements.txt
+            BIGBROTHERMC_EP02/previews/
+            textures/
+          )
+          if ! git diff --quiet "$source_sha" "$CURRENT_SHA" -- "${render_inputs[@]}"; then
+            echo 'Resume source rejected; rendered scenes, scripts, requirements, or textures changed.' >&2
+            git diff --name-only "$source_sha" "$CURRENT_SHA" -- "${render_inputs[@]}" >&2
+            exit 2
+          fi
+          echo "sha=$source_sha" >> "$GITHUB_OUTPUT"
+
+      - name: Select render source SHA
+        id: source
+        env:
+          RESUME_RUN_ID: ${{ inputs.resume_run_id }}
+          RESUME_SOURCE_SHA: ${{ steps.resume.outputs.sha }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$RESUME_RUN_ID" ]]; then
+            source_sha="$RESUME_SOURCE_SHA"
+          else
+            source_sha="$GITHUB_SHA"
+          fi
+          if [[ ! "$source_sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Invalid render source SHA: $source_sha" >&2
+            exit 2
+          fi
+          echo "Using render source $source_sha."
+          echo "sha=$source_sha" >> "$GITHUB_OUTPUT"
 
       - name: Check proxy profile, resume identity, and complete frame coverage
         run: |
           python3 BIGBROTHERMC_EP02/tests/test_review_proxy_pipeline.py
+          python3 BIGBROTHERMC_EP02/tests/test_collect_review_proxy_shards.py
           python3 -m py_compile \
             BIGBROTHERMC_EP02/blender/plan_review_proxy_ranges.py \
             BIGBROTHERMC_EP02/blender/render_review_proxy_cpu.py \
             BIGBROTHERMC_EP02/blender/collect_review_proxy_shards.py \
             BIGBROTHERMC_EP02/tests/verify_review_proxy_mp4.py \
-            BIGBROTHERMC_EP02/tests/test_review_proxy_pipeline.py
+            BIGBROTHERMC_EP02/tests/test_review_proxy_pipeline.py \
+            BIGBROTHERMC_EP02/tests/test_collect_review_proxy_shards.py
 
       - name: Generate 105 contiguous 120-frame ranges
         id: ranges
@@ -232,7 +279,7 @@ jobs:
             --id '${{ matrix.shard.id }}' \
             --output "$RUNNER_TEMP/episode-02-review-proxy-shard/${{ matrix.shard.id }}" \
             --restore-dir "$RUNNER_TEMP/episode-02-review-proxy-restore" \
-            --source-sha "$GITHUB_SHA"
+            --source-sha '${{ needs.plan.outputs.source_sha }}'
 
       - name: Save this range for retries and assembly
         if: ${{ always() && steps.render.outcome != 'skipped' }}
@@ -288,17 +335,27 @@ jobs:
           github-token: ${{ github.token }}
 
       - name: Verify exact contiguous range coverage and collect segments
+        id: collect
         run: |
           python BIGBROTHERMC_EP02/blender/collect_review_proxy_shards.py \
             --artifact-root "$RUNNER_TEMP/episode-02-review-proxy-shards" \
             --output-dir "$RUNNER_TEMP/episode-02-review-proxy-segments" \
             --master BIGBROTHERMC_EP02/previews/master/episode-02-master-WIP.blend \
-            --source-sha "$GITHUB_SHA" \
+            --source-sha '${{ needs.plan.outputs.source_sha }}' \
             --run-id "$GITHUB_RUN_ID"
         env:
           OMP_NUM_THREADS: '2'
           OPENBLAS_NUM_THREADS: '1'
           MKL_NUM_THREADS: '1'
+
+      - name: Upload collector diagnostics if collection failed
+        if: ${{ always() && steps.collect.outcome == 'failure' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode-02-review-proxy-collection-diagnostics-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/episode-02-review-proxy-segments/shard-collection-diagnostics.json
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Mix the complete VSE soundtrack without rendering picture
         env:
@@ -357,7 +414,7 @@ jobs:
               'kind': 'review-only; not the final episode',
               'workflow_run_id': os.environ['GITHUB_RUN_ID'],
               'workflow_run_url': f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
-              'source_sha': os.environ['GITHUB_SHA'],
+              'source_sha': os.environ['SOURCE_SHA'],
               'proxy': validation['path'],
               'sha256': validation['sha256'],
               'resolution': [540, 960],
@@ -381,7 +438,7 @@ jobs:
           GITHUB_RUN_ID: ${{ github.run_id }}
           GITHUB_SERVER_URL: ${{ github.server_url }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          GITHUB_SHA: ${{ github.sha }}
+          SOURCE_SHA: ${{ needs.plan.outputs.source_sha }}
 
       - name: Upload verified review proxy artifact
         uses: actions/upload-artifact@v4

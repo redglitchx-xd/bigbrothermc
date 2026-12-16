@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import shutil
 import sys
@@ -12,13 +13,41 @@ from plan_review_proxy_ranges import build_ranges
 from render_review_proxy_cpu import (
     DEFAULT_MASTER,
     PROFILE,
-    _same_identity,
     sha256_file,
     verify_segment,
 )
 
 
-def fail(message: str) -> None:
+def fail(message: str, *, details: dict | None = None,
+         diagnostic_path: Path | None = None) -> None:
+    """Fail loudly and preserve concise diagnostics in the Actions annotation."""
+    message = " ".join(str(message).split())
+    escaped = (message.replace("%", "%25").replace("\r", "%0D")
+               .replace("\n", "%0A"))
+    print(f"::error title=Review proxy shard collection failed::{escaped}",
+          flush=True)
+    if details is not None:
+        payload = {"error": message, **details}
+        text = json.dumps(payload, indent=2, sort_keys=True) + "\n"
+        if diagnostic_path is not None:
+            try:
+                diagnostic_path.parent.mkdir(parents=True, exist_ok=True)
+                diagnostic_path.write_text(text, encoding="utf-8")
+            except OSError as exc:
+                print(f"Could not write collector diagnostics: {exc}",
+                      file=sys.stderr, flush=True)
+        print(text, file=sys.stderr, flush=True)
+        summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+        if summary_path:
+            try:
+                with Path(summary_path).open("a", encoding="utf-8") as summary:
+                    summary.write("\n### Review-proxy shard collector diagnostics\n\n")
+                    summary.write("```json\n")
+                    summary.write(text)
+                    summary.write("```\n")
+            except OSError as exc:
+                print(f"Could not append collector diagnostics to step summary: {exc}",
+                      file=sys.stderr, flush=True)
     raise SystemExit(message)
 
 
@@ -65,26 +94,86 @@ def main() -> int:
             "range": {"id": item["id"], "start": start, "end": end,
                       "frames": end - start + 1},
         }
+        matching = [
+            (folder, manifest) for folder, manifest in manifests
+            if isinstance(manifest.get("range"), dict)
+            and manifest["range"].get("id") == item["id"]
+        ]
+        rejection_counts: dict[str, int] = {}
+        rejection_examples: list[dict] = []
+
+        def reject(folder: Path, manifest: dict, reason: str,
+                   extra: dict | None = None) -> None:
+            rejection_counts[reason] = rejection_counts.get(reason, 0) + 1
+            if len(rejection_examples) < 8:
+                example = {
+                    "artifact_directory": folder.name,
+                    "reason": reason,
+                    "run_id": manifest.get("run_id"),
+                    "status": manifest.get("status"),
+                    "source_sha": manifest.get("source_sha"),
+                    "master_sha256": manifest.get("master_sha256"),
+                }
+                if extra:
+                    example.update(extra)
+                rejection_examples.append(example)
+
         candidates = []
-        for folder, manifest in manifests:
-            if (manifest.get("run_id") != args.run_id
-                    or manifest.get("status") != "complete"
-                    or not _same_identity(manifest, identity)):
+        for folder, manifest in matching:
+            if manifest.get("run_id") != args.run_id:
+                reject(folder, manifest, "run_id_mismatch",
+                       {"expected_run_id": args.run_id})
                 continue
+            if manifest.get("status") != "complete":
+                reject(folder, manifest, "manifest_not_complete")
+                continue
+            mismatches = {
+                key: {"expected": value, "actual": manifest.get(key)}
+                for key, value in identity.items()
+                if manifest.get(key) != value
+            }
+            if mismatches:
+                reject(folder, manifest, "identity_mismatch",
+                       {"mismatched_identity_fields": mismatches})
+                continue
+
             metadata = manifest.get("segment")
             if not isinstance(metadata, dict):
+                reject(folder, manifest, "missing_segment_metadata")
                 continue
             filename = metadata.get("file")
             if not isinstance(filename, str) or Path(filename).name != filename:
+                reject(folder, manifest, "invalid_segment_filename",
+                       {"filename": filename})
                 continue
             source = folder / filename
+            if not source.is_file():
+                reject(folder, manifest, "segment_file_missing",
+                       {"filename": filename})
+                continue
             try:
-                if (not source.is_file()
-                        or source.stat().st_size != int(metadata.get("bytes", -1))
-                        or sha256_file(source) != metadata.get("sha256")):
-                    continue
+                actual_bytes = source.stat().st_size
+                expected_bytes = int(metadata.get("bytes", -1))
+            except (OSError, TypeError, ValueError) as exc:
+                reject(folder, manifest, "invalid_segment_size_metadata",
+                       {"error": str(exc)})
+                continue
+            if actual_bytes != expected_bytes:
+                reject(folder, manifest, "segment_size_mismatch",
+                       {"expected_bytes": expected_bytes,
+                        "actual_bytes": actual_bytes})
+                continue
+            actual_sha = sha256_file(source)
+            if actual_sha != metadata.get("sha256"):
+                reject(folder, manifest, "segment_hash_mismatch",
+                       {"expected_sha256": metadata.get("sha256"),
+                        "actual_sha256": actual_sha})
+                continue
+            try:
                 media = verify_segment(source, end - start + 1)
-            except (OSError, ValueError, SystemExit):
+            except (OSError, ValueError, SystemExit) as exc:
+                reject(folder, manifest, "segment_media_verification_failed",
+                       {"error": str(exc)})
                 continue
             try:
                 attempt = int(manifest.get("run_attempt", 0))
@@ -94,8 +183,21 @@ def main() -> int:
                                source, manifest, media))
 
         if not candidates:
-            fail(f"No verified completed artifact found for frame range {start}-{end} "
-                 f"(range id {item['id']}); found {len(manifests)} shard manifests.")
+            reasons = json.dumps(rejection_counts, sort_keys=True)
+            fail(
+                f"No verified segment for {item['id']} in run {args.run_id}; "
+                f"{len(matching)} manifests match the range id; rejections={reasons}.",
+                details={
+                    "range": item,
+                    "expected_run_id": args.run_id,
+                    "expected_identity": identity,
+                    "manifest_count": len(manifests),
+                    "matching_range_manifest_count": len(matching),
+                    "rejection_counts": rejection_counts,
+                    "rejection_examples": rejection_examples,
+                },
+                diagnostic_path=output_dir / "shard-collection-diagnostics.json",
+            )
         candidates.sort(key=lambda candidate: (candidate[0], candidate[1]), reverse=True)
         attempt, _, source, manifest, media = candidates[0]
         target = output_dir / f"segment_{ordinal:03d}.mp4"
