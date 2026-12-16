@@ -429,6 +429,10 @@ def _prepare_review_scene(master_path: Path):
         fail(f"Expected one legacy or one procedural ice cue; found "
              f"{len(legacy)} legacy and {len(procedural)} procedural.")
 
+    # Rebuild the Python proxy collection: the old SoundStrip wrapper becomes
+    # invalid immediately after remove(), so never reuse the pre-removal list.
+    strips = list(master.sequence_editor.strips)
+
     # Match the established review-proxy composition, without calling or
     # changing final_settings.py. All changes are in-memory and are never saved.
     for strip in strips:
