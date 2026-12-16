@@ -78,15 +78,22 @@ jobs:
           }
           failed = [name for name, passed in checks.items() if not passed]
           if failed:
-              print('Resume source rejected; failed checks: ' + ', '.join(failed), file=sys.stderr)
+              message = 'Resume source rejected; failed checks: ' + ', '.join(failed)
+              print('::error title=Resume source rejected::' + message)
+              print(message, file=sys.stderr)
               print({key: run.get(key) for key in ('id', 'path', 'head_branch', 'head_sha', 'status')}, file=sys.stderr)
               raise SystemExit(2)
           print(f"Validated resume run {run['id']} at {source_sha} on {run['head_branch']}.")
           PY
           source_sha="$(jq -r '.head_sha' "$RUNNER_TEMP/resume-run.json")"
-          git fetch --no-tags origin "$source_sha"
-          if ! git merge-base --is-ancestor "$source_sha" "$CURRENT_SHA"; then
-            echo 'Resume source commit is not an ancestor of the current branch commit.' >&2
+          if ! git cat-file -e "${source_sha}^{commit}" 2>/dev/null; then
+            if ! git fetch --no-tags origin "$source_sha"; then
+              echo '::error title=Resume source rejected::Could not fetch the completed source commit.'
+              exit 2
+            fi
+          fi
+          if ! git cat-file -e "${source_sha}^{commit}" 2>/dev/null; then
+            echo '::error title=Resume source rejected::The completed source commit is unavailable locally.'
             exit 2
           fi
           render_inputs=(
@@ -100,8 +107,8 @@ jobs:
             textures/
           )
           if ! git diff --quiet "$source_sha" "$CURRENT_SHA" -- "${render_inputs[@]}"; then
-            echo 'Resume source rejected; rendered scenes, scripts, requirements, or textures changed.' >&2
-            git diff --name-only "$source_sha" "$CURRENT_SHA" -- "${render_inputs[@]}" >&2
+            changed="$(git diff --name-only "$source_sha" "$CURRENT_SHA" -- "${render_inputs[@]}" 2>&1 || true)"
+            echo "::error title=Resume source rejected::Render inputs changed or could not be compared: $changed"
             exit 2
           fi
           echo "sha=$source_sha" >> "$GITHUB_OUTPUT"
