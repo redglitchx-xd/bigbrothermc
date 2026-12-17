@@ -4,69 +4,69 @@
     "speaker": "HEROBRINE",
     "reference": "voices/h.wav",
     "file": "episode02/voice/xtts_out/D01_HEROBRINE.wav",
-    "bytes": 415884
+    "bytes": 449676
   },
   {
     "id": "D02",
     "speaker": "STEVE",
     "reference": "voices/s.wav",
     "file": "episode02/voice/xtts_out/D02_STEVE.wav",
-    "bytes": 233580
+    "bytes": 289388
   },
   {
     "id": "D03",
     "speaker": "HEROBRINE",
     "reference": "voices/h.wav",
     "file": "episode02/voice/xtts_out/D03_HEROBRINE.wav",
-    "bytes": 284812
+    "bytes": 275596
   },
   {
     "id": "D04",
     "speaker": "STEVE",
     "reference": "voices/s.wav",
     "file": "episode02/voice/xtts_out/D04_STEVE.wav",
-    "bytes": 295564
+    "bytes": 246412
   },
   {
     "id": "D05",
     "speaker": "HEROBRINE",
     "reference": "voices/h.wav",
     "file": "episode02/voice/xtts_out/D05_HEROBRINE.wav",
-    "bytes": 229004
+    "bytes": 242316
   },
   {
     "id": "D06",
     "speaker": "STEVE",
     "reference": "voices/s.wav",
     "file": "episode02/voice/xtts_out/D06_STEVE.wav",
-    "bytes": 235628
+    "bytes": 204396
   },
   {
     "id": "D07",
     "speaker": "HEROBRINE",
     "reference": "voices/h.wav",
     "file": "episode02/voice/xtts_out/D07_HEROBRINE.wav",
-    "bytes": 457900
+    "bytes": 480428
   },
   {
     "id": "D08",
     "speaker": "STEVE",
     "reference": "voices/s.wav",
     "file": "episode02/voice/xtts_out/D08_STEVE.wav",
-    "bytes": 168556
+    "bytes": 224364
   },
   {
     "id": "D09",
     "speaker": "HEROBRINE",
     "reference": "voices/h.wav",
     "file": "episode02/voice/xtts_out/D09_HEROBRINE.wav",
-    "bytes": 306348
+    "bytes": 313516
   },
   {
     "id": "D10",
     "speaker": "STEVE",
     "reference": "voices/s.wav",
     "file": "episode02/voice/xtts_out/D10_STEVE.wav",
-    "bytes": 97868
+    "bytes": 73292
   }
 ]

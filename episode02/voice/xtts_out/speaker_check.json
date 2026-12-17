@@ -1,0 +1,79 @@
+{
+  "original_vs_original": {
+    "s_vs_h": 0.6325064897537231
+  },
+  "lines": [
+    {
+      "file": "D01_HEROBRINE.wav",
+      "character": "HEROBRINE",
+      "sim_own": 0.8997,
+      "sim_other": 0.6206,
+      "match": true
+    },
+    {
+      "file": "D02_STEVE.wav",
+      "character": "STEVE",
+      "sim_own": 0.8537,
+      "sim_other": 0.5909,
+      "match": true
+    },
+    {
+      "file": "D03_HEROBRINE.wav",
+      "character": "HEROBRINE",
+      "sim_own": 0.8863,
+      "sim_other": 0.6147,
+      "match": true
+    },
+    {
+      "file": "D04_STEVE.wav",
+      "character": "STEVE",
+      "sim_own": 0.8665,
+      "sim_other": 0.5512,
+      "match": true
+    },
+    {
+      "file": "D05_HEROBRINE.wav",
+      "character": "HEROBRINE",
+      "sim_own": 0.8605,
+      "sim_other": 0.6347,
+      "match": true
+    },
+    {
+      "file": "D06_STEVE.wav",
+      "character": "STEVE",
+      "sim_own": 0.8862,
+      "sim_other": 0.6228,
+      "match": true
+    },
+    {
+      "file": "D07_HEROBRINE.wav",
+      "character": "HEROBRINE",
+      "sim_own": 0.9229,
+      "sim_other": 0.6422,
+      "match": true
+    },
+    {
+      "file": "D08_STEVE.wav",
+      "character": "STEVE",
+      "sim_own": 0.8683,
+      "sim_other": 0.5896,
+      "match": true
+    },
+    {
+      "file": "D09_HEROBRINE.wav",
+      "character": "HEROBRINE",
+      "sim_own": 0.886,
+      "sim_other": 0.6421,
+      "match": true
+    },
+    {
+      "file": "D10_STEVE.wav",
+      "character": "STEVE",
+      "sim_own": 0.8217,
+      "sim_other": 0.5581,
+      "match": true
+    }
+  ],
+  "passed": 10,
+  "total": 10
+}
