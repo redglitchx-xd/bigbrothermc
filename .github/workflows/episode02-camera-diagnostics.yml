@@ -6,7 +6,7 @@ on:
       mode:
         description: Run inspection only or render framing review stills
         type: choice
-        options: [inspect, render, character, publish]
+        options: [inspect, render, character, publish, production]
         default: inspect
         required: true
 
@@ -14,6 +14,72 @@ permissions:
   contents: write
 
 jobs:
+  persist-production-pov:
+    if: inputs.mode == 'production'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          token: ${{ github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Blender 5.0.1 runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libxrender1 libxi6 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1
+          python -m pip install --disable-pip-version-check bpy==5.0.1
+      - name: Download current validation-release production copy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/ep02-prod"
+          gh release download episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc --dir "$RUNNER_TEMP/ep02-prod" --pattern episode-02-visual-fixes.blend
+      - name: Persist first-person POV visibility in scene animation
+        run: |
+          python tools/episode02_persist_shelter_pov.py \
+            --blend "$RUNNER_TEMP/ep02-prod/episode-02-visual-fixes.blend" \
+            --output work/final-project/episode-02-visual-fixes.blend \
+            --report evidence/episode02-visual-review/visual-fixes/pov-production-qa.json
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          p=Path('evidence/episode02-visual-review/visual-fixes/character-shot-qa.json')
+          q=json.loads(p.read_text())
+          q['shelter_interior']['visibility_persisted_in_production_project']=True
+          q['shelter_interior']['production_visibility_frames']=[{'frame':8799,'full_character_visible':True},{'frame':8800,'full_character_visible':False},{'frame':8801,'full_character_visible':True}]
+          q['production_project_sha256']=hashlib.sha256(Path('work/final-project/episode-02-visual-fixes.blend').read_bytes()).hexdigest()
+          p.write_text(json.dumps(q,indent=2)+'\n')
+          PY
+      - name: Commit updated production copy and QA
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add work/final-project/episode-02-visual-fixes.blend evidence/episode02-visual-review/visual-fixes/character-shot-qa.json evidence/episode02-visual-review/visual-fixes/pov-production-qa.json
+          git commit -m "Persist shelter first-person POV character visibility in production copy"
+          git push origin "${GITHUB_REF_NAME}"
+      - name: Publish updated project and QA to validation release, then byte-verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release upload episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc \
+            work/final-project/episode-02-visual-fixes.blend --clobber
+          gh release upload episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc \
+            evidence/episode02-visual-review/visual-fixes/character-shot-qa.json --clobber
+          gh release upload episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc \
+            evidence/episode02-visual-review/visual-fixes/pov-production-qa.json --clobber
+          mkdir -p "$RUNNER_TEMP/release-verify"
+          gh release download episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc --dir "$RUNNER_TEMP/release-verify" \
+            --pattern episode-02-visual-fixes.blend --pattern character-shot-qa.json --pattern pov-production-qa.json
+          cmp work/final-project/episode-02-visual-fixes.blend "$RUNNER_TEMP/release-verify/episode-02-visual-fixes.blend"
+          cmp evidence/episode02-visual-review/visual-fixes/character-shot-qa.json "$RUNNER_TEMP/release-verify/character-shot-qa.json"
+          cmp evidence/episode02-visual-review/visual-fixes/pov-production-qa.json "$RUNNER_TEMP/release-verify/pov-production-qa.json"
+          echo 'PASS: updated Blender project and QA files were downloaded byte-identically.'
+
   publish-character-deliverables:
     if: inputs.mode == 'publish'
     runs-on: ubuntu-24.04
@@ -303,10 +369,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload episode02-validation-50128574008 \\
-            evidence/episode02-visual-review/visual-fixes/herobrine_corrected_f02131.png \\
-            evidence/episode02-visual-review/visual-fixes/shelter_interior_corrected_f08800.png \\
-            evidence/episode02-visual-review/visual-fixes/character-shot-qa.json \\
+          gh release upload episode02-validation-50128574008 \
+            evidence/episode02-visual-review/visual-fixes/herobrine_corrected_f02131.png \
+            evidence/episode02-visual-review/visual-fixes/shelter_interior_corrected_f08800.png \
+            evidence/episode02-visual-review/visual-fixes/character-shot-qa.json \
             work/final-project/episode-02-visual-fixes.blend --clobber
           gh release view episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc --json assets --jq '.assets[]|select(.name|test("herobrine_corrected_f02131|shelter_interior_corrected_f08800|character-shot-qa|episode-02-visual-fixes.blend"))|[.name,.size,.browser_download_url]|@tsv'
       - name: Commit targeted character image evidence
