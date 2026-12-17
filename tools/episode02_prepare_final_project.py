@@ -2,8 +2,8 @@
 """Apply output-resolution corrections to an existing Episode 02 master and render review-only stills.
 
 Does not rebuild scenes or rigs, does not overwrite the input .blend, and does
-not render the full episode. Scene-strip sources are raised to match the master
-frame size, fixing the verified centered 360x640-in-540x960 black matte.
+not render the full episode. Scene-strip sources are raised to native 1440x2560; five review stills are rendered
+at that size from the existing master VSE.
 """
 from __future__ import annotations
 import argparse, hashlib, json, sys
@@ -45,26 +45,16 @@ def nonblack_bounds(path: Path) -> tuple[int,int,int,int]:
 def main() -> None:
     ap=argparse.ArgumentParser()
     ap.add_argument('--blend',type=Path,required=True)
-    ap.add_argument('--support-root',type=Path,required=True)
     ap.add_argument('--output',type=Path,required=True)
     ap.add_argument('--review-stills',type=Path,required=True)
     args=ap.parse_args()
-    source=args.blend.resolve(); support=args.support_root.resolve()
+    source=args.blend.resolve()
     final_project=args.output.resolve(); still_dir=args.review_stills.resolve()
     if tuple(bpy.app.version[:3])!=(5,0,1): raise SystemExit(f'Requires Blender 5.0.1, got {bpy.app.version_string}')
     source_hash=sha256(source)
     result=bpy.ops.wm.open_mainfile(filepath=str(source),load_ui=False)
     if 'FINISHED' not in result: raise SystemExit(f'Could not open existing master: {result}')
-    blender_support=support/'BIGBROTHERMC_EP02'/'blender'
-    sys.path.insert(0,str(blender_support))
-    try:
-        from dialogue import CAPTIONS,CUES
-        from title_graphics import create_title_assets,subtitle_asset
-        create_title_assets()
-        for cue in CUES: subtitle_asset(cue[4])
-        for caption in CAPTIONS.values(): subtitle_asset(caption)
-    except Exception as exc:
-        raise SystemExit(f'Could not prepare the project's existing VSE title/subtitle assets: {type(exc).__name__}: {exc}')
+    # Preserve the existing VSE strips and packed resources; no external support scripts or generated voice assets are required.
     master=bpy.data.scenes.get('Episode 02 - Master WIP')
     if not master or not master.sequence_editor: raise SystemExit('Existing master VSE scene is missing')
     scenes=list(bpy.data.scenes)
@@ -87,14 +77,14 @@ def main() -> None:
     bpy.ops.wm.save_as_mainfile(filepath=str(final_project),copy=True)
     if sha256(source)!=source_hash: raise SystemExit('Input Blender project changed; aborting')
 
-    # Reopen the saved native-delivery settings, then make review-size proxy stills
+    # Reopen the saved native-delivery settings, then render five framing stills
     # from the existing master VSE only. No scene animation is rebuilt.
     r=bpy.ops.wm.open_mainfile(filepath=str(final_project),load_ui=False)
     if 'FINISHED' not in r: raise SystemExit('Could not reopen corrected project copy')
     master=bpy.data.scenes['Episode 02 - Master WIP']
     scenes=list(bpy.data.scenes)
     scene_strips=sorted((s for s in master.sequence_editor.strips if s.type=='SCENE'),key=lambda s:s.frame_final_start)
-    for sc in bpy.data.scenes: set_render_size(sc,540,960)
+    for sc in bpy.data.scenes: set_render_size(sc,1440,2560)
     master.render.use_sequencer=True
     master.render.image_settings.file_format='PNG'
     master.render.image_settings.color_mode='RGB'
@@ -117,11 +107,11 @@ def main() -> None:
         if not target.is_file(): raise SystemExit(f'No review render was produced for {label}')
         bounds=nonblack_bounds(target)
         with Image.open(target) as image: dimensions=image.size
-        if dimensions!=(540,960): raise SystemExit(f'Unexpected resolution {dimensions} for {label}')
+        if dimensions!=(1440,2560): raise SystemExit(f'Unexpected resolution {dimensions} for {label}')
         # Require content to fill the output canvas, preventing the old center matte.
-        if bounds!=(0,0,540,960):
-            raise SystemExit(f'{label} still still has a black matte: content bounds {bounds}')
-        rows.append({'label':label,'frame':frame,'strip':strip.name,'source_scene':strip.scene.name if strip.scene else None,'path':target.name,'resolution':list(dimensions),'content_bounds':list(bounds),'size_bytes':target.stat().st_size,'sha256':sha256(target)})
+        if bounds!=(0,0,1440,2560):
+            raise SystemExit(f'{label} still has a black matte: content bounds {bounds}')
+        rows.append({'label':label,'frame':frame,'strip':strip.name,'source_scene':strip.scene.name if strip.scene else None,'path':target.name,'resolution':list(dimensions),'content_bounds':list(bounds),'black_border_pixels':{'left':bounds[0],'top':bounds[1],'right':1440-bounds[2],'bottom':2560-bounds[3]},'size_bytes':target.stat().st_size,'sha256':sha256(target)})
         print(f'FIXED_STILL_OK {label} frame={frame} content_bounds={bounds}',flush=True)
     if sha256(source)!=source_hash: raise SystemExit('Input Blender project changed after review rendering')
     # Restore native final-output settings in-memory and save the corrected copy.

@@ -18,55 +18,69 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref_name }}
-      - name: Install Blender, ffmpeg and still-image tools
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Blender 5.0.1 Python runtime and still-image dependency
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender ffmpeg python3-pip
-          python3 -m pip install --break-system-packages pillow
-          blender --version | head -n 2
-      - name: Download the preserved original master from the validation release
+          sudo apt-get install -y --no-install-recommends libxrender1 libxi6 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1
+          python -m pip install --disable-pip-version-check bpy==5.0.1 pillow
+          python -c 'import bpy; print("Blender", bpy.app.version_string); assert bpy.app.version_string == "5.0.1"'
+      - name: Download preserved original master
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p work/original work/support work/review-stills
+          mkdir -p work/original work/review-stills
           gh release download "$VALIDATION_RELEASE" --repo "$GITHUB_REPOSITORY" --pattern "$MASTER" --dir work/original
-          gh release download "$VALIDATION_RELEASE" --repo "$GITHUB_REPOSITORY" --pattern 'episode02-support-scripts.zip' --dir work/support || true
-          if [ -f work/support/episode02-support-scripts.zip ]; then unzip -q work/support/episode02-support-scripts.zip -d work/support; else mkdir -p work/support; fi
-          find work/support -maxdepth 5 -type f | head -n 30
           sha256sum work/original/"$MASTER" | tee work/original/master-before.sha256
-      - name: Prepare a separate native 1440x2560 H264 project and render corrected review stills
+      - name: Prepare separate native-resolution project and render five review stills
         run: |
-          blender -b --python tools/episode02_prepare_final_project.py -- \
+          python tools/episode02_prepare_final_project.py \
             --blend "work/original/$MASTER" \
-            --support-root work/support \
             --output work/final-project/episode-02-final.blend \
             --review-stills work/review-stills
-      - name: Verify only master output dimensions changed and review frames fill full canvas
+      - name: Verify source is unchanged, output dimensions, and full-frame coverage
         run: |
           cat work/review-stills/resolution-fix-report.json
           sha256sum -c work/original/master-before.sha256
           python3 - <<'PY'
           import json
+          from pathlib import Path
+          from PIL import Image
           p=json.load(open('work/review-stills/resolution-fix-report.json'))
-          assert p['source_unchanged']
-          assert p['output']=={'width':1440,'height':2560,'aspect':'9:16','fps':60,'video_codec':'H.264','container':'MP4','audio_codec':'AAC','background_music':'none added','audio_strips_preserved':p['output']['audio_strips_preserved']}
+          assert p['source_unchanged'] is True
+          assert p['output']['width']==1440 and p['output']['height']==2560
+          assert p['output']['aspect']=='9:16' and p['output']['fps']==60
+          assert p['output']['video_codec']=='H.264' and p['output']['audio_codec']=='AAC'
+          assert p['full_episode_rendered'] is False
           assert len(p['review_stills'])==5
           for row in p['review_stills']:
-              assert row['resolution']==[540,960] and row['content_bounds']==[0,0,540,960]
+              path=Path('work/review-stills')/row['path']
+              assert row['resolution']==[1440,2560] and row['content_bounds']==[0,0,1440,2560]
+              assert row['black_border_pixels']=={'left':0,'top':0,'right':0,'bottom':0}
+              with Image.open(path) as image: assert image.size==(1440,2560)
           PY
-      - name: Commit visual review corrections without changing source assets
+      - name: Commit review evidence and helper on this branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           mkdir -p evidence/episode02-visual-review/resolution-fix
           cp work/review-stills/* evidence/episode02-visual-review/resolution-fix/
           git add evidence/episode02-visual-review/resolution-fix tools/episode02_prepare_final_project.py .github/workflows/episode02-resolution-fix.yml
-          git commit -m "Correct Episode 02 delivery framing and render review stills"
+          git commit -m "Render native-resolution Episode 02 framing review stills"
           git push origin "${GITHUB_REF_NAME}"
-      - name: Upload review renders and corrected native Blender project
+      - name: Publish five stills and report as separate Release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for image in work/review-stills/*.png; do gh release upload "$VALIDATION_RELEASE" --repo "$GITHUB_REPOSITORY" "$image" --clobber; done
+          gh release upload "$VALIDATION_RELEASE" --repo "$GITHUB_REPOSITORY" work/review-stills/resolution-fix-report.json --clobber
+          gh release view "$VALIDATION_RELEASE" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[]|select(.name|test("resolution-fixed|resolution-fix-report"))|[.name,.size,.url]|@tsv'
+      - name: Upload rendered evidence and separate project copy as an Actions artifact
         uses: actions/upload-artifact@v4
         with:
-          name: episode02-resolution-fix-and-native-project
+          name: episode02-resolution-fix-review-stills
           path: |
             work/review-stills/*
             work/final-project/episode-02-final.blend
