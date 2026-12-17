@@ -1,0 +1,9 @@
+00:00.364  blend            | Read blend: "/home/runner/work/_temp/ep02-master/episode-02-master-WIP.blend"
+Traceback (most recent call last):
+  File "/home/runner/work/bigbrothermc/bigbrothermc/tools/episode02_prepare_final_project.py", line 131, in <module>
+    if __name__=='__main__': main()
+                             ^^^^^^
+  File "/home/runner/work/bigbrothermc/bigbrothermc/tools/episode02_prepare_final_project.py", line 68, in main
+    master.render.image_settings.file_format='FFMPEG'
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: bpy_struct: item.attr = val: enum "FFMPEG" not found in ('JPEG', 'OPEN_EXR', 'PNG', 'WEBP', 'BMP', 'CINEON', 'DPX', 'IRIS', 'JPEG2000', 'HDR', 'TARGA', 'TARGA_RAW', 'TIFF')
