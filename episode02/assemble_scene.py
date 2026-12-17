@@ -21,13 +21,14 @@ STEVE_SEGS = [
     (42, 53, (3.2, 1.4), (0.5, -4.2)),
     (75, 85, (0.5, -4.2), (0.5, -7.3)),
     (85.5, 89, (0.5, -7.3), (0.5, -8.4)),
-    (89.5, 93.5, (0.5, -8.4), (0.5, -8.4)),  # Steve stays in the aisle; bed B stays clear
+    (89.5, 100.0, (0.5, -8.4), (0.5, -8.4)),  # Steve holds in the aisle, watching Herobrine
+    (100.0, 104.0, (0.5, -8.4), (0.5, -8.9)),  # steps back between furnace and table for the doorway
 ]
 HERO_WALK_SEGS = [
     (0, 15.5, (-30.0, 0.0), (1.0, -0.4)),
     (29, 35, (1.0, -0.4), (1.6, 0.6)),
     (42, 52, (1.6, 0.6), (0.5, -6.5)),
-    (87.5, 88.0, (0.5, -9.5), (0.5, -9.5)),
+    (87.5, 89.0, (0.5, -9.5), (0.5, -10.6)),
 ]
 
 
@@ -108,10 +109,10 @@ def look_target(t, hero):
         (52.0, (0.5, -8.2, 1.2)),
         (56.0, (0.5, -8.3, 1.1)),
         (76.0, (0.5, -10.0, 1.0)),
-        (88.0, (0.5, -9.5, 1.0)),
-        (96.0, (0.5, -9.5, 1.0)),
-        (104.0, (0.5, -7.9, 1.0)),
-        (109.0, (0.5, -7.9, 1.1)),
+        (88.0, (0.5, -10.6, 1.0)),
+        (100.0, (0.5, -10.6, 1.0)),
+        (109.0, (0.5, -7.92, 1.3)),
+        (113.0, (0.5, -7.92, 1.3)),
     ]
     return _anchor(t, anchors)
 
@@ -181,7 +182,7 @@ def build_lights():
     put(fire, "LIGHTS")
     lights["fire"] = fire
     furn_data = bpy.data.lights.new("FURNACE_LIGHT", "POINT")
-    furn_data.energy = 12
+    furn_data.energy = 20
     furn_data.color = (1.0, 0.6, 0.3)
     furn = bpy.data.objects.new("FURNACE_LIGHT", furn_data)
     furn.location = (-0.5, -8.2, 0.9)
@@ -424,6 +425,20 @@ def build_steve_hands(cam):
     pr, pl = build_steve_first_person(cam)
     torch = torch_object(pl, "STEVE_FIRST_PERSON", name="steve_torch")
     torch.location = (0.0, -0.1, -0.7)
+    st_data = bpy.data.lights.new("STEVE_TORCH_LIGHT", "POINT")
+    st_data.energy = 0.0
+    st_data.color = (1.0, 0.62, 0.32)
+    st_data.shadow_soft_size = 0.15
+    st = bpy.data.objects.new("STEVE_TORCH_LIGHT", st_data)
+    # Fixed inside the cavity, just in front of Steve's camera: the hand torch's glow on the door side
+    st.location = (0.5, -8.7, 1.4)
+    put(st, "LIGHTS")
+    for f in range(1, END_F + 1, 6):
+        t = (f - 1) / FPS
+        e = (45.0 * (1 + 0.1 * math.sin(t * 17.0))) if t >= 93.0 else 0.0
+        st_data.energy = e
+        st_data.keyframe_insert("energy", frame=f)
+    linearize(st_data)
     for o in [pr, pl]:
         o.hide_render = True
         o.keyframe_insert("hide_render", frame=1)

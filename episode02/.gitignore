@@ -5,3 +5,5 @@ episode02/renders/low/
 *.wav
 episode02/review/
 episode02/captions/*.png
+episode02/renders/low_v1_backup/
+episode02/*.mp4
