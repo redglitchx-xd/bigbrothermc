@@ -29,7 +29,7 @@ w = lp(rng.normal(size=N), 400) * 0.0 + lp(rng.normal(size=N), 60)
 w = w / (np.max(np.abs(w)) + 1e-9)
 gust = 0.10 + 0.05 * np.sin(t * 0.37) + 0.03 * np.sin(t * 1.1)
 storm = np.clip((t - 42) / 11, 0, 1) * 0.7
-indoor = np.clip((t - 88.4) / 2, 0, 1) * 0.92
+indoor = np.clip((t - 99.2) / 2, 0, 1) * 0.92
 wind_env = (gust + storm) * (1 - 0.8 * indoor)
 L += w * wind_env * 0.9; Rch += np.roll(w, 3000) * wind_env * 0.9
 log.append({"cue": "wind", "span_s": [0, 114], "note": "gusts, storm swell from 42 s, sheltered after 88 s"})
@@ -74,9 +74,9 @@ log.append({"cue": "pickaxe_dig", "times_s": hits})
 creak = np.arange(int(1.2 * R)) / R
 f = 180 + 120 * (creak / 1.2)
 ph = 2 * np.pi * np.cumsum(f) / R
-put(87.2, np.sin(ph) * np.exp(-creak * 1.5) * 0.12 * (0.5 + 0.5 * np.sin(creak * 27)))
-put(88.4, np.exp(-np.arange(int(0.25 * R)) / R * 30) * lp(rng.normal(size=int(0.25 * R)), 4) * 0.4)
-log.append({"cue": "door", "times_s": [87.2, 88.4]})
+put(97.8, np.sin(ph) * np.exp(-creak * 1.5) * 0.12 * (0.5 + 0.5 * np.sin(creak * 27)))
+put(99.2, np.exp(-np.arange(int(0.25 * R)) / R * 30) * lp(rng.normal(size=int(0.25 * R)), 4) * 0.4)
+log.append({"cue": "door", "times_s": [97.8, 99.2]})
 # ---- furnace & shelter ambience inside (crackle + low hum), 75-114 s
 for tt in np.sort(rng.uniform(75, 113.5, 120)):
     n = int(0.02 * R); v = np.arange(n) / R

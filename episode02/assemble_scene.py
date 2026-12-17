@@ -20,8 +20,9 @@ STEVE_SEGS = [
     (16, 24, (-2.2, 0.0), (3.2, 1.4)),
     (42, 53, (3.2, 1.4), (0.5, -4.2)),
     (75, 85, (0.5, -4.2), (0.5, -7.3)),
-    (85.5, 89, (0.5, -7.3), (0.5, -8.4)),
-    (89.5, 100.0, (0.5, -8.4), (0.5, -8.4)),  # Steve holds in the aisle, watching Herobrine
+    (85.0, 96.0, (0.5, -7.3), (0.5, -7.3)),  # holds at the threshold for the interior cut-away
+    (96.0, 98.0, (0.5, -7.3), (0.5, -8.4)),  # steps in after the cut-away, before the door closes
+
     (100.0, 108.0, (0.5, -8.4), (0.5, -8.9)),  # steps back between furnace and table for the doorway
     (108.0, 110.0, (0.5, -8.9), (0.5, -9.5)),  # pulls back so the furnace, table and door share the frame
 ]
@@ -120,15 +121,11 @@ def look_target(t, hero):
         (56.0, (0.5, -8.3, 1.1)),
         (76.0, (0.5, -10.0, 1.0)),
         (84.0, (0.5, -10.0, 1.0)),
-        # Shelter inventory, one prop per shot (Steve is inside the cavity from 85 s):
-        (85.6, (-0.5, -8.6, 0.5)),   # furnace (west, front row)
-        (87.4, (-0.5, -8.6, 0.5)),
-        (88.6, (-0.9, -10.0, 0.2)),  # bed A (west, back)
-        (90.0, (-0.9, -10.0, 0.2)),
-        (91.0, (1.5, -8.6, 0.6)),    # crafting table (east, front row)
-        (92.6, (1.5, -8.6, 0.6)),
-        (93.8, (2.3, -9.8, 0.3)),    # bed B (east, back)
-        (96.0, (2.3, -9.8, 0.3)),
+        # Interior cut-away 85-96 s: wide lens from the threshold frames the whole room
+        # (furnace, both beds, crafting table, Herobrine at the aisle end).
+        (85.6, (0.5, -9.2, 0.6)),
+        (95.4, (0.5, -9.2, 0.6)),
+        (97.0, (0.5, -10.6, 1.0)),
         (100.0, (0.5, -10.6, 1.0)),
         (109.0, (0.5, -7.92, 1.3)),
         (113.0, (0.5, -7.92, 1.3)),
@@ -144,6 +141,13 @@ def _anchor(t, anchors):
             s = smooth((t - t0) / (t1 - t0))
             return tuple(a + (b - a) * s for a, b in zip(p0, p1))
     return anchors[-1][1]
+
+
+def cutaway_amount(t):
+    """0 -> 1 -> 0 envelope of the interior cut-away (ramps 84.8-85.8 s and 95.2-96.4 s)."""
+    up = smooth((t - 84.8) / 1.0)
+    down = 1.0 - smooth((t - 95.2) / 1.2)
+    return max(0.0, min(1.0, min(up, down)))
 
 
 def animate_pov(rig, look, cam, steve_hands):
@@ -172,8 +176,11 @@ def animate_pov(rig, look, cam, steve_hands):
         key(look, "location", f, tx, 0)
         key(look, "location", f, ty, 1)
         key(look, "location", f, tz, 2)
+        # Lens: 13.3 mm normally; widens to 7.5 mm for the 85-96 s interior cut-away.
+        key(cam.data, "lens", f, 13.3 - (13.3 - 7.5) * cutaway_amount(t))
     linearize(rig)
     linearize(look)
+    linearize(cam.data)
 
 
 def build_lights():
@@ -492,9 +499,9 @@ def animate_dig(cubes):
 def animate_door(door):
     door.rotation_euler = (0, 0, math.radians(90))
     door.keyframe_insert("rotation_euler", index=2, frame=1)
-    door.keyframe_insert("rotation_euler", index=2, frame=F(87.2))
+    door.keyframe_insert("rotation_euler", index=2, frame=F(97.8))
     door.rotation_euler = (0, 0, 0)
-    door.keyframe_insert("rotation_euler", index=2, frame=F(88.4))
+    door.keyframe_insert("rotation_euler", index=2, frame=F(99.2))
     door.keyframe_insert("rotation_euler", index=2, frame=END_F)
     # Cliffhanger door sequence: 109 s sound from outside (no visible motion), 111 s latch lifts and drops,
     # 112 s a slow creak as the door gives a few degrees, then held until the cut to black at 114 s.
@@ -503,7 +510,7 @@ def animate_door(door):
         door.rotation_euler = (0, 0, ang)
         door.keyframe_insert("rotation_euler", index=2, frame=F(tt))
     door.rotation_euler = (0, 0, 0)
-    # Night sound is not ambiguous: the cavity is sealed by the door from 88.4 s.
+    # Door closes 97.8-99.2 s, after Steve has stepped inside (96-98 s) and the interior cut-away.
     for c in door.animation_data.action.fcurves:
         for kp in c.keyframe_points:
             kp.interpolation = "BEZIER"
@@ -563,7 +570,7 @@ def write_timeline():
         "sound_cues": cues,
         "corruption_cue": {"start_s": 31.0, "end_s": 33.2, "visibility": "reflection-only (glossy rays)"},
         "storm": {"start_s": 41.5, "end_s": 53.0},
-        "night": {"door_closed_s": 88.4, "noise_at_entrance_s": 109.0},
+        "night": {"door_closed_s": 99.2, "noise_at_entrance_s": 109.0},
     }
     with open(TIMELINE_OUT, "w") as f:
         json.dump(doc, f, indent=2)
