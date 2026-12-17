@@ -70,6 +70,9 @@ jobs:
           print('Wrote diagnostics:',out)
           print(json.dumps({'blender':report['blender'],'scenes':report['master_scenes'],'sample_count':len(report['scene_samples'])},indent=2))
           PY
+      - name: Inspect current scene materials, cameras, and animation for four review defects
+        run: |
+          python tools/episode02_inspect_visual_defects.py "$RUNNER_TEMP/ep02-master/episode-02-master-WIP.blend"
       - name: Render native-resolution framing review stills from a separate master copy
         run: |
           mkdir -p evidence/episode02-visual-review/resolution-fix "$RUNNER_TEMP/ep02-final-project"
@@ -118,7 +121,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add evidence/episode02-visual-review/resolution-fix/*.png evidence/episode02-visual-review/resolution-fix/resolution-fix-report.json
+          git add evidence/episode02-visual-review/resolution-fix/*.png evidence/episode02-visual-review/resolution-fix/resolution-fix-report.json evidence/episode02-visual-review/defect-inspection.json
           git commit -m "Add Episode 02 native-resolution framing review stills" || true
           git push origin "${GITHUB_REF_NAME}"
       - name: Publish framing stills and JSON report as separate Release assets
