@@ -66,30 +66,20 @@ jobs:
         run: |
           set -euo pipefail
           trap 'echo "::error title=Encoder failure location::line $LINENO command ${BASH_COMMAND}"' ERR
-          python - <<'PY'
-          import os, shutil
-          from pathlib import Path
-          root=Path(os.environ['RUNNER_TEMP'])/'episode02-original'
-          found=sorted(p for p in root.rglob('*.png') if p.parent.name=='motion_frames')
-          if len(found)!=180: raise SystemExit(f'Expected 180 rendered frames; got {len(found)}')
-          seq=Path(os.environ['RUNNER_TEMP'])/'ep02-normalized-motion'
-          seq.mkdir(exist_ok=True)
-          for i,p in enumerate(found,1): shutil.copyfile(p,seq/f'frame_{i:04d}.png')
-          print(f'Normalized existing frames {found[0].name}..{found[-1].name}; no rerender.')
-          print('First files:',[p.name for p in sorted(seq.glob('*.png'))[:5]])
-          PY
+          frames_dir=$(find "$RUNNER_TEMP/episode02-original" -type d -name motion_frames -print -quit)
+          if [[ -z "$frames_dir" ]]; then echo '::error::motion_frames directory not found'; exit 1; fi
+          count=$(find "$frames_dir" -maxdepth 1 -type f -name 'frame_*.png' | wc -l)
+          echo "Found $count preserved numbered images in $frames_dir"
+          find "$frames_dir" -maxdepth 1 -type f -name 'frame_*.png' -printf '%f\n' | sort | head -5
+          if [[ "$count" -ne 180 ]]; then echo "::error::expected 180 rendered frames, got $count"; exit 1; fi
           if ! ffmpeg -hide_banner -loglevel error -y -framerate 60 -start_number 1 \
-            -i "$RUNNER_TEMP/ep02-normalized-motion/frame_%04d.png" -frames:v 180 -an \
+            -i "$frames_dir/frame_%04d.png" -frames:v 180 -an \
             -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p \
             -movflags +faststart "$RUNNER_TEMP/episode02-master-motion-test-270x480-60fps.mp4" \
             2>"$RUNNER_TEMP/ffmpeg-encode-error.txt"; then
             cat "$RUNNER_TEMP/ffmpeg-encode-error.txt" >&2
-            python - <<'PY'
-          import os
-          from pathlib import Path
-          s=Path(os.environ['RUNNER_TEMP'],'ffmpeg-encode-error.txt').read_text().strip().replace('%','%25').replace('\r','%0D').replace('\n','%0A')
-          print(f'::error title=FFmpeg encoding failed::{s}')
-          PY
+            error=$(tr '\n' ' ' < "$RUNNER_TEMP/ffmpeg-encode-error.txt" | sed 's/%/%25/g')
+            echo "::error title=FFmpeg encoding failed::$error"
             exit 1
           fi
           ffprobe -v error -count_frames -select_streams v:0 \
