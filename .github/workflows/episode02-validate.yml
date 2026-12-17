@@ -1,0 +1,171 @@
+name: Episode 02 existing-project validation
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/**"]
+    paths:
+      - "tools/episode02_validate.py"
+      - ".github/workflows/episode02-validate.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-existing-projects:
+    name: Open existing Blender files and render review evidence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      EP02_SOURCE_SHA: 87c65dcc44920f147367aea7f524b747735b8578
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - name: Check out this workflow only
+        uses: actions/checkout@v4
+
+      - name: Check out the pinned Episode 02 source revision
+        uses: actions/checkout@v4
+        with:
+          ref: 87c65dcc44920f147367aea7f524b747735b8578
+          path: episode2-source
+          fetch-depth: 1
+
+      - name: Set up Python 3.11 for Blender tools and Zstandard reconstruction
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Zstandard decoder for the reconstructed project copies
+        run: python -m pip install --disable-pip-version-check zstandard
+
+      - name: Copy source tree into isolated read-only validation input
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/episode02-input/source-compressed" \
+                   "$RUNNER_TEMP/episode02-input/reconstructed" \
+                   "$RUNNER_TEMP/episode02-evidence/project-files/source-compressed" \
+                   "$RUNNER_TEMP/episode02-evidence/project-files/reconstructed"
+          rsync -a --exclude='.git' episode2-source/ "$RUNNER_TEMP/episode02-input/source-compressed/"
+          rsync -a "$RUNNER_TEMP/episode02-input/source-compressed/" "$RUNNER_TEMP/episode02-input/reconstructed/"
+          python - <<'PY'
+          import hashlib, io, json, os
+          from pathlib import Path
+          import zstandard
+          base = Path(os.environ['RUNNER_TEMP'])
+          encoded = base / 'episode02-input/source-compressed'
+          root = base / 'episode02-input/reconstructed'
+          evidence = base / 'episode02-evidence'
+          expected = {
+              'BIGBROTHERMC_EP02/previews/master/episode-02-master-WIP.blend': 'c5434ade3f9a613c5167e8c613f1b1111ad20ceee9a8ce33cc02bb53980f3feb',
+              'BIGBROTHERMC_EP02/previews/scene-01/scene-01.blend': 'efe78ad51a3b869b4d1a4677e67265e9b374ff9e52c3ffc6977a290a862fc0a8',
+              'BIGBROTHERMC_EP02/previews/scene-02/scene-02.blend': '4f2e30802ad7d7a584feba939613de4cd97fb7997da7839fe29e5e7733298d93',
+              'BIGBROTHERMC_EP02/previews/scene-03-05/scene-03-05.blend': '736f2db7759f9c23d85cec9bfb718c57d21f3a466d5e026cecf3d9275cab5541',
+              'BIGBROTHERMC_EP02/previews/scene-06-08/scene-06-08.blend': '420efca4fb0425a3d4d1d82604e403b233402a846b68c1793bacb578b5e83c0f',
+              'BIGBROTHERMC_EP02/previews/walk-test/walk-test.blend': '7c5ea47ff6b3c6d304ffb6ebe4d2f36b38bc066e540760a2f771bbbf18161293',
+          }
+          rows = {}
+          for rel, expected_sha in expected.items():
+              src = encoded / rel
+              dst = root / rel
+              if not src.is_file():
+                  raise SystemExit(f'Missing pinned input: {rel}')
+              compressed_bytes = src.read_bytes()
+              compressed_sha = hashlib.sha256(compressed_bytes).hexdigest()
+              with zstandard.ZstdDecompressor().stream_reader(io.BytesIO(compressed_bytes), read_across_frames=True) as stream:
+                  recovered = stream.read()
+              recovered_sha = hashlib.sha256(recovered).hexdigest()
+              if recovered_sha != expected_sha:
+                  raise SystemExit(f'Reconstructed hash mismatch for {rel}: {recovered_sha} != {expected_sha}')
+              dst.parent.mkdir(parents=True, exist_ok=True)
+              dst.write_bytes(recovered)
+              original_copy = evidence / 'project-files/source-compressed' / rel
+              original_copy.parent.mkdir(parents=True, exist_ok=True)
+              original_copy.write_bytes(compressed_bytes)
+              reconstructed_copy = evidence / 'project-files/reconstructed' / rel
+              reconstructed_copy.parent.mkdir(parents=True, exist_ok=True)
+              reconstructed_copy.write_bytes(recovered)
+              rows[rel] = {'source_compressed_sha256': compressed_sha,
+                           'reconstructed_sha256': recovered_sha,
+                           'reconstructed_expected_sha256': expected_sha,
+                           'source_blob_preserved_in_artifact': hashlib.sha256(original_copy.read_bytes()).hexdigest() == compressed_sha}
+          for p in root.rglob('*.blend'):
+              p.chmod(0o444)
+          out = evidence / 'input-sha256.json'
+          out.write_text(json.dumps({'source_commit': os.environ['EP02_SOURCE_SHA'], 'files': rows}, indent=2) + '\n')
+          print('Verified six reconstructed SHA-256 hashes and preserved compressed source copies:')
+          print(json.dumps(rows, indent=2))
+          PY
+
+      - name: Install Blender 5.0.1 runtime and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libxrender1 libxi6 libxxf86vm1 libxfixes3 libxkbcommon0 \
+            libsm6 libice6 libgl1 ffmpeg
+          python -m pip install --disable-pip-version-check bpy==5.0.1 pillow
+          python - <<'PY'
+          import bpy
+          print('Blender runtime:', bpy.app.version_string)
+          assert tuple(bpy.app.version[:3]) == (5, 0, 1)
+          PY
+
+      - name: Open all six files, inspect contents, render master stills and short motion test
+        id: validate
+        run: |
+          python tools/episode02_validate.py \
+            --source "$RUNNER_TEMP/episode02-input/reconstructed" \
+            --output "$RUNNER_TEMP/episode02-evidence" \
+            --motion-frames 180
+
+      - name: Encode and verify native 60 fps motion test
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          frames="$RUNNER_TEMP/episode02-evidence/motion_frames"
+          output="$RUNNER_TEMP/episode02-evidence/episode02-master-motion-test-270x480-60fps.mp4"
+          if compgen -G "$frames/frame_*.png" >/dev/null; then
+            ffmpeg -hide_banner -loglevel error -y -framerate 60 -start_number 1 \
+              -i "$frames/frame_%04d.png" -frames:v 180 -an \
+              -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p \
+              -movflags +faststart "$output"
+            ffprobe -v error -count_frames -select_streams v:0 \
+              -show_entries stream=width,height,r_frame_rate,avg_frame_rate,nb_frames,nb_read_frames \
+              -show_entries format=duration -of json "$output" \
+              > "$RUNNER_TEMP/episode02-evidence/motion-test-ffprobe.json"
+            cat "$RUNNER_TEMP/episode02-evidence/motion-test-ffprobe.json"
+            python - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path(os.environ['RUNNER_TEMP']) / 'episode02-evidence'
+          data = json.loads((root / 'motion-test-ffprobe.json').read_text())
+          stream = data['streams'][0]
+          assert stream['width'] == 270 and stream['height'] == 480, stream
+          assert stream['r_frame_rate'] == '60/1' and stream['avg_frame_rate'] == '60/1', stream
+          assert int(stream.get('nb_read_frames', stream.get('nb_frames', 0))) == 180, stream
+          print('PASS: 180 encoded motion frames at native 60/1 fps.')
+          PY
+          else
+            echo 'No rendered motion frames were produced.' >&2
+            exit 1
+          fi
+
+      - name: Write evidence checksums
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/episode02-evidence"
+          find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload machine report, rendered stills, and motion test
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode02-validation-visual-proof
+          path: ${{ runner.temp }}/episode02-evidence/
+          if-no-files-found: warn
+          retention-days: 90
+          compression-level: 0
