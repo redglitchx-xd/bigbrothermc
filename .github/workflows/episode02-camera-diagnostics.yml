@@ -27,13 +27,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libxrender1 libxi6 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1
-          python -m pip install --disable-pip-version-check bpy==5.0.1
+          python -m pip install --disable-pip-version-check bpy==5.0.1 pillow
       - name: Download the existing master project from the published Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$RUNNER_TEMP/ep02-master"
           gh release download episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc --dir "$RUNNER_TEMP/ep02-master" --pattern episode-02-master-WIP.blend
+          sha256sum "$RUNNER_TEMP/ep02-master/episode-02-master-WIP.blend" > "$RUNNER_TEMP/ep02-master/master-before.sha256"
       - name: Inspect existing scene, camera, hand, eye, and animation transforms without rendering or saving
         run: |
           python - <<'PY'
@@ -69,6 +70,46 @@ jobs:
           print('Wrote diagnostics:',out)
           print(json.dumps({'blender':report['blender'],'scenes':report['master_scenes'],'sample_count':len(report['scene_samples'])},indent=2))
           PY
+      - name: Render native-resolution framing review stills from a separate master copy
+        run: |
+          mkdir -p evidence/episode02-visual-review/resolution-fix "$RUNNER_TEMP/ep02-final-project"
+          python tools/episode02_prepare_final_project.py \
+            --blend "$RUNNER_TEMP/ep02-master/episode-02-master-WIP.blend" \
+            --output "$RUNNER_TEMP/ep02-final-project/episode-02-final.blend" \
+            --review-stills evidence/episode02-visual-review/resolution-fix
+          sha256sum -c "$RUNNER_TEMP/ep02-master/master-before.sha256"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image
+          p=json.load(open('evidence/episode02-visual-review/resolution-fix/resolution-fix-report.json'))
+          assert p['source_unchanged'] is True and p['full_episode_rendered'] is False
+          assert p['output']['width']==1440 and p['output']['height']==2560
+          assert len(p['review_stills'])==5
+          for row in p['review_stills']:
+              assert row['resolution']==[1440,2560]
+              assert row['content_bounds']==[0,0,1440,2560]
+              assert row['black_border_pixels']=={'left':0,'top':0,'right':0,'bottom':0}
+              with Image.open(Path('evidence/episode02-visual-review/resolution-fix')/row['path']) as im:
+                  assert im.size==(1440,2560)
+          print('Five 1440x2560 review stills validated; original master untouched.')
+          PY
+      - name: Upload five framing-review stills and report as Actions artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode02-1440x2560-framing-review
+          path: evidence/episode02-visual-review/resolution-fix/*
+          if-no-files-found: error
+          retention-days: 90
+      - name: Publish framing stills and JSON report as separate Release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for image in evidence/episode02-visual-review/resolution-fix/*.png; do
+            gh release upload episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc "$image" --clobber
+          done
+          gh release upload episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc evidence/episode02-visual-review/resolution-fix/resolution-fix-report.json --clobber
+          gh release view episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc --json assets --jq '.assets[]|select(.name|test("resolution-fixed|resolution-fix-report"))|[.name,.size,.browser_download_url]|@tsv'
       - name: Upload camera diagnostics as an Actions artifact
         uses: actions/upload-artifact@v4
         with:
