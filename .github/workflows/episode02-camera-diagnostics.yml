@@ -87,6 +87,7 @@ jobs:
           p=json.load(open('evidence/episode02-visual-review/resolution-fix/resolution-fix-report.json'))
           assert p['source_unchanged'] is True and p['full_episode_rendered'] is False
           assert p['output']['width']==1440 and p['output']['height']==2560
+          assert p['output']['purpose']=='framing review only'
           assert len(p['review_stills'])==5
           for row in p['review_stills']:
               assert row['resolution']==[1440,2560]

@@ -65,14 +65,8 @@ def main() -> None:
     for sc in scenes:
         set_render_size(sc,1440,2560)
     master.render.use_sequencer=True
-    master.render.image_settings.file_format='FFMPEG'
-    master.render.ffmpeg.format='MPEG4'
-    master.render.ffmpeg.codec='H264'
-    master.render.ffmpeg.constant_rate_factor='HIGH'
-    master.render.ffmpeg.audio_codec='AAC'
-    master.render.ffmpeg.audio_bitrate=320
-    master.render.ffmpeg.audio_mixrate=48000
-    master.render.filepath='//episode-02-final.mp4'
+    master.render.image_settings.file_format='PNG'
+    master.render.filepath='//episode-02-review.png'
     final_project.parent.mkdir(parents=True,exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(final_project),copy=True)
     if sha256(source)!=source_hash: raise SystemExit('Input Blender project changed; aborting')
@@ -117,13 +111,10 @@ def main() -> None:
     for sc in bpy.data.scenes: set_render_size(sc,1440,2560)
     master=bpy.data.scenes['Episode 02 - Master WIP']
     master.render.use_sequencer=True
-    master.render.image_settings.file_format='FFMPEG'
-    master.render.ffmpeg.format='MPEG4'; master.render.ffmpeg.codec='H264'
-    master.render.ffmpeg.constant_rate_factor='HIGH'; master.render.ffmpeg.audio_codec='AAC'
-    master.render.ffmpeg.audio_bitrate=320; master.render.ffmpeg.audio_mixrate=48000
-    master.render.filepath='//episode-02-final.mp4'
+    master.render.image_settings.file_format='PNG'
+    master.render.filepath='//episode-02-review.png'
     bpy.ops.wm.save_as_mainfile(filepath=str(final_project),copy=False)
-    report={'status':'review_fixed','blender_version':bpy.app.version_string,'source_sha256':source_hash,'source_unchanged':sha256(source)==source_hash,'fixed_project':final_project.name,'fixed_project_sha256':sha256(final_project),'scene_count':len(scenes),'scene_strips':[{'name':s.name,'start':int(s.frame_final_start),'end':int(s.frame_final_end),'source_scene':s.scene.name if s.scene else None} for s in scene_strips],'output':{'width':1440,'height':2560,'aspect':'9:16','fps':60,'video_codec':'H.264','container':'MP4','audio_codec':'AAC','background_music':'none added','audio_strips_preserved':sum(1 for s in master.sequence_editor.strips if s.type=='SOUND')},'review_stills':rows,'full_episode_rendered':False}
+    report={'status':'review_fixed','blender_version':bpy.app.version_string,'source_sha256':source_hash,'source_unchanged':sha256(source)==source_hash,'fixed_project':final_project.name,'fixed_project_sha256':sha256(final_project),'scene_count':len(scenes),'scene_strips':[{'name':s.name,'start':int(s.frame_final_start),'end':int(s.frame_final_end),'source_scene':s.scene.name if s.scene else None} for s in scene_strips],'output':{'width':1440,'height':2560,'aspect':'9:16','fps':60,'purpose':'framing review only','background_music':'none added','audio_strips_preserved':sum(1 for s in master.sequence_editor.strips if s.type=='SOUND')},'review_stills':rows,'full_episode_rendered':False}
     report_path=still_dir/'resolution-fix-report.json'
     report_path.write_text(json.dumps(report,indent=2)+'\n')
     print('RESOLUTION_FIX_REPORT '+json.dumps(report),flush=True)
