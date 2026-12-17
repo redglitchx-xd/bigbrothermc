@@ -65,6 +65,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          trap 'echo "::error title=Encoder failure location::line $LINENO command ${BASH_COMMAND}"' ERR
           python - <<'PY'
           import os, shutil
           from pathlib import Path
@@ -231,6 +232,10 @@ jobs:
             ${{ runner.temp }}/episode02-original/motion-frames.ffconcat
           if-no-files-found: ignore
           retention-days: 90
+
+      - name: Check out repository for GitHub CLI release creation
+        if: always()
+        uses: actions/checkout@v4
 
       - name: Upload all required deliverables as direct GitHub Release assets
         if: always()
