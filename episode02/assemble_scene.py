@@ -21,13 +21,13 @@ STEVE_SEGS = [
     (42, 53, (3.2, 1.4), (0.5, -4.2)),
     (75, 85, (0.5, -4.2), (0.5, -7.3)),
     (85.5, 89, (0.5, -7.3), (0.5, -8.4)),
-    (89.5, 93.5, (0.5, -8.4), (1.5, -9.4)),
+    (89.5, 93.5, (0.5, -8.4), (0.5, -8.4)),  # Steve stays in the aisle; bed B stays clear
 ]
 HERO_WALK_SEGS = [
     (0, 15.5, (-30.0, 0.0), (1.0, -0.4)),
     (29, 35, (1.0, -0.4), (1.6, 0.6)),
     (42, 52, (1.6, 0.6), (0.5, -6.5)),
-    (87.5, 92, (0.5, -9.5), (-0.5, -9.0)),
+    (87.5, 88.0, (0.5, -9.5), (0.5, -9.5)),
 ]
 
 
@@ -108,9 +108,10 @@ def look_target(t, hero):
         (52.0, (0.5, -8.2, 1.2)),
         (56.0, (0.5, -8.3, 1.1)),
         (76.0, (0.5, -10.0, 1.0)),
-        (88.0, (-0.5, -9.4, 1.0)),
-        (96.0, (-0.5, -10.0, 0.9)),
+        (88.0, (0.5, -9.5, 1.0)),
+        (96.0, (0.5, -9.5, 1.0)),
         (104.0, (0.5, -7.9, 1.0)),
+        (109.0, (0.5, -7.9, 1.1)),
     ]
     return _anchor(t, anchors)
 
@@ -228,8 +229,16 @@ def animate_lights(L):
         bgnode.inputs["Strength"].keyframe_insert("default_value", frame=f)
         flick = 1 + 0.10 * math.sin(t * 9.1) + 0.06 * math.sin(t * 23.7 + 1.3)
         key(L["fire"].data, "energy", f, 90 * flick)
-        key(L["shelter"].data, "energy", f, 22 * (1 + 0.04 * math.sin(t * 13.0)) * (1 if t > 76 else 0.0))
-        key(L["ceiling"].data, "energy", f, 140.0 * (1 if t >= 75.0 else 0.0))
+        key(L["shelter"].data, "energy", f, 60 * (1 + 0.04 * math.sin(t * 13.0)) * (1 if t > 76 else 0.0))
+        if t < 75.0:
+            ce_e = 0.0
+        elif t < 100.0:
+            ce_e = 140.0
+        elif t < 104.0:
+            ce_e = 140.0 * (0.25 + 0.75 * abs(math.sin(t * 37.0)))
+        else:
+            ce_e = 0.0
+        key(L["ceiling"].data, "energy", f, ce_e)
     linearize_light_anims(L)
 
 
@@ -356,8 +365,6 @@ def animate_hero(H):
     for f in frames:
         t = (f - 1) / FPS
         hx, hy = hero_xy(t)
-        if t >= 92.0:
-            hx, hy = -0.5, -9.0
         moving = False
         if prev is not None:
             d = math.hypot(hx - prev[0], hy - prev[1])
@@ -367,7 +374,7 @@ def animate_hero(H):
                 face = math.atan2(hx - prev[0], -(hy - prev[1]))
         prev = (hx, hy)
         # Lying down in the bed between 92 s and 93 s.
-        lie = smooth((t - 92.0) / 1.0)
+        lie = 0.0  # Herobrine stays on his feet in the central aisle; he never lies across bed A
         z = 0.0 + (0.72 - 0.0) * lie
         yaw = face * (1 - lie) + math.pi * lie
         pitch = -math.pi / 2 * lie
@@ -427,6 +434,10 @@ def build_steve_hands(cam):
     for o in [pr, pl]:
         o.hide_render = True
         o.keyframe_insert("hide_render", frame=F(88.0))
+    # hands return holding the torch for the final sequence
+    for o in [pr, pl]:
+        o.hide_render = False
+        o.keyframe_insert("hide_render", frame=F(93.0))
     return pr, pl, torch
 
 
@@ -449,6 +460,10 @@ def animate_door(door):
     door.rotation_euler = (0, 0, 0)
     door.keyframe_insert("rotation_euler", index=2, frame=F(88.4))
     door.keyframe_insert("rotation_euler", index=2, frame=END_F)
+    for tt, ang in [(108.95, 0.0), (109.10, 0.07), (109.25, 0.0), (109.45, 0.05), (109.60, 0.0)]:
+        door.rotation_euler = (0, 0, ang)
+        door.keyframe_insert("rotation_euler", index=2, frame=F(tt))
+    door.rotation_euler = (0, 0, 0)
     # Night sound is not ambiguous: the cavity is sealed by the door from 88.4 s.
     for c in door.animation_data.action.fcurves:
         for kp in c.keyframe_points:
