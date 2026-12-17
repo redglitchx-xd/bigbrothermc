@@ -22,7 +22,8 @@ STEVE_SEGS = [
     (75, 85, (0.5, -4.2), (0.5, -7.3)),
     (85.5, 89, (0.5, -7.3), (0.5, -8.4)),
     (89.5, 100.0, (0.5, -8.4), (0.5, -8.4)),  # Steve holds in the aisle, watching Herobrine
-    (100.0, 104.0, (0.5, -8.4), (0.5, -8.9)),  # steps back between furnace and table for the doorway
+    (100.0, 108.0, (0.5, -8.4), (0.5, -8.9)),  # steps back between furnace and table for the doorway
+    (108.0, 110.0, (0.5, -8.9), (0.5, -9.5)),  # pulls back so the furnace, table and door share the frame
 ]
 HERO_WALK_SEGS = [
     (0, 15.5, (-30.0, 0.0), (1.0, -0.4)),
@@ -144,9 +145,11 @@ def animate_pov(rig, look, cam, steve_hands):
         sway = 0.02 * math.sin(2 * math.pi * phase * 0.5) if moving else 0.0
         z = steve_eye_height(t) + bob
         # Slight inertia: the head lags the body by one frame of motion.
-        key(rig, "location", f, x + sway, 0)
+        # 109-111 s: a small natural reaction to the sound from outside (head bob and turn)
+        bump = 0.035 * math.sin(math.pi * (t - 109.5) / 1.2) if 109.5 <= t <= 110.7 else 0.0
+        key(rig, "location", f, x + sway + bump * 0.6, 0)
         key(rig, "location", f, y, 1)
-        key(rig, "location", f, z, 2)
+        key(rig, "location", f, z + bump, 2)
         tx, ty, tz = look_target(t, None)
         key(look, "location", f, tx, 0)
         key(look, "location", f, ty, 1)
@@ -475,7 +478,10 @@ def animate_door(door):
     door.rotation_euler = (0, 0, 0)
     door.keyframe_insert("rotation_euler", index=2, frame=F(88.4))
     door.keyframe_insert("rotation_euler", index=2, frame=END_F)
-    for tt, ang in [(108.95, 0.0), (109.10, 0.07), (109.25, 0.0), (109.45, 0.05), (109.60, 0.0)]:
+    # Cliffhanger door sequence: 109 s sound from outside (no visible motion), 111 s latch lifts and drops,
+    # 112 s a slow creak as the door gives a few degrees, then held until the cut to black at 114 s.
+    for tt, ang in [(110.9, 0.0), (111.15, 0.10), (111.45, 0.04), (111.75, 0.0), (112.0, 0.0),
+                    (112.9, 0.06), (113.98, 0.07)]:
         door.rotation_euler = (0, 0, ang)
         door.keyframe_insert("rotation_euler", index=2, frame=F(tt))
     door.rotation_euler = (0, 0, 0)
