@@ -1,0 +1,74 @@
+name: Materialize published Episode 02 review frames
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/**"]
+    paths:
+      - ".github/workflows/episode02-visual-review.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  materialize-review-images:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the active branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          token: ${{ github.token }}
+      - name: Install image and video tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          python -m pip install --disable-pip-version-check pillow
+      - name: Download published originals and extract representative motion frames
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ep02-release" evidence/episode02-visual-review/stills evidence/episode02-visual-review/motion
+          gh release download episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc --dir "$RUNNER_TEMP/ep02-release" \
+            --pattern '*.png' --pattern episode02-master-motion-test-270x480-60fps.mp4
+          cp "$RUNNER_TEMP/ep02-release"/snowy_forest_*.png evidence/episode02-visual-review/stills/
+          cp "$RUNNER_TEMP/ep02-release"/frozen_lake_*.png evidence/episode02-visual-review/stills/
+          cp "$RUNNER_TEMP/ep02-release"/herobrine_walk_*.png evidence/episode02-visual-review/stills/
+          cp "$RUNNER_TEMP/ep02-release"/shelter_interior_*.png evidence/episode02-visual-review/stills/
+          cp "$RUNNER_TEMP/ep02-release"/shelter_entrance_*.png evidence/episode02-visual-review/stills/
+          ffmpeg -hide_banner -loglevel error -y \
+            -i "$RUNNER_TEMP/ep02-release/episode02-master-motion-test-270x480-60fps.mp4" \
+            -vf "select='eq(n,0)+eq(n,44)+eq(n,89)+eq(n,90)+eq(n,134)+eq(n,179)'" \
+            -vsync 0 evidence/episode02-visual-review/motion/frame_%02d.png
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          root=Path('evidence/episode02-visual-review')
+          stills=sorted((root/'stills').glob('*.png'))
+          motion=sorted((root/'motion').glob('*.png'))
+          assert len(stills)==5,(len(stills),stills)
+          assert len(motion)==6,(len(motion),motion)
+          for p in stills+motion:
+              with Image.open(p) as im:
+                  im.verify()
+                  print(f'{p}: {im.width}x{im.height}, {p.stat().st_size} bytes')
+          PY
+      - name: Commit visual review copies to this branch for direct inspection
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evidence/episode02-visual-review
+          git commit -m "Add published Episode 02 visual review copies" || exit 0
+          git push origin "${GITHUB_REF_NAME}"
+      - name: Upload the same review images as a separate artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode02-visual-review-images
+          path: evidence/episode02-visual-review/
+          if-no-files-found: error
+          retention-days: 90
