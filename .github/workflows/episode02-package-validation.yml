@@ -1,0 +1,53 @@
+name: Package Episode 02 validation evidence
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  package-existing-render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out packaging tools
+        uses: actions/checkout@v4
+
+      - name: Set up Python and FFmpeg
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          python -m pip install --disable-pip-version-check pillow
+
+      - name: Retrieve the already-rendered validation artifact from run 50116100526
+        uses: actions/download-artifact@v4
+        with:
+          name: episode02-validation-visual-proof
+          run-id: 50116100526
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/episode02-existing-artifact
+
+      - name: Package report, rendered images, unchanged project copies, and 60 fps motion MP4
+        run: |
+          python tools/episode02_package_artifact.py \
+            --input "$RUNNER_TEMP/episode02-existing-artifact" \
+            --output "$RUNNER_TEMP/episode02-packaged-proof" \
+            --run-id 50116100526
+          cd "$RUNNER_TEMP/episode02-packaged-proof"
+          find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+          cat episode02-finalized-validation.json
+          cat motion-test-ffprobe.json
+
+      - name: Upload finalized validation evidence and encoded motion clip
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode02-validation-proof-and-motion-test
+          path: ${{ runner.temp }}/episode02-packaged-proof/
+          if-no-files-found: error
+          retention-days: 90
+          compression-level: 0
