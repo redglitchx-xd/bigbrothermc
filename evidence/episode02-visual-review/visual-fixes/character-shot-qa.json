@@ -4,7 +4,7 @@
   "source_sha256": "8763b2ac5acaf0f2bde20bdfde23044926752c2e285d62e584ef5cb96104a56f",
   "source_unchanged": true,
   "production_project": "episode-02-visual-fixes.blend",
-  "production_project_sha256": "283e7b27ce6c5bb7fd5b1733b8bef24f6b0b86e30f4256a39840b5dbaed240a7",
+  "production_project_sha256": "c76f8df0b213a03d7e15b6c8c11804462f2b824e6dd8e54a7057118aa086f0c8",
   "resolution": [
     1440,
     2560
@@ -62,6 +62,21 @@
       "two beds",
       "furnace/utility block at left",
       "crafting-table block at right"
+    ],
+    "visibility_persisted_in_production_project": true,
+    "production_visibility_frames": [
+      {
+        "frame": 8799,
+        "full_character_visible": true
+      },
+      {
+        "frame": 8800,
+        "full_character_visible": false
+      },
+      {
+        "frame": 8801,
+        "full_character_visible": true
+      }
     ]
   },
   "renders": [

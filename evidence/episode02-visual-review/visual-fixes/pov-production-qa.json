@@ -1,0 +1,62 @@
+{
+  "status": "pov_visibility_persisted",
+  "source_production_copy": "episode-02-visual-fixes.blend",
+  "source_sha256": "283e7b27ce6c5bb7fd5b1733b8bef24f6b0b86e30f4256a39840b5dbaed240a7",
+  "source_unchanged": true,
+  "production_project": "episode-02-visual-fixes.blend",
+  "production_project_sha256": "c76f8df0b213a03d7e15b6c8c11804462f2b824e6dd8e54a7057118aa086f0c8",
+  "scene": "06-08 - Shelter night and ending WIP",
+  "frame": 8800,
+  "camera": "Steve POV.003",
+  "arm_rig": "Steve POV arm rig.003",
+  "character_mesh_count": 17,
+  "character_meshes": [
+    "Hat drooping tip.003",
+    "Hat lower crown.003",
+    "Hat pompom.003",
+    "Hat upper crown.003",
+    "Hat white band.003",
+    "Head.003",
+    "Left forearm.003",
+    "Left leg.003",
+    "Left shin.003",
+    "Left upper arm.003",
+    "Right forearm.003",
+    "Right leg.003",
+    "Right shin.003",
+    "Right upper arm.003",
+    "Torso.003",
+    "White eye.006",
+    "White eye.007"
+  ],
+  "render_visibility_keys": [
+    {
+      "frame": 8701,
+      "hide_render": false
+    },
+    {
+      "frame": 8799,
+      "hide_render": false
+    },
+    {
+      "frame": 8800,
+      "hide_render": true
+    },
+    {
+      "frame": 8801,
+      "hide_render": false
+    },
+    {
+      "frame": 12600,
+      "hide_render": false
+    }
+  ],
+  "verified_evaluations": {
+    "8799": "full character visible",
+    "8800": "full character hidden for first-person view",
+    "8801": "full character visible"
+  },
+  "character_motion_actions_preserved": true,
+  "other_approved_scene_fixes_preserved": true,
+  "full_episode_rendered": false
+}
