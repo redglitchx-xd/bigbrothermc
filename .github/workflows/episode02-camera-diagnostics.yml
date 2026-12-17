@@ -114,7 +114,6 @@ jobs:
           PY
       - name: Preserve failed framing render log on the branch for diagnosis
         if: failure()
-        if: failure()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -123,8 +122,7 @@ jobs:
           git commit -m "Record Episode 02 framing render failure details" || true
           git push origin "${GITHUB_REF_NAME}"
       - name: Upload five framing-review stills and report as Actions artifact
-        if: inputs.mode == 'render'
-        if: always()
+        if: always() && inputs.mode == 'render'
         uses: actions/upload-artifact@v4
         with:
           name: episode02-1440x2560-framing-review
