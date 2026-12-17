@@ -40,6 +40,11 @@ jobs:
           path: episode02-support
           fetch-depth: 1
 
+      - name: Set up Python 3.11 for the Blender 5.0.1 wheel
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
       - name: Install Blender 5.0.1 Python runtime and FFmpeg
         run: |
           sudo apt-get update
