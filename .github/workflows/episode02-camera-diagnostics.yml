@@ -88,49 +88,54 @@ jobs:
           git add evidence/episode02-visual-review/defect-inspection.json evidence/episode02-visual-review/candidates/*.png
           git commit -m "Record compact Episode 02 scene defect inspection and candidate frames" || true
           git push origin "${GITHUB_REF_NAME}"
-      - name: Render native-resolution framing review stills from a separate master copy
+      - name: Render four visual fixes from a separate production copy
         if: inputs.mode == 'render'
         run: |
-          mkdir -p evidence/episode02-visual-review/resolution-fix "$RUNNER_TEMP/ep02-final-project"
+          mkdir -p evidence/episode02-visual-review/visual-fixes work/final-project
           set -o pipefail
-          python tools/episode02_prepare_final_project.py \
+          python tools/episode02_apply_visual_fixes.py \
             --blend "$RUNNER_TEMP/ep02-master/episode-02-master-WIP.blend" \
-            --output "$RUNNER_TEMP/ep02-final-project/episode-02-final.blend" \
-            --review-stills evidence/episode02-visual-review/resolution-fix \
-            2>&1 | tee evidence/episode02-visual-review/resolution-fix/render.log
+            --output work/final-project/episode-02-visual-fixes.blend \
+            --outdir evidence/episode02-visual-review/visual-fixes \
+            2>&1 | tee evidence/episode02-visual-review/visual-fixes/render.log
           sha256sum -c "$RUNNER_TEMP/ep02-master/master-before.sha256"
           python - <<'PY'
           import json
           from pathlib import Path
           from PIL import Image
-          p=json.load(open('evidence/episode02-visual-review/resolution-fix/resolution-fix-report.json'))
+          root=Path('evidence/episode02-visual-review/visual-fixes')
+          p=json.load(open(root/'visual-fix-qa.json'))
           assert p['source_unchanged'] is True and p['full_episode_rendered'] is False
-          assert p['output']['width']==1440 and p['output']['height']==2560
-          assert p['output']['purpose']=='framing review only'
-          assert len(p['review_stills'])==5
-          for row in p['review_stills']:
+          assert p['resolution']==[1440,2560] and p['fps']==60
+          assert p['fixes']['herobrine']['existing_herobrine_rig_reused']
+          assert p['fixes']['shelter_entrance']['animated_door_opening_added_on_copy']
+          assert p['fixes']['shelter_interior']['existing_first_person_camera_retained']
+          assert len(p['renders'])==4
+          for row in p['renders']:
               assert row['resolution']==[1440,2560]
               assert row['content_bounds']==[0,0,1440,2560]
-              assert row['black_border_pixels']=={'left':0,'top':0,'right':0,'bottom':0}
-              with Image.open(Path('evidence/episode02-visual-review/resolution-fix')/row['path']) as im:
-                  assert im.size==(1440,2560)
-          print('Five 1440x2560 review stills validated; original master untouched.')
+              with Image.open(root/row['path']) as im: assert im.size==(1440,2560)
+          assert p['fixes']['frozen_lake']['packed_ice_image']=='ice.png'
+          assert p['fixes']['frozen_lake']['missing_subtitle_assets_repaired']>0
+          print('Four native-resolution fix frames and separate copy validated.')
           PY
       - name: Preserve failed framing render log on the branch for diagnosis
         if: failure()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p evidence/episode02-visual-review/resolution-fix
-          git add evidence/episode02-visual-review/resolution-fix/render.log
+          mkdir -p evidence/episode02-visual-review/visual-fixes
+          git add evidence/episode02-visual-review/visual-fixes/render.log
           git commit -m "Record Episode 02 framing render failure details" || true
           git push origin "${GITHUB_REF_NAME}"
       - name: Upload five framing-review stills and report as Actions artifact
         if: always() && inputs.mode == 'render'
         uses: actions/upload-artifact@v4
         with:
-          name: episode02-1440x2560-framing-review
-          path: evidence/episode02-visual-review/resolution-fix/*
+          name: episode02-four-visual-fixes-review
+          path: |
+            evidence/episode02-visual-review/visual-fixes/*
+            work/final-project/episode-02-visual-fixes.blend
           if-no-files-found: error
           retention-days: 90
       - name: Commit inspected review stills and machine-readable report on this branch
@@ -138,19 +143,37 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add evidence/episode02-visual-review/resolution-fix/*.png evidence/episode02-visual-review/resolution-fix/resolution-fix-report.json evidence/episode02-visual-review/defect-inspection.json
-          git commit -m "Add Episode 02 native-resolution framing review stills" || true
+          git add evidence/episode02-visual-review/visual-fixes/*.png evidence/episode02-visual-review/visual-fixes/visual-fix-qa.json
+          git commit -m "Add corrected Episode 02 visual defect review frames" || true
           git push origin "${GITHUB_REF_NAME}"
-      - name: Publish framing stills and JSON report as separate Release assets
+      - name: Publish four corrected PNGs, QA report, and separate production project
         if: inputs.mode == 'render'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for image in evidence/episode02-visual-review/resolution-fix/*.png; do
+          for image in evidence/episode02-visual-review/visual-fixes/*_corrected_f*.png; do
             gh release upload episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc "$image" --clobber
           done
-          gh release upload episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc evidence/episode02-visual-review/resolution-fix/resolution-fix-report.json --clobber
-          gh release view episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc --json assets --jq '.assets[]|select(.name|test("resolution-fixed|resolution-fix-report"))|[.name,.size,.browser_download_url]|@tsv'
+          gh release upload episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc evidence/episode02-visual-review/visual-fixes/visual-fix-qa.json --clobber
+          gh release upload episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc work/final-project/episode-02-visual-fixes.blend --clobber
+          mkdir -p work/release-verify
+          gh release download episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc --pattern '*_corrected_f*.png' --pattern visual-fix-qa.json --pattern episode-02-visual-fixes.blend --dir work/release-verify
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          root=Path('evidence/episode02-visual-review/visual-fixes')
+          downloaded=Path('work/release-verify')
+          report=json.load(open(root/'visual-fix-qa.json'))
+          for row in report['renders']:
+              a=root/row['path']; b=downloaded/row['path']
+              assert b.is_file() and hashlib.sha256(a.read_bytes()).hexdigest()==hashlib.sha256(b.read_bytes()).hexdigest()
+          a=root/'visual-fix-qa.json';b=downloaded/a.name
+          assert hashlib.sha256(a.read_bytes()).hexdigest()==hashlib.sha256(b.read_bytes()).hexdigest()
+          blend=downloaded/'episode-02-visual-fixes.blend'
+          assert blend.is_file() and blend.stat().st_size>10_000_000
+          print('Release PNG and report downloads byte-verified; separate Blender project downloaded.')
+          PY
+          gh release view episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc --json assets --jq '.assets[]|select(.name|test("_corrected_f|visual-fix-qa|episode-02-visual-fixes"))|[.name,.size,.browser_download_url]|@tsv'
       - name: Upload camera diagnostics as an Actions artifact
         if: inputs.mode == 'render'
         uses: actions/upload-artifact@v4
