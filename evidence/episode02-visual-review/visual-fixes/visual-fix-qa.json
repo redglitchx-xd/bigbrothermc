@@ -1,0 +1,149 @@
+{
+  "status": "four_defect_review_rendered",
+  "blender": "5.0.1",
+  "source_project": "episode-02-master-WIP.blend",
+  "source_sha256": "c5434ade3f9a613c5167e8c613f1b1111ad20ceee9a8ce33cc02bb53980f3feb",
+  "source_unchanged": true,
+  "separate_project": "episode-02-visual-fixes.blend",
+  "separate_project_sha256": "510f3c8bb32b3b37557a6254c73db78ffebb940fe6aa5cbb46276adafdbdd023",
+  "resolution": [
+    1440,
+    2560
+  ],
+  "fps": 60,
+  "full_episode_rendered": false,
+  "fixes": {
+    "herobrine": {
+      "scene": "02 - Camp and frozen lake WIP",
+      "frame": 2131,
+      "camera": "Steve POV.001",
+      "camera_yaw_keyframes": [
+        {
+          "frame": 2070,
+          "z": 0.04
+        },
+        {
+          "frame": 2131,
+          "z": 0.04
+        },
+        {
+          "frame": 2221,
+          "z": 0.04
+        }
+      ],
+      "existing_herobrine_rig_reused": true
+    },
+    "frozen_lake": {
+      "scene": "02 - Camp and frozen lake WIP",
+      "frame": 2400,
+      "existing_ice_material": "Frozen lake texture",
+      "packed_ice_image": "ice.png",
+      "missing_subtitle_assets_repaired": 0
+    },
+    "shelter_interior": {
+      "scene": "06-08 - Shelter night and ending WIP",
+      "frame": 8800,
+      "camera": "Steve POV.003",
+      "existing_first_person_camera_retained": true,
+      "earlier_unclipped_interior_beat_selected": true
+    },
+    "shelter_entrance": {
+      "scene": "06-08 - Shelter night and ending WIP",
+      "frame": 12250,
+      "existing_hinges_reused": [
+        {
+          "hinge": "Door hinge left",
+          "close_before": 12190,
+          "open_from": 12220,
+          "angle_z": -1.1
+        },
+        {
+          "hinge": "Door hinge right",
+          "close_before": 12190,
+          "open_from": 12220,
+          "angle_z": 1.1
+        }
+      ],
+      "animated_door_opening_added_on_copy": true
+    }
+  },
+  "restored_subtitle_strips": [],
+  "renders": [
+    {
+      "name": "herobrine",
+      "frame": 2131,
+      "scene": "02 - Camp and frozen lake WIP",
+      "path": "herobrine_corrected_f02131.png",
+      "resolution": [
+        1440,
+        2560
+      ],
+      "content_bounds": [
+        0,
+        0,
+        1440,
+        2560
+      ],
+      "source_sha256": "c5434ade3f9a613c5167e8c613f1b1111ad20ceee9a8ce33cc02bb53980f3feb",
+      "sha256": "db87d14451bfa680acdfe4e4acf4a59239acb18624c0effda70fafad3b844c8a",
+      "size_bytes": 3753674
+    },
+    {
+      "name": "frozen_lake",
+      "frame": 2400,
+      "scene": "02 - Camp and frozen lake WIP",
+      "path": "frozen_lake_corrected_f02400.png",
+      "resolution": [
+        1440,
+        2560
+      ],
+      "content_bounds": [
+        0,
+        0,
+        1440,
+        2560
+      ],
+      "source_sha256": "c5434ade3f9a613c5167e8c613f1b1111ad20ceee9a8ce33cc02bb53980f3feb",
+      "sha256": "7424db4e9a1b680cfd784f8082ffff3d7d9630ccdf6c68a146f612e834f8414d",
+      "size_bytes": 3770419
+    },
+    {
+      "name": "shelter_interior",
+      "frame": 8800,
+      "scene": "06-08 - Shelter night and ending WIP",
+      "path": "shelter_interior_corrected_f08800.png",
+      "resolution": [
+        1440,
+        2560
+      ],
+      "content_bounds": [
+        0,
+        0,
+        1440,
+        2560
+      ],
+      "source_sha256": "c5434ade3f9a613c5167e8c613f1b1111ad20ceee9a8ce33cc02bb53980f3feb",
+      "sha256": "5430e83c145c1ca1d77ee295523fc2f5c6d0283098e250dbf2ad1917daad9c39",
+      "size_bytes": 3685963
+    },
+    {
+      "name": "shelter_entrance",
+      "frame": 12250,
+      "scene": "06-08 - Shelter night and ending WIP",
+      "path": "shelter_entrance_corrected_f12250.png",
+      "resolution": [
+        1440,
+        2560
+      ],
+      "content_bounds": [
+        0,
+        0,
+        1440,
+        2560
+      ],
+      "source_sha256": "c5434ade3f9a613c5167e8c613f1b1111ad20ceee9a8ce33cc02bb53980f3feb",
+      "sha256": "fdfcf72baa36639f43f5a9dc35d7bbd68797f2788188a91f94eeac394bd61db1",
+      "size_bytes": 3590494
+    }
+  ]
+}
