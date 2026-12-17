@@ -66,27 +66,29 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import os
+          import os, shutil
           from pathlib import Path
           root=Path(os.environ['RUNNER_TEMP'])/'episode02-original'
-          frames=sorted(root.rglob('motion_frames/*.png'))
-          # Use absolute escaped paths in ffconcat; this tolerates numbering that
-          # starts at the scene's timeline frame rather than 0001.
-          manifest=root/'motion-frames.ffconcat'
-          manifest.write_text("ffconcat version 1.0\n"+"".join("file '"+str(p)+"'\nduration 0.0166666667\n" for p in frames)+"file '"+str(frames[-1])+"'\n")
-          print(f'FFMPEG_INPUT_FRAMES={len(frames)}')
-          print(manifest.read_text()[:1000])
+          found=sorted(next(root.rglob('motion_frames')).glob('*.png'))
+          if len(found)!=180: raise SystemExit(f'Expected 180 rendered frames; got {len(found)}')
+          seq=Path(os.environ['RUNNER_TEMP'])/'ep02-normalized-motion'
+          seq.mkdir(exist_ok=True)
+          for i,p in enumerate(found,1): shutil.copyfile(p,seq/f'frame_{i:04d}.png')
+          print(f'Normalized existing frames {found[0].name}..{found[-1].name}; no rerender.')
+          print('First files:',[p.name for p in sorted(seq.glob('*.png'))[:5]])
           PY
-          frames_dir=$(find "$RUNNER_TEMP/episode02-original" -type d -name motion_frames -print -quit)
-          test -n "$frames_dir"
-          printf 'Using preserved frames from: %s\\n' "$frames_dir"
-          ls "$frames_dir"/frame_*.png | head -5
           if ! ffmpeg -hide_banner -loglevel error -y -framerate 60 -start_number 1 \
-            -i "$frames_dir/frame_%04d.png" -frames:v 180 -an \
+            -i "$RUNNER_TEMP/ep02-normalized-motion/frame_%04d.png" -frames:v 180 -an \
             -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p \
             -movflags +faststart "$RUNNER_TEMP/episode02-master-motion-test-270x480-60fps.mp4" \
             2>"$RUNNER_TEMP/ffmpeg-encode-error.txt"; then
             cat "$RUNNER_TEMP/ffmpeg-encode-error.txt" >&2
+            python - <<'PY'
+          import os
+          from pathlib import Path
+          s=Path(os.environ['RUNNER_TEMP'],'ffmpeg-encode-error.txt').read_text().strip().replace('%','%25').replace('\r','%0D').replace('\n','%0A')
+          print(f'::error title=FFmpeg encoding failed::{s}')
+          PY
             exit 1
           fi
           ffprobe -v error -count_frames -select_streams v:0 \
@@ -241,8 +243,17 @@ jobs:
           mapfile -t assets < <(find "$RUNNER_TEMP/episode02-release-assets" -type f ! -name SHA256SUMS.txt | sort)
           assets+=("$RUNNER_TEMP/episode02-release-assets/SHA256SUMS.txt")
           printf 'Release asset candidates:\n%s\n' "${assets[@]}"
-          gh release create "$tag" "${assets[@]}" \
+          if ! gh release create "$tag" "${assets[@]}" \
             --title "Episode 02 validation and review outputs" \
-            --notes "Existing six Blender project files were opened and inspected; five stills and master motion frames are from the completed review render. No scene was rerendered for packaging."
+            --notes "Existing six Blender project files were opened and inspected; five stills and master motion frames are from the completed review render. No scene was rerendered for packaging." 2>"$RUNNER_TEMP/gh-release-error.txt"; then
+            cat "$RUNNER_TEMP/gh-release-error.txt" >&2
+            python - <<'PY'
+          import os
+          from pathlib import Path
+          s=Path(os.environ['RUNNER_TEMP'],'gh-release-error.txt').read_text().strip().replace('%','%25').replace('\r','%0D').replace('\n','%0A')
+          print(f'::error title=GitHub Release publish failed::{s}')
+          PY
+            exit 1
+          fi
 
           gh release view "$tag" --json url,assets --jq '{url,assets:[.assets[]|{name,size,url,browser_download_url}]}'
