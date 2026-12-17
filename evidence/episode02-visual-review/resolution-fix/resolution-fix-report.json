@@ -1,0 +1,172 @@
+{
+  "status": "review_fixed",
+  "blender_version": "5.0.1",
+  "source_sha256": "c5434ade3f9a613c5167e8c613f1b1111ad20ceee9a8ce33cc02bb53980f3feb",
+  "source_unchanged": true,
+  "fixed_project": "episode-02-final.blend",
+  "fixed_project_sha256": "0d5b50544605f970d5d22b101d632d8fc82adaac645e78782bb00e5dea563f1a",
+  "scene_count": 5,
+  "scene_strips": [
+    {
+      "name": "01 - Forest Walk WIP",
+      "start": 1,
+      "end": 1501,
+      "source_scene": "01 - Forest Walk WIP"
+    },
+    {
+      "name": "02 - Camp and frozen lake WIP",
+      "start": 1501,
+      "end": 3001,
+      "source_scene": "02 - Camp and frozen lake WIP"
+    },
+    {
+      "name": "03-05 - Mystery storm and construction WIP",
+      "start": 3001,
+      "end": 8701,
+      "source_scene": "03-05 - Mystery storm and construction WIP"
+    },
+    {
+      "name": "06-08 - Shelter night and ending WIP",
+      "start": 8701,
+      "end": 12601,
+      "source_scene": "06-08 - Shelter night and ending WIP"
+    }
+  ],
+  "output": {
+    "width": 1440,
+    "height": 2560,
+    "aspect": "9:16",
+    "fps": 60,
+    "purpose": "framing review only",
+    "background_music": "none added",
+    "audio_strips_preserved": 107
+  },
+  "review_stills": [
+    {
+      "label": "snowy_forest",
+      "frame": 421,
+      "strip": "01 - Forest Walk WIP",
+      "source_scene": "01 - Forest Walk WIP",
+      "path": "snowy_forest_resolution-fixed_f00421.png",
+      "resolution": [
+        1440,
+        2560
+      ],
+      "content_bounds": [
+        0,
+        0,
+        1440,
+        2560
+      ],
+      "black_border_pixels": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "size_bytes": 3189206,
+      "sha256": "871b6a36ef0def5695f5273881408dae6b4a61fc5e31e2ba20d49cddc40d2398"
+    },
+    {
+      "label": "herobrine",
+      "frame": 931,
+      "strip": "01 - Forest Walk WIP",
+      "source_scene": "01 - Forest Walk WIP",
+      "path": "herobrine_resolution-fixed_f00931.png",
+      "resolution": [
+        1440,
+        2560
+      ],
+      "content_bounds": [
+        0,
+        0,
+        1440,
+        2560
+      ],
+      "black_border_pixels": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "size_bytes": 3183341,
+      "sha256": "d1dc0f3809919b1fe6da30103961acbf895ccff88e9f7281232d46649931edcc"
+    },
+    {
+      "label": "frozen_lake",
+      "frame": 2131,
+      "strip": "02 - Camp and frozen lake WIP",
+      "source_scene": "02 - Camp and frozen lake WIP",
+      "path": "frozen_lake_resolution-fixed_f02131.png",
+      "resolution": [
+        1440,
+        2560
+      ],
+      "content_bounds": [
+        0,
+        0,
+        1440,
+        2560
+      ],
+      "black_border_pixels": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "size_bytes": 3188327,
+      "sha256": "d3226b1fb2714359d6bac0d4363ed73371c314d7adc495a3a866ecbe05fc76a1"
+    },
+    {
+      "label": "shelter_interior",
+      "frame": 10105,
+      "strip": "06-08 - Shelter night and ending WIP",
+      "source_scene": "06-08 - Shelter night and ending WIP",
+      "path": "shelter_interior_resolution-fixed_f10105.png",
+      "resolution": [
+        1440,
+        2560
+      ],
+      "content_bounds": [
+        0,
+        0,
+        1440,
+        2560
+      ],
+      "black_border_pixels": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "size_bytes": 3217806,
+      "sha256": "4fec202dd052f8ffc94d156b7e652cc0f4025320edca5eca851674b95758ff39"
+    },
+    {
+      "label": "shelter_entrance",
+      "frame": 12250,
+      "strip": "06-08 - Shelter night and ending WIP",
+      "source_scene": "06-08 - Shelter night and ending WIP",
+      "path": "shelter_entrance_resolution-fixed_f12250.png",
+      "resolution": [
+        1440,
+        2560
+      ],
+      "content_bounds": [
+        0,
+        0,
+        1440,
+        2560
+      ],
+      "black_border_pixels": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "size_bytes": 3063808,
+      "sha256": "845ccee1f289786a37a3b4069f5312ba3ce311d8027e41ee373849c6ded9dc53"
+    }
+  ],
+  "full_episode_rendered": false
+}
