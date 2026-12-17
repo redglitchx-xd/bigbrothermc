@@ -152,13 +152,22 @@ jobs:
           print('Four native-resolution fix frames and separate copy validated.')
           PY
       - name: Preserve failed framing render log on the branch for diagnosis
-        if: failure()
+        if: failure() && inputs.mode == 'render'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           mkdir -p evidence/episode02-visual-review/visual-fixes
           git add evidence/episode02-visual-review/visual-fixes/render.log evidence/episode02-visual-review/visual-fixes/*_corrected_f*.png evidence/episode02-visual-review/visual-fixes/visual-fix-qa.json
           git commit -m "Record Episode 02 visual fix renders and failure details" || true
+          git push origin "${GITHUB_REF_NAME}"
+      - name: Save targeted character-render failure log for diagnosis
+        if: failure() && inputs.mode == 'character'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          test -f evidence/episode02-visual-review/visual-fixes/character-render.log
+          git add evidence/episode02-visual-review/visual-fixes/character-render.log
+          git commit -m "Capture targeted character render failure log" || true
           git push origin "${GITHUB_REF_NAME}"
       - name: Upload five framing-review stills and report as Actions artifact
         if: always() && inputs.mode == 'render'
