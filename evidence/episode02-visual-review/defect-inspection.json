@@ -1,0 +1,3592 @@
+{
+  "blender": "5.0.1",
+  "source": "episode-02-master-WIP.blend",
+  "scenes": [
+    {
+      "name": "01 - Forest Walk WIP",
+      "camera": "Steve POV",
+      "range": [
+        1,
+        1500
+      ],
+      "objects": [
+        {
+          "name": "Herobrine root",
+          "type": "EMPTY",
+          "parent": null,
+          "local_location": [
+            0.0,
+            1.2,
+            0.0
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            3.1416
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [],
+          "actions": [
+            {
+              "name": "Herobrine rootAction",
+              "range": [
+                1.0,
+                1500.0
+              ],
+              "curves": []
+            }
+          ]
+        },
+        {
+          "name": "Torso",
+          "type": "MESH",
+          "parent": "Body",
+          "local_location": [
+            0.0,
+            0.0,
+            -0.375
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            0.5,
+            0.25,
+            0.75
+          ],
+          "materials": [
+            {
+              "name": "Herobrine character skin",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "herobrine.png",
+                  "filepath": "//../../../textures/herobrine.png",
+                  "packed": true,
+                  "size": [
+                    64,
+                    64
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Head pivot",
+          "type": "EMPTY",
+          "parent": "Body",
+          "local_location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_rotation": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [],
+          "actions": [
+            {
+              "name": "Head pivotAction",
+              "range": [
+                1.0,
+                1500.0
+              ],
+              "curves": []
+            }
+          ]
+        },
+        {
+          "name": "Head",
+          "type": "MESH",
+          "parent": "Head pivot",
+          "local_location": [
+            0.0,
+            0.0,
+            0.25
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "materials": [
+            {
+              "name": "Herobrine character skin",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "herobrine.png",
+                  "filepath": "//../../../textures/herobrine.png",
+                  "packed": true,
+                  "size": [
+                    64,
+                    64
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "White eye",
+          "type": "MESH",
+          "parent": "Head pivot",
+          "local_location": [
+            -0.125,
+            -0.251,
+            0.28
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Herobrine eyes",
+              "diffuse": [
+                0.9,
+                0.95,
+                1.0,
+                1.0
+              ],
+              "textures": []
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "White eye.001",
+          "type": "MESH",
+          "parent": "Head pivot",
+          "local_location": [
+            0.125,
+            -0.251,
+            0.28
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Herobrine eyes",
+              "diffuse": [
+                0.9,
+                0.95,
+                1.0,
+                1.0
+              ],
+              "textures": []
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Steve POV",
+          "type": "CAMERA",
+          "parent": null,
+          "local_location": [
+            -2.0,
+            -3.1,
+            1.61
+          ],
+          "local_rotation": [
+            1.5223,
+            0.0,
+            -0.4354
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [],
+          "actions": [
+            {
+              "name": "Steve POVAction",
+              "range": [
+                1.0,
+                1500.0
+              ],
+              "curves": []
+            }
+          ]
+        },
+        {
+          "name": "Steve POV arm rig",
+          "type": "EMPTY",
+          "parent": "Steve POV",
+          "local_location": [
+            0.29,
+            -0.39,
+            -1.1
+          ],
+          "local_rotation": [
+            1.5708,
+            0.0,
+            -0.12
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [],
+          "actions": [
+            {
+              "name": "Steve POV arm rigAction",
+              "range": [
+                1.0,
+                1500.0
+              ],
+              "curves": []
+            }
+          ]
+        },
+        {
+          "name": "Steve visible forearm",
+          "type": "MESH",
+          "parent": "Steve POV arm rig",
+          "local_location": [
+            0.0,
+            0.0,
+            -0.1875
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "materials": [
+            {
+              "name": "Steve POV skin",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "Steve.png",
+                  "filepath": "//../../../textures/Steve.png",
+                  "packed": true,
+                  "size": [
+                    64,
+                    64
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        }
+      ],
+      "vse": []
+    },
+    {
+      "name": "02 - Camp and frozen lake WIP",
+      "camera": "Steve POV.001",
+      "range": [
+        1501,
+        3000
+      ],
+      "objects": [
+        {
+          "name": "Lake ice block",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            1.0,
+            6.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.001",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            1.0,
+            7.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.002",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            1.0,
+            8.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.003",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            1.0,
+            9.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.004",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            1.0,
+            10.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.005",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            1.0,
+            11.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.006",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            2.0,
+            6.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.007",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            2.0,
+            7.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.008",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            2.0,
+            8.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.009",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            2.0,
+            9.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.010",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            2.0,
+            10.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.011",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            2.0,
+            11.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.012",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            3.0,
+            6.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.013",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            3.0,
+            7.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.014",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            3.0,
+            8.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.015",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            3.0,
+            9.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.016",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            3.0,
+            10.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.017",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            3.0,
+            11.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.018",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            4.0,
+            6.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.019",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            4.0,
+            7.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.020",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            4.0,
+            8.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.021",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            4.0,
+            9.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.022",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            4.0,
+            10.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.023",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            4.0,
+            11.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.024",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            5.0,
+            6.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.025",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            5.0,
+            7.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.026",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            5.0,
+            8.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.027",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            5.0,
+            9.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.028",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            5.0,
+            10.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.029",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            5.0,
+            11.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.030",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            6.0,
+            6.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.031",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            6.0,
+            7.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.032",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            6.0,
+            8.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.033",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            6.0,
+            9.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.034",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            6.0,
+            10.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Lake ice block.035",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            6.0,
+            11.0,
+            -0.5
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Frozen lake texture",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "ice.png",
+                  "filepath": "//../../../textures/ice.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Snowman torso",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            3.0,
+            5.35,
+            0.94
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Snowman snow",
+              "diffuse": [
+                0.77,
+                0.84,
+                0.9,
+                1.0
+              ],
+              "textures": []
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Snowman head",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            3.0,
+            5.35,
+            1.43
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Snowman snow",
+              "diffuse": [
+                0.77,
+                0.84,
+                0.9,
+                1.0
+              ],
+              "textures": []
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Snowman eye",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            2.89,
+            5.093,
+            1.48
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Snowman eyes",
+              "diffuse": [
+                0.015,
+                0.015,
+                0.02,
+                1.0
+              ],
+              "textures": []
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Snowman eye.001",
+          "type": "MESH",
+          "parent": null,
+          "local_location": [
+            3.11,
+            5.093,
+            1.48
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Snowman eyes",
+              "diffuse": [
+                0.015,
+                0.015,
+                0.02,
+                1.0
+              ],
+              "textures": []
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Herobrine root.001",
+          "type": "EMPTY",
+          "parent": null,
+          "local_location": [
+            0.0,
+            5.8,
+            0.0
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            3.1416
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [],
+          "actions": [
+            {
+              "name": "Herobrine rootAction.001",
+              "range": [
+                1501.0,
+                3000.0
+              ],
+              "curves": []
+            }
+          ]
+        },
+        {
+          "name": "Torso.001",
+          "type": "MESH",
+          "parent": "Body.001",
+          "local_location": [
+            0.0,
+            0.0,
+            -0.375
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            0.5,
+            0.25,
+            0.75
+          ],
+          "materials": [
+            {
+              "name": "Herobrine skin",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "herobrine.png.001",
+                  "filepath": "//../../../textures/herobrine.png",
+                  "packed": true,
+                  "size": [
+                    64,
+                    64
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Head pivot.001",
+          "type": "EMPTY",
+          "parent": "Body.001",
+          "local_location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_rotation": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [],
+          "actions": [
+            {
+              "name": "Head pivotAction.001",
+              "range": [
+                1501.0,
+                3000.0
+              ],
+              "curves": []
+            }
+          ]
+        },
+        {
+          "name": "Head.001",
+          "type": "MESH",
+          "parent": "Head pivot.001",
+          "local_location": [
+            0.0,
+            0.0,
+            0.25
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "materials": [
+            {
+              "name": "Herobrine skin",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "herobrine.png.001",
+                  "filepath": "//../../../textures/herobrine.png",
+                  "packed": true,
+                  "size": [
+                    64,
+                    64
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "White eye.002",
+          "type": "MESH",
+          "parent": "Head pivot.001",
+          "local_location": [
+            -0.125,
+            -0.251,
+            0.28
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Eyes",
+              "diffuse": [
+                0.9,
+                0.95,
+                1.0,
+                1.0
+              ],
+              "textures": []
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "White eye.003",
+          "type": "MESH",
+          "parent": "Head pivot.001",
+          "local_location": [
+            0.125,
+            -0.251,
+            0.28
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Eyes",
+              "diffuse": [
+                0.9,
+                0.95,
+                1.0,
+                1.0
+              ],
+              "textures": []
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Steve POV.001",
+          "type": "CAMERA",
+          "parent": null,
+          "local_location": [
+            0.16,
+            1.5,
+            1.61
+          ],
+          "local_rotation": [
+            1.4989,
+            -0.0,
+            0.0372
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [],
+          "actions": [
+            {
+              "name": "Steve POVAction.001",
+              "range": [
+                1501.0,
+                3000.0
+              ],
+              "curves": []
+            }
+          ]
+        },
+        {
+          "name": "Steve POV arm rig.001",
+          "type": "EMPTY",
+          "parent": "Steve POV.001",
+          "local_location": [
+            0.29,
+            -0.39,
+            -1.1
+          ],
+          "local_rotation": [
+            1.5708,
+            0.0,
+            -0.12
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [],
+          "actions": []
+        },
+        {
+          "name": "Steve visible forearm.001",
+          "type": "MESH",
+          "parent": "Steve POV arm rig.001",
+          "local_location": [
+            0.0,
+            0.0,
+            -0.1875
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "materials": [
+            {
+              "name": "Steve skin",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "Steve.png.001",
+                  "filepath": "//../../../textures/Steve.png",
+                  "packed": true,
+                  "size": [
+                    64,
+                    64
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        }
+      ],
+      "vse": []
+    },
+    {
+      "name": "06-08 - Shelter night and ending WIP",
+      "camera": "Steve POV.003",
+      "range": [
+        8701,
+        12600
+      ],
+      "objects": [
+        {
+          "name": "Door hinge left",
+          "type": "EMPTY",
+          "parent": null,
+          "local_location": [
+            -1.49,
+            -2.48,
+            0.0
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            -1.1
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [],
+          "actions": [
+            {
+              "name": "Door hinge leftAction",
+              "range": [
+                8701.0,
+                12600.0
+              ],
+              "curves": []
+            }
+          ]
+        },
+        {
+          "name": "Shelter door leaf",
+          "type": "MESH",
+          "parent": "Door hinge left",
+          "local_location": [
+            0.74,
+            0.0,
+            0.975
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Door spruce plank",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "spruce_planks.png.001",
+                  "filepath": "//../../../textures/spruce_planks.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Door handle",
+          "type": "MESH",
+          "parent": "Door hinge left",
+          "local_location": [
+            1.3,
+            -0.1,
+            1.0
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Door handle iron",
+              "diffuse": [
+                0.12,
+                0.13,
+                0.14,
+                1.0
+              ],
+              "textures": []
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Door hinge right",
+          "type": "EMPTY",
+          "parent": null,
+          "local_location": [
+            1.49,
+            -2.48,
+            0.0
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            1.1
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [],
+          "actions": [
+            {
+              "name": "Door hinge rightAction",
+              "range": [
+                8701.0,
+                12600.0
+              ],
+              "curves": []
+            }
+          ]
+        },
+        {
+          "name": "Shelter door leaf.001",
+          "type": "MESH",
+          "parent": "Door hinge right",
+          "local_location": [
+            -0.74,
+            0.0,
+            0.975
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Door spruce plank",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "spruce_planks.png.001",
+                  "filepath": "//../../../textures/spruce_planks.png",
+                  "packed": true,
+                  "size": [
+                    16,
+                    16
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Door handle.001",
+          "type": "MESH",
+          "parent": "Door hinge right",
+          "local_location": [
+            -1.3,
+            -0.1,
+            1.0
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Door handle iron",
+              "diffuse": [
+                0.12,
+                0.13,
+                0.14,
+                1.0
+              ],
+              "textures": []
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Herobrine root.003",
+          "type": "EMPTY",
+          "parent": null,
+          "local_location": [
+            -0.9,
+            1.3,
+            0.0
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.4
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [],
+          "actions": [
+            {
+              "name": "Herobrine rootAction.003",
+              "range": [
+                8701.0,
+                12600.0
+              ],
+              "curves": []
+            }
+          ]
+        },
+        {
+          "name": "Torso.003",
+          "type": "MESH",
+          "parent": "Body.003",
+          "local_location": [
+            0.0,
+            0.0,
+            -0.375
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            0.5,
+            0.25,
+            0.75
+          ],
+          "materials": [
+            {
+              "name": "Herobrine skin.002",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "herobrine.png.003",
+                  "filepath": "//../../../textures/herobrine.png",
+                  "packed": true,
+                  "size": [
+                    64,
+                    64
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Head pivot.003",
+          "type": "EMPTY",
+          "parent": "Body.003",
+          "local_location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [],
+          "actions": [
+            {
+              "name": "Head pivotAction.003",
+              "range": [
+                8701.0,
+                12600.0
+              ],
+              "curves": []
+            }
+          ]
+        },
+        {
+          "name": "Head.003",
+          "type": "MESH",
+          "parent": "Head pivot.003",
+          "local_location": [
+            0.0,
+            0.0,
+            0.25
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "materials": [
+            {
+              "name": "Herobrine skin.002",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "herobrine.png.003",
+                  "filepath": "//../../../textures/herobrine.png",
+                  "packed": true,
+                  "size": [
+                    64,
+                    64
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "White eye.006",
+          "type": "MESH",
+          "parent": "Head pivot.003",
+          "local_location": [
+            -0.125,
+            -0.251,
+            0.28
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Herobrine eyes.001",
+              "diffuse": [
+                0.9,
+                0.95,
+                1.0,
+                1.0
+              ],
+              "textures": []
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "White eye.007",
+          "type": "MESH",
+          "parent": "Head pivot.003",
+          "local_location": [
+            0.125,
+            -0.251,
+            0.28
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "materials": [
+            {
+              "name": "Herobrine eyes.001",
+              "diffuse": [
+                0.9,
+                0.95,
+                1.0,
+                1.0
+              ],
+              "textures": []
+            }
+          ],
+          "actions": []
+        },
+        {
+          "name": "Steve POV.003",
+          "type": "CAMERA",
+          "parent": null,
+          "local_location": [
+            0.0,
+            -5.65,
+            1.62
+          ],
+          "local_rotation": [
+            1.5026,
+            -0.0,
+            0.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [],
+          "actions": [
+            {
+              "name": "Steve POVAction.003",
+              "range": [
+                8701.0,
+                12600.0
+              ],
+              "curves": []
+            }
+          ]
+        },
+        {
+          "name": "Steve POV - Herobrine reaction",
+          "type": "CAMERA",
+          "parent": null,
+          "local_location": [
+            0.3,
+            -1.5,
+            1.65
+          ],
+          "local_rotation": [
+            1.5389,
+            -0.0,
+            0.5924
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [],
+          "actions": []
+        },
+        {
+          "name": "Steve POV arm rig.003",
+          "type": "EMPTY",
+          "parent": "Steve POV.003",
+          "local_location": [
+            0.29,
+            -0.39,
+            -1.1
+          ],
+          "local_rotation": [
+            1.5708,
+            0.0,
+            -0.12
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [],
+          "actions": []
+        },
+        {
+          "name": "Steve visible forearm.003",
+          "type": "MESH",
+          "parent": "Steve POV arm rig.003",
+          "local_location": [
+            0.0,
+            0.0,
+            -0.1875
+          ],
+          "local_rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "materials": [
+            {
+              "name": "Steve skin.002",
+              "diffuse": [
+                0.8,
+                0.8,
+                0.8,
+                1.0
+              ],
+              "textures": [
+                {
+                  "image": "Steve.png.003",
+                  "filepath": "//../../../textures/Steve.png",
+                  "packed": true,
+                  "size": [
+                    64,
+                    64
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": []
+        }
+      ],
+      "vse": []
+    },
+    {
+      "name": "Episode 02 - Master WIP",
+      "camera": null,
+      "range": [
+        1,
+        12600
+      ],
+      "objects": [],
+      "vse": [
+        {
+          "name": "01 - Forest Walk WIP",
+          "type": "SCENE",
+          "start": 1,
+          "end": 1501,
+          "directory": "",
+          "filepath": "",
+          "files": [],
+          "source_scene": "01 - Forest Walk WIP"
+        },
+        {
+          "name": "02 - Camp and frozen lake WIP",
+          "type": "SCENE",
+          "start": 1501,
+          "end": 3001,
+          "directory": "",
+          "filepath": "",
+          "files": [],
+          "source_scene": "02 - Camp and frozen lake WIP"
+        },
+        {
+          "name": "03-05 - Mystery storm and construction WIP",
+          "type": "SCENE",
+          "start": 3001,
+          "end": 8701,
+          "directory": "",
+          "filepath": "",
+          "files": [],
+          "source_scene": "03-05 - Mystery storm and construction WIP"
+        },
+        {
+          "name": "06-08 - Shelter night and ending WIP",
+          "type": "SCENE",
+          "start": 8701,
+          "end": 12601,
+          "directory": "",
+          "filepath": "",
+          "files": [],
+          "source_scene": "06-08 - Shelter night and ending WIP"
+        },
+        {
+          "name": "Minecraft subtitle: This place actually looks pretty cool.",
+          "type": "IMAGE",
+          "start": 1648,
+          "end": 1756,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Yeah. Just don't wander too far.",
+          "type": "IMAGE",
+          "start": 1868,
+          "end": 2024,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: I know, I know.",
+          "type": "IMAGE",
+          "start": 2117,
+          "end": 2193,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Uh, Herobrine? Did you see that?",
+          "type": "IMAGE",
+          "start": 3156,
+          "end": 3347,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: What is it? See what? It's probably just ",
+          "type": "IMAGE",
+          "start": 3462,
+          "end": 3702,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Okay. We're not going anywhere in this we",
+          "type": "IMAGE",
+          "start": 4667,
+          "end": 4834,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: So, what now?",
+          "type": "IMAGE",
+          "start": 4941,
+          "end": 5019,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: We build a little shelter, just until the",
+          "type": "IMAGE",
+          "start": 5111,
+          "end": 5314,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Then you can help me.",
+          "type": "IMAGE",
+          "start": 5372,
+          "end": 5437,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Right. Sounds easy.",
+          "type": "IMAGE",
+          "start": 5559,
+          "end": 5667,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: How big should we make it?",
+          "type": "IMAGE",
+          "start": 6153,
+          "end": 6227,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Big enough for both of us.",
+          "type": "IMAGE",
+          "start": 6311,
+          "end": 6387,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: That's a lot of digging.",
+          "type": "IMAGE",
+          "start": 6494,
+          "end": 6587,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: You're the one who said you weren't scare",
+          "type": "IMAGE",
+          "start": 6661,
+          "end": 6770,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: I was just saying.",
+          "type": "IMAGE",
+          "start": 6873,
+          "end": 6932,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Looks like the storm is getting closer.",
+          "type": "IMAGE",
+          "start": 160,
+          "end": 270,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: It's just a little snow.",
+          "type": "IMAGE",
+          "start": 336,
+          "end": 407,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: We should probably head back.",
+          "type": "IMAGE",
+          "start": 523,
+          "end": 608,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Come on. I'm not scared of the dark.",
+          "type": "IMAGE",
+          "start": 699,
+          "end": 849,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Okay, this is actually pretty nice.",
+          "type": "IMAGE",
+          "start": 9005,
+          "end": 9147,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Told you.",
+          "type": "IMAGE",
+          "start": 9210,
+          "end": 9254,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Not bad for something we built in a snows",
+          "type": "IMAGE",
+          "start": 9384,
+          "end": 9538,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: You're welcome.",
+          "type": "IMAGE",
+          "start": 9661,
+          "end": 9721,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Hey?",
+          "type": "IMAGE",
+          "start": 10801,
+          "end": 10826,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Yeah?",
+          "type": "IMAGE",
+          "start": 10913,
+          "end": 10942,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: I wasn't actually that comfortable outsid",
+          "type": "IMAGE",
+          "start": 11005,
+          "end": 11131,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: I know.",
+          "type": "IMAGE",
+          "start": 11254,
+          "end": 11291,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: How?",
+          "type": "IMAGE",
+          "start": 11403,
+          "end": 11435,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: You're my little brother. I can tell. Don",
+          "type": "IMAGE",
+          "start": 11518,
+          "end": 11779,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Did you hear that?",
+          "type": "IMAGE",
+          "start": 12125,
+          "end": 12171,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Stay here.",
+          "type": "IMAGE",
+          "start": 12371,
+          "end": 12428,
+          "directory": "//../../assets/subtitles/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "Episode title",
+          "type": "IMAGE",
+          "start": 1,
+          "end": 145,
+          "directory": "//../../assets/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        },
+        {
+          "name": "To be continued",
+          "type": "IMAGE",
+          "start": 12480,
+          "end": 12601,
+          "directory": "//../../assets/",
+          "filepath": "",
+          "files": [],
+          "source_scene": null
+        }
+      ]
+    }
+  ],
+  "images": [
+    {
+      "name": "blue_bed_foot_up.png",
+      "filepath": "//../../../episode2/blue_bed_foot_up.png",
+      "packed": true,
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "campfire_fire.png",
+      "filepath": "//../../../textures/campfire_fire.png",
+      "packed": true,
+      "size": [
+        16,
+        128
+      ]
+    },
+    {
+      "name": "campfire_fire.png.001",
+      "filepath": "//../../../textures/campfire_fire.png",
+      "packed": true,
+      "size": [
+        16,
+        128
+      ]
+    },
+    {
+      "name": "campfire_fire.png.002",
+      "filepath": "//../../../textures/campfire_fire.png",
+      "packed": true,
+      "size": [
+        16,
+        128
+      ]
+    },
+    {
+      "name": "campfire_log.png",
+      "filepath": "//../../../textures/campfire_log.png",
+      "packed": true,
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "campfire_log.png.001",
+      "filepath": "//../../../textures/campfire_log.png",
+      "packed": true,
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "campfire_log.png.002",
+      "filepath": "//../../../textures/campfire_log.png",
+      "packed": true,
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "crafting_table_front.png",
+      "filepath": "//../../../episode2/crafting_table_front.png",
+      "packed": true,
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "dirt.png",
+      "filepath": "//../../../textures/dirt.png",
+      "packed": true,
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "dirt.png.001",
+      "filepath": "//../../../textures/dirt.png",
+      "packed": true,
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "furnace_front_on.png",
+      "filepath": "//../../../episode2/furnace_front_on.png",
+      "packed": true,
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "herobrine.png",
+      "filepath": "//../../../textures/herobrine.png",
+      "packed": true,
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "name": "herobrine.png.001",
+      "filepath": "//../../../textures/herobrine.png",
+      "packed": true,
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "name": "herobrine.png.002",
+      "filepath": "//../../../textures/herobrine.png",
+      "packed": true,
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "name": "herobrine.png.003",
+      "filepath": "//../../../textures/herobrine.png",
+      "packed": true,
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "name": "ice.png",
+      "filepath": "//../../../textures/ice.png",
+      "packed": true,
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "ice.png.001",
+      "filepath": "//../../../textures/ice.png",
+      "packed": true,
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "red_bed_foot_up.png",
+      "filepath": "//../../../episode2/red_bed_foot_up.png",
+      "packed": true,
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "spruce_leaves.png",
+      "filepath": "//../../../textures/spruce_leaves.png",
+      "packed": true,
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "spruce_leaves.png.001",
+      "filepath": "//../../../textures/spruce_leaves.png",
+      "packed": true,
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "spruce_leaves.png.002",
+      "filepath": "//../../../textures/spruce_leaves.png",
+      "packed": true,
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "spruce_log.png",
+      "filepath": "//../../../textures/spruce_log.png",
+      "packed": true,
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "spruce_log.png.001",
+      "filepath": "//../../../textures/spruce_log.png",
+      "packed": true,
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "spruce_log.png.002",
+      "filepath": "//../../../textures/spruce_log.png",
+      "packed": true,
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "spruce_planks.png",
+      "filepath": "//../../../textures/spruce_planks.png",
+      "packed": true,
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "spruce_planks.png.001",
+      "filepath": "//../../../textures/spruce_planks.png",
+      "packed": true,
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "Steve.png",
+      "filepath": "//../../../textures/Steve.png",
+      "packed": true,
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "name": "Steve.png.001",
+      "filepath": "//../../../textures/Steve.png",
+      "packed": true,
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "name": "Steve.png.002",
+      "filepath": "//../../../textures/Steve.png",
+      "packed": true,
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "name": "Steve.png.003",
+      "filepath": "//../../../textures/Steve.png",
+      "packed": true,
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "name": "stone.png",
+      "filepath": "//../../../textures/stone.png",
+      "packed": true,
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "stone.png.001",
+      "filepath": "//../../../textures/stone.png",
+      "packed": true,
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "winter_ground.png",
+      "filepath": "//../../../textures/winter_ground.png",
+      "packed": true,
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "winter_ground.png.001",
+      "filepath": "//../../../textures/winter_ground.png",
+      "packed": true,
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "winter_ground.png.002",
+      "filepath": "//../../../textures/winter_ground.png",
+      "packed": true,
+      "size": [
+        16,
+        16
+      ]
+    }
+  ]
+}
