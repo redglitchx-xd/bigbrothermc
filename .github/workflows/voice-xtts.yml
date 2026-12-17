@@ -1,5 +1,11 @@
 name: voice-xtts-dialogue
 on:
+  push:
+    branches: [arena/cfa8e9ec-bigbrothermc]
+    paths:
+      - 'episode02/voice/xtts_dialogue.py'
+      - 'episode02/voice/lines.json'
+      - '.github/workflows/voice-xtts.yml'
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -31,5 +37,5 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add episode02/voice/xtts_out
-          git commit -m "Episode 02: XTTS reference-conditioned dialogue outputs" || echo "nothing to commit"
+          git commit -m "Episode 02: XTTS reference-conditioned dialogue outputs [skip ci]" || echo "nothing to commit"
           git push
