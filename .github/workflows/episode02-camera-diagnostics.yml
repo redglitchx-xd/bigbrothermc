@@ -6,7 +6,7 @@ on:
       mode:
         description: Run inspection only or render framing review stills
         type: choice
-        options: [inspect, render, character]
+        options: [inspect, render, character, publish]
         default: inspect
         required: true
 
@@ -14,7 +14,71 @@ permissions:
   contents: write
 
 jobs:
+  publish-character-deliverables:
+    if: inputs.mode == 'publish'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Check out committed, visually inspected files
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          token: ${{ github.token }}
+      - name: Verify committed deliverables before publishing
+        run: |
+          set -euo pipefail
+          test -s evidence/episode02-visual-review/visual-fixes/herobrine_corrected_f02131.png
+          test -s evidence/episode02-visual-review/visual-fixes/shelter_interior_corrected_f08800.png
+          test -s evidence/episode02-visual-review/visual-fixes/character-shot-qa.json
+          test -s work/final-project/episode-02-visual-fixes.blend
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image
+          root=Path('evidence/episode02-visual-review/visual-fixes')
+          q=json.loads((root/'character-shot-qa.json').read_text())
+          assert q['status']=='visually_inspected_character_shots_pass'
+          assert q['source_unchanged'] and q['full_episode_rendered'] is False
+          for name in ('herobrine_corrected_f02131.png','shelter_interior_corrected_f08800.png'):
+              with Image.open(root/name) as im: assert im.size==(1440,2560)
+          print('Local committed PNG, QA and production project checks passed.')
+          PY
+      - name: Upload corrected PNGs, QA and production Blender project to validation release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release upload episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc \
+            evidence/episode02-visual-review/visual-fixes/herobrine_corrected_f02131.png --clobber
+          gh release upload episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc \
+            evidence/episode02-visual-review/visual-fixes/shelter_interior_corrected_f08800.png --clobber
+          gh release upload episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc \
+            evidence/episode02-visual-review/visual-fixes/character-shot-qa.json --clobber
+          gh release upload episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc \
+            work/final-project/episode-02-visual-fixes.blend --clobber
+      - name: Download each newly published file and verify byte identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          dest="$RUNNER_TEMP/verified-release-assets"
+          mkdir -p "$dest"
+          gh release download episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc \
+            --pattern herobrine_corrected_f02131.png --pattern shelter_interior_corrected_f08800.png \
+            --pattern character-shot-qa.json --pattern episode-02-visual-fixes.blend --dir "$dest"
+          for f in evidence/episode02-visual-review/visual-fixes/herobrine_corrected_f02131.png \
+                   evidence/episode02-visual-review/visual-fixes/shelter_interior_corrected_f08800.png \
+                   evidence/episode02-visual-review/visual-fixes/character-shot-qa.json \
+                   work/final-project/episode-02-visual-fixes.blend; do
+            name=$(basename "$f")
+            cmp "$f" "$dest/$name"
+            echo "DOWNLOAD_VERIFIED $name $(sha256sum "$dest/$name")"
+          done
+          gh release view episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc --json assets --jq '.assets[]|select(.name|test("herobrine_corrected_f02131|shelter_interior_corrected_f08800|character-shot-qa|episode-02-visual-fixes.blend"))|[.name,.size,.browser_download_url]|@tsv'
+
   inspect-existing-master:
+    if: inputs.mode != 'publish'
     runs-on: ubuntu-24.04
     steps:
       - name: Check out the active branch
