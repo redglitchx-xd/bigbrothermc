@@ -5,7 +5,7 @@
   "source_sha256": "c5434ade3f9a613c5167e8c613f1b1111ad20ceee9a8ce33cc02bb53980f3feb",
   "source_unchanged": true,
   "separate_project": "episode-02-visual-fixes.blend",
-  "separate_project_sha256": "510f3c8bb32b3b37557a6254c73db78ffebb940fe6aa5cbb46276adafdbdd023",
+  "separate_project_sha256": "8763b2ac5acaf0f2bde20bdfde23044926752c2e285d62e584ef5cb96104a56f",
   "resolution": [
     1440,
     2560
@@ -85,8 +85,8 @@
         2560
       ],
       "source_sha256": "c5434ade3f9a613c5167e8c613f1b1111ad20ceee9a8ce33cc02bb53980f3feb",
-      "sha256": "db87d14451bfa680acdfe4e4acf4a59239acb18624c0effda70fafad3b844c8a",
-      "size_bytes": 3753674
+      "sha256": "7380796915a419826be9603220d93b6d1906bfcfc6b6b5a56ac49eb5a90bc7db",
+      "size_bytes": 3765955
     },
     {
       "name": "frozen_lake",
@@ -104,8 +104,8 @@
         2560
       ],
       "source_sha256": "c5434ade3f9a613c5167e8c613f1b1111ad20ceee9a8ce33cc02bb53980f3feb",
-      "sha256": "7424db4e9a1b680cfd784f8082ffff3d7d9630ccdf6c68a146f612e834f8414d",
-      "size_bytes": 3770419
+      "sha256": "e06b30b44fd6bb5c71cda82eb52df46f568a7b838cd1da92afff298a035b47ef",
+      "size_bytes": 3771006
     },
     {
       "name": "shelter_interior",
@@ -123,8 +123,8 @@
         2560
       ],
       "source_sha256": "c5434ade3f9a613c5167e8c613f1b1111ad20ceee9a8ce33cc02bb53980f3feb",
-      "sha256": "5430e83c145c1ca1d77ee295523fc2f5c6d0283098e250dbf2ad1917daad9c39",
-      "size_bytes": 3685963
+      "sha256": "0dec7ccd6f962232e394529c344bee8666bb9ba74851c31771dc2c8d571a0901",
+      "size_bytes": 3686028
     },
     {
       "name": "shelter_entrance",
@@ -142,8 +142,8 @@
         2560
       ],
       "source_sha256": "c5434ade3f9a613c5167e8c613f1b1111ad20ceee9a8ce33cc02bb53980f3feb",
-      "sha256": "fdfcf72baa36639f43f5a9dc35d7bbd68797f2788188a91f94eeac394bd61db1",
-      "size_bytes": 3590494
+      "sha256": "632c9ae15387ab10db3790925c1c26d455e48d56af8224e87e19cb8e0aff48d2",
+      "size_bytes": 3590545
     }
   ]
 }
