@@ -6,7 +6,7 @@ on:
       mode:
         description: Run inspection only or render framing review stills
         type: choice
-        options: [inspect, render]
+        options: [inspect, render, character]
         default: inspect
         required: true
 
@@ -38,6 +38,39 @@ jobs:
           mkdir -p "$RUNNER_TEMP/ep02-master"
           gh release download episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc --dir "$RUNNER_TEMP/ep02-master" --pattern episode-02-master-WIP.blend
           sha256sum "$RUNNER_TEMP/ep02-master/episode-02-master-WIP.blend" > "$RUNNER_TEMP/ep02-master/master-before.sha256"
+      - name: Download existing separate production copy for targeted character shots
+        if: inputs.mode == 'character'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/ep02-prod"
+          gh release download episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc --dir "$RUNNER_TEMP/ep02-prod" --pattern episode-02-visual-fixes.blend
+          test -s "$RUNNER_TEMP/ep02-prod/episode-02-visual-fixes.blend"
+      - name: Render only Herobrine and first-person shelter review frames
+        if: inputs.mode == 'character'
+        run: |
+          mkdir -p evidence/episode02-visual-review/visual-fixes work/final-project
+          set -o pipefail
+          python tools/episode02_finalize_character_shots.py \\
+            --blend "$RUNNER_TEMP/ep02-prod/episode-02-visual-fixes.blend" \\
+            --output work/final-project/episode-02-visual-fixes.blend \\
+            --outdir evidence/episode02-visual-review/visual-fixes \\
+            2>&1 | tee evidence/episode02-visual-review/visual-fixes/character-render.log
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image
+          root=Path('evidence/episode02-visual-review/visual-fixes')
+          q=json.load(open(root/'character-shot-qa.json'))
+          assert q['source_unchanged'] and not q['full_episode_rendered'] and not q['approved_scenes_rerendered']
+          assert q['resolution']==[1440,2560] and q['fps']==60
+          assert q['herobrine']['rig_hierarchy_visible'] and not q['herobrine']['character_replaced']
+          assert q['shelter_interior']['camera_is_assigned'] and q['shelter_interior']['animation_preserved']
+          assert len(q['renders'])==2
+          for r in q['renders']:
+              with Image.open(root/r['path']) as im: assert im.size==(1440,2560)
+          print('Two targeted native-resolution renders validated.')
+          PY
       - name: Inspect existing scene, camera, hand, eye, and animation transforms without rendering or saving
         run: |
           python - <<'PY'
@@ -173,6 +206,38 @@ jobs:
           print('Release PNG and report downloads byte-verified; separate Blender project downloaded.')
           PY
           gh release view episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc --json assets --jq '.assets[]|select(.name|test("_corrected_f|visual-fix-qa|episode-02-visual-fixes"))|[.name,.size,.browser_download_url]|@tsv'
+      - name: Upload targeted character frames and separate production project
+        if: always() && inputs.mode == 'character'
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode02-targeted-character-shot-review
+          path: |
+            evidence/episode02-visual-review/visual-fixes/herobrine_corrected_f02131.png
+            evidence/episode02-visual-review/visual-fixes/shelter_interior_corrected_f08800.png
+            evidence/episode02-visual-review/visual-fixes/character-shot-qa.json
+            evidence/episode02-visual-review/visual-fixes/character-render.log
+            work/final-project/episode-02-visual-fixes.blend
+          if-no-files-found: error
+          retention-days: 90
+      - name: Publish targeted character renders and updated production project
+        if: success() && inputs.mode == 'character'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload episode02-validation-50128574008 \\
+            evidence/episode02-visual-review/visual-fixes/herobrine_corrected_f02131.png \\
+            evidence/episode02-visual-review/visual-fixes/shelter_interior_corrected_f08800.png \\
+            evidence/episode02-visual-review/visual-fixes/character-shot-qa.json \\
+            work/final-project/episode-02-visual-fixes.blend --clobber
+          gh release view episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc --json assets --jq '.assets[]|select(.name|test("herobrine_corrected_f02131|shelter_interior_corrected_f08800|character-shot-qa|episode-02-visual-fixes.blend"))|[.name,.size,.browser_download_url]|@tsv'
+      - name: Commit targeted character image evidence
+        if: always() && inputs.mode == 'character'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evidence/episode02-visual-review/visual-fixes/herobrine_corrected_f02131.png evidence/episode02-visual-review/visual-fixes/shelter_interior_corrected_f08800.png evidence/episode02-visual-review/visual-fixes/character-shot-qa.json evidence/episode02-visual-review/visual-fixes/character-render.log
+          git commit -m "Add targeted Episode 02 character shot review renders" || true
+          git push origin "${GITHUB_REF_NAME}"
       - name: Upload camera diagnostics as an Actions artifact
         if: inputs.mode == 'render'
         uses: actions/upload-artifact@v4
