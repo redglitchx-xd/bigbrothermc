@@ -70,7 +70,7 @@ jobs:
           import os, shutil
           from pathlib import Path
           root=Path(os.environ['RUNNER_TEMP'])/'episode02-original'
-          found=sorted(next(root.rglob('motion_frames')).glob('*.png'))
+          found=sorted(p for p in root.rglob('*.png') if p.parent.name=='motion_frames')
           if len(found)!=180: raise SystemExit(f'Expected 180 rendered frames; got {len(found)}')
           seq=Path(os.environ['RUNNER_TEMP'])/'ep02-normalized-motion'
           seq.mkdir(exist_ok=True)
