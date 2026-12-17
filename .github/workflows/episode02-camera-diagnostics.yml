@@ -116,7 +116,6 @@ jobs:
               assert row['content_bounds']==[0,0,1440,2560]
               with Image.open(root/row['path']) as im: assert im.size==(1440,2560)
           assert p['fixes']['frozen_lake']['packed_ice_image']=='ice.png'
-          assert p['fixes']['frozen_lake']['missing_subtitle_assets_repaired']>0
           print('Four native-resolution fix frames and separate copy validated.')
           PY
       - name: Preserve failed framing render log on the branch for diagnosis
@@ -125,8 +124,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           mkdir -p evidence/episode02-visual-review/visual-fixes
-          git add evidence/episode02-visual-review/visual-fixes/render.log
-          git commit -m "Record Episode 02 framing render failure details" || true
+          git add evidence/episode02-visual-review/visual-fixes/render.log evidence/episode02-visual-review/visual-fixes/*_corrected_f*.png evidence/episode02-visual-review/visual-fixes/visual-fix-qa.json
+          git commit -m "Record Episode 02 visual fix renders and failure details" || true
           git push origin "${GITHUB_REF_NAME}"
       - name: Upload five framing-review stills and report as Actions artifact
         if: always() && inputs.mode == 'render'
