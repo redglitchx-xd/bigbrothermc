@@ -2,6 +2,11 @@ name: Package Episode 02 validation evidence
 
 on:
   workflow_dispatch:
+  push:
+    branches: ["arena/**"]
+    paths:
+      - "tools/episode02_package_artifact.py"
+      - ".github/workflows/episode02-package-validation.yml"
 
 permissions:
   actions: read
