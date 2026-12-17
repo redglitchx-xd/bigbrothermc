@@ -1,5 +1,5 @@
 {
-  "status": "targeted_character_shots_rendered_review_required",
+  "status": "visually_inspected_character_shots_pass",
   "source_production_copy": "episode-02-visual-fixes.blend",
   "source_sha256": "8763b2ac5acaf0f2bde20bdfde23044926752c2e285d62e584ef5cb96104a56f",
   "source_unchanged": true,
@@ -57,7 +57,12 @@
     "character_hidden_for_review_render_only": true,
     "visibility_restored_in_production_project": true,
     "furniture_preserved": [],
-    "animation_preserved": true
+    "animation_preserved": true,
+    "furniture_preserved_visual_review": [
+      "two beds",
+      "furnace/utility block at left",
+      "crafting-table block at right"
+    ]
   },
   "renders": [
     {
@@ -84,5 +89,14 @@
       "sha256": "b197cee96be451a3e8ec6b2d590187f76cdc42bcad75e03f92b233195bac05fd",
       "size_bytes": 3670793
     }
-  ]
+  ],
+  "visual_inspection": {
+    "inspected_rendered_pngs": true,
+    "herobrine": "Pass: centered original Herobrine rig and skin are in frame; both white eyes are visibly glowing; no substitute character used.",
+    "shelter_interior": "Pass: first-person POV composition; no full-body character visible; both beds, campfire, and side utility blocks remain visible.",
+    "resolution_verified": [
+      1440,
+      2560
+    ]
+  }
 }
