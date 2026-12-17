@@ -2,10 +2,13 @@ name: Inspect Episode 02 existing camera and arm rigs
 
 on:
   workflow_dispatch:
-  push:
-    branches: ["arena/**"]
-    paths:
-      - ".github/workflows/episode02-camera-diagnostics.yml"
+    inputs:
+      mode:
+        description: Run inspection only or render framing review stills
+        type: choice
+        options: [inspect, render]
+        default: inspect
+        required: true
 
 permissions:
   contents: write
@@ -73,7 +76,16 @@ jobs:
       - name: Inspect current scene materials, cameras, and animation for four review defects
         run: |
           python tools/episode02_inspect_visual_defects.py "$RUNNER_TEMP/ep02-master/episode-02-master-WIP.blend"
+      - name: Save compact scene inspection on branch without rendering
+        if: inputs.mode == 'inspect'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evidence/episode02-visual-review/defect-inspection.json
+          git commit -m "Record compact Episode 02 scene defect inspection" || true
+          git push origin "${GITHUB_REF_NAME}"
       - name: Render native-resolution framing review stills from a separate master copy
+        if: inputs.mode == 'render'
         run: |
           mkdir -p evidence/episode02-visual-review/resolution-fix "$RUNNER_TEMP/ep02-final-project"
           set -o pipefail
@@ -102,6 +114,7 @@ jobs:
           PY
       - name: Preserve failed framing render log on the branch for diagnosis
         if: failure()
+        if: failure()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -110,6 +123,7 @@ jobs:
           git commit -m "Record Episode 02 framing render failure details" || true
           git push origin "${GITHUB_REF_NAME}"
       - name: Upload five framing-review stills and report as Actions artifact
+        if: inputs.mode == 'render'
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -118,6 +132,7 @@ jobs:
           if-no-files-found: error
           retention-days: 90
       - name: Commit inspected review stills and machine-readable report on this branch
+        if: inputs.mode == 'render'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -125,6 +140,7 @@ jobs:
           git commit -m "Add Episode 02 native-resolution framing review stills" || true
           git push origin "${GITHUB_REF_NAME}"
       - name: Publish framing stills and JSON report as separate Release assets
+        if: inputs.mode == 'render'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -134,6 +150,7 @@ jobs:
           gh release upload episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc evidence/episode02-visual-review/resolution-fix/resolution-fix-report.json --clobber
           gh release view episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc --json assets --jq '.assets[]|select(.name|test("resolution-fixed|resolution-fix-report"))|[.name,.size,.browser_download_url]|@tsv'
       - name: Upload camera diagnostics as an Actions artifact
+        if: inputs.mode == 'render'
         uses: actions/upload-artifact@v4
         with:
           name: episode02-camera-transform-diagnostics
@@ -141,6 +158,7 @@ jobs:
           if-no-files-found: error
           retention-days: 90
       - name: Publish transform diagnostics alongside existing review assets
+        if: inputs.mode == 'render'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
