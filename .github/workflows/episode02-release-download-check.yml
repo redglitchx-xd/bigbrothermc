@@ -1,0 +1,59 @@
+name: Verify Episode 02 release downloads
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/**"]
+    paths:
+      - ".github/workflows/episode02-release-download-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  download-and-verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository for GitHub CLI
+        uses: actions/checkout@v4
+      - name: Download every validation release asset from GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/release-downloads"
+          gh release download episode02-validation-50128574008 \
+            --repo redglitchx-xd/bigbrothermc \
+            --dir "$RUNNER_TEMP/release-downloads"
+          find "$RUNNER_TEMP/release-downloads" -maxdepth 1 -type f -printf '%f %s bytes\n' | sort
+          test -s "$RUNNER_TEMP/release-downloads/episode02-validation.json"
+          test -s "$RUNNER_TEMP/release-downloads/episode02-master-motion-test-270x480-60fps.mp4"
+          test -s "$RUNNER_TEMP/release-downloads/snowy_forest_f00421.png"
+          test -s "$RUNNER_TEMP/release-downloads/frozen_lake_f02131.png"
+          test -s "$RUNNER_TEMP/release-downloads/herobrine_walk_f00931.png"
+          test -s "$RUNNER_TEMP/release-downloads/shelter_interior_f10105.png"
+          test -s "$RUNNER_TEMP/release-downloads/shelter_entrance_f12250.png"
+          test -s "$RUNNER_TEMP/release-downloads/episode-02-master-WIP.blend"
+          test -s "$RUNNER_TEMP/release-downloads/scene-01.blend"
+          test -s "$RUNNER_TEMP/release-downloads/scene-02.blend"
+          test -s "$RUNNER_TEMP/release-downloads/scene-03-05.blend"
+          test -s "$RUNNER_TEMP/release-downloads/scene-06-08.blend"
+          test -s "$RUNNER_TEMP/release-downloads/walk-test.blend"
+          ffprobe -v error -count_frames -select_streams v:0 \
+            -show_entries stream=width,height,r_frame_rate,avg_frame_rate,nb_read_frames \
+            -show_entries format=duration -of json \
+            "$RUNNER_TEMP/release-downloads/episode02-master-motion-test-270x480-60fps.mp4" \
+            > "$RUNNER_TEMP/release-downloads/verified-motion-stream.json"
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])/'release-downloads'
+          files=[p for p in root.iterdir() if p.is_file()]
+          assert len([p for p in files if p.suffix.lower()=='.png'])==5
+          assert len([p for p in files if p.suffix.lower()=='.blend'])==6
+          s=json.loads((root/'verified-motion-stream.json').read_text())['streams'][0]
+          assert (s['width'],s['height'],s['r_frame_rate'],s['avg_frame_rate'],s['nb_read_frames'])==(270,480,'60/1','60/1','180'),s
+          report=json.loads((root/'episode02-validation.json').read_text())
+          assert report['status']=='passed' and len(report['projects'])==6
+          print('PUBLIC_RELEASE_DOWNLOADS_VERIFIED: report, five PNG stills, six Blender projects, and 180-frame 60-fps MP4.')
+          PY
