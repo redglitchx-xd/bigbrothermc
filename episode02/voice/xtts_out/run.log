@@ -1,42 +1,43 @@
-Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-Fetching 9 files:  78%|███████▊  | 7/9 [00:00<00:00, 27.16it/s]Fetching 9 files: 100%|██████████| 9/9 [00:08<00:00,  1.12it/s]
-[transformers] Disabling PyTorch because PyTorch >= 2.6 is required but found 2.4.1+cpu
-[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+  0%|          | 0.00/1.87G [00:00<?, ?iB/s]  1%|          | 13.9M/1.87G [00:00<00:13, 139MiB/s]  2%|▏         | 29.7M/1.87G [00:00<00:12, 150MiB/s]  2%|▏         | 45.0M/1.87G [00:00<00:12, 151MiB/s]  3%|▎         | 60.1M/1.87G [00:00<00:11, 151MiB/s]  4%|▍         | 75.2M/1.87G [00:00<00:11, 151MiB/s]  5%|▍         | 90.3M/1.87G [00:00<00:12, 147MiB/s]  6%|▌         | 105M/1.87G [00:00<00:12, 141MiB/s]   6%|▋         | 119M/1.87G [00:00<00:12, 138MiB/s]  7%|▋         | 133M/1.87G [00:00<00:12, 136MiB/s]  8%|▊         | 147M/1.87G [00:01<00:12, 135MiB/s]  9%|▊         | 160M/1.87G [00:01<00:12, 134MiB/s]  9%|▉         | 174M/1.87G [00:01<00:12, 133MiB/s] 10%|█         | 187M/1.87G [00:01<00:12, 133MiB/s] 11%|█         | 200M/1.87G [00:01<00:12, 134MiB/s] 11%|█▏        | 214M/1.87G [00:01<00:12, 133MiB/s] 12%|█▏        | 227M/1.87G [00:01<00:12, 133MiB/s] 13%|█▎        | 243M/1.87G [00:01<00:11, 141MiB/s] 14%|█▍        | 260M/1.87G [00:01<00:10, 150MiB/s] 15%|█▍        | 277M/1.87G [00:01<00:10, 155MiB/s] 16%|█▌        | 294M/1.87G [00:02<00:09, 160MiB/s] 17%|█▋        | 311M/1.87G [00:02<00:09, 163MiB/s] 18%|█▊        | 328M/1.87G [00:02<00:09, 165MiB/s] 18%|█▊        | 345M/1.87G [00:02<00:09, 167MiB/s] 19%|█▉        | 362M/1.87G [00:02<00:08, 169MiB/s] 20%|██        | 379M/1.87G [00:02<00:08, 169MiB/s] 21%|██        | 396M/1.87G [00:02<00:08, 170MiB/s] 22%|██▏       | 413M/1.87G [00:02<00:08, 170MiB/s] 23%|██▎       | 430M/1.87G [00:02<00:08, 170MiB/s] 24%|██▍       | 447M/1.87G [00:02<00:08, 170MiB/s] 25%|██▍       | 465M/1.87G [00:03<00:08, 170MiB/s] 26%|██▌       | 482M/1.87G [00:03<00:08, 171MiB/s] 27%|██▋       | 499M/1.87G [00:03<00:08, 171MiB/s] 28%|██▊       | 516M/1.87G [00:03<00:07, 171MiB/s] 29%|██▊       | 533M/1.87G [00:03<00:07, 171MiB/s] 29%|██▉       | 550M/1.87G [00:03<00:07, 170MiB/s] 30%|███       | 567M/1.87G [00:03<00:07, 170MiB/s] 31%|███▏      | 584M/1.87G [00:03<00:07, 170MiB/s] 32%|███▏      | 601M/1.87G [00:03<00:07, 169MiB/s] 33%|███▎      | 618M/1.87G [00:03<00:07, 169MiB/s] 34%|███▍      | 635M/1.87G [00:04<00:07, 169MiB/s] 35%|███▍      | 652M/1.87G [00:04<00:07, 170MiB/s] 36%|███▌      | 669M/1.87G [00:04<00:07, 170MiB/s] 37%|███▋      | 686M/1.87G [00:04<00:06, 170MiB/s] 38%|███▊      | 703M/1.87G [00:04<00:06, 171MiB/s] 39%|███▊      | 721M/1.87G [00:04<00:06, 171MiB/s] 39%|███▉      | 738M/1.87G [00:04<00:06, 171MiB/s] 40%|████      | 755M/1.87G [00:04<00:06, 168MiB/s] 41%|████▏     | 771M/1.87G [00:04<00:06, 166MiB/s] 42%|████▏     | 788M/1.87G [00:04<00:06, 166MiB/s] 43%|████▎     | 805M/1.87G [00:05<00:06, 165MiB/s] 44%|████▍     | 822M/1.87G [00:05<00:06, 166MiB/s] 45%|████▍     | 839M/1.87G [00:05<00:06, 167MiB/s] 46%|████▌     | 856M/1.87G [00:05<00:06, 168MiB/s] 47%|████▋     | 873M/1.87G [00:05<00:05, 169MiB/s] 48%|████▊     | 890M/1.87G [00:05<00:05, 169MiB/s] 49%|████▊     | 907M/1.87G [00:05<00:05, 170MiB/s] 49%|████▉     | 924M/1.87G [00:05<00:05, 170MiB/s] 50%|█████     | 941M/1.87G [00:05<00:05, 170MiB/s] 51%|█████▏    | 958M/1.87G [00:05<00:05, 171MiB/s] 52%|█████▏    | 975M/1.87G [00:06<00:05, 171MiB/s] 53%|█████▎    | 993M/1.87G [00:06<00:05, 172MiB/s] 54%|█████▍    | 1.01G/1.87G [00:06<00:04, 172MiB/s] 55%|█████▍    | 1.03G/1.87G [00:06<00:04, 172MiB/s] 56%|█████▌    | 1.04G/1.87G [00:06<00:04, 172MiB/s] 57%|█████▋    | 1.06G/1.87G [00:06<00:04, 171MiB/s] 58%|█████▊    | 1.08G/1.87G [00:06<00:04, 171MiB/s] 59%|█████▊    | 1.10G/1.87G [00:06<00:04, 171MiB/s] 60%|█████▉    | 1.11G/1.87G [00:06<00:04, 171MiB/s] 61%|██████    | 1.13G/1.87G [00:06<00:04, 171MiB/s] 61%|██████▏   | 1.15G/1.87G [00:07<00:04, 171MiB/s] 62%|██████▏   | 1.16G/1.87G [00:07<00:04, 170MiB/s] 63%|██████▎   | 1.18G/1.87G [00:07<00:04, 171MiB/s] 64%|██████▍   | 1.20G/1.87G [00:07<00:03, 171MiB/s] 65%|██████▌   | 1.22G/1.87G [00:07<00:03, 172MiB/s] 66%|██████▌   | 1.23G/1.87G [00:07<00:03, 172MiB/s] 67%|██████▋   | 1.25G/1.87G [00:07<00:03, 173MiB/s] 68%|██████▊   | 1.27G/1.87G [00:07<00:03, 172MiB/s] 69%|██████▉   | 1.29G/1.87G [00:07<00:03, 172MiB/s] 70%|██████▉   | 1.30G/1.87G [00:07<00:03, 172MiB/s] 71%|███████   | 1.32G/1.87G [00:08<00:03, 173MiB/s] 72%|███████▏  | 1.34G/1.87G [00:08<00:03, 173MiB/s] 73%|███████▎  | 1.36G/1.87G [00:08<00:02, 174MiB/s] 73%|███████▎  | 1.37G/1.87G [00:08<00:02, 174MiB/s] 74%|███████▍  | 1.39G/1.87G [00:08<00:02, 174MiB/s] 75%|███████▌  | 1.41G/1.87G [00:08<00:02, 173MiB/s] 76%|███████▋  | 1.42G/1.87G [00:08<00:02, 173MiB/s] 77%|███████▋  | 1.44G/1.87G [00:08<00:02, 174MiB/s] 78%|███████▊  | 1.46G/1.87G [00:08<00:02, 173MiB/s] 79%|███████▉  | 1.48G/1.87G [00:08<00:02, 172MiB/s] 80%|███████▉  | 1.49G/1.87G [00:09<00:02, 171MiB/s] 81%|████████  | 1.51G/1.87G [00:09<00:02, 165MiB/s] 82%|████████▏ | 1.53G/1.87G [00:09<00:02, 147MiB/s] 83%|████████▎ | 1.54G/1.87G [00:09<00:02, 154MiB/s] 84%|████████▎ | 1.56G/1.87G [00:09<00:01, 158MiB/s] 85%|████████▍ | 1.58G/1.87G [00:09<00:01, 162MiB/s] 85%|████████▌ | 1.60G/1.87G [00:09<00:01, 164MiB/s] 86%|████████▋ | 1.61G/1.87G [00:09<00:01, 165MiB/s] 87%|████████▋ | 1.63G/1.87G [00:09<00:01, 166MiB/s] 88%|████████▊ | 1.65G/1.87G [00:10<00:01, 167MiB/s] 89%|████████▉ | 1.66G/1.87G [00:10<00:01, 168MiB/s] 90%|████████▉ | 1.68G/1.87G [00:10<00:01, 167MiB/s] 91%|█████████ | 1.70G/1.87G [00:10<00:01, 167MiB/s] 92%|█████████▏| 1.71G/1.87G [00:10<00:00, 166MiB/s] 93%|█████████▎| 1.73G/1.87G [00:10<00:00, 165MiB/s] 93%|█████████▎| 1.75G/1.87G [00:10<00:00, 166MiB/s] 94%|█████████▍| 1.76G/1.87G [00:10<00:00, 165MiB/s] 95%|█████████▌| 1.78G/1.87G [00:10<00:00, 165MiB/s] 96%|█████████▌| 1.80G/1.87G [00:10<00:00, 165MiB/s] 97%|█████████▋| 1.81G/1.87G [00:11<00:00, 165MiB/s] 98%|█████████▊| 1.83G/1.87G [00:11<00:00, 165MiB/s] 99%|█████████▉| 1.85G/1.87G [00:11<00:00, 166MiB/s]100%|█████████▉| 1.86G/1.87G [00:11<00:00, 166MiB/s]
+0.00iB [00:00, ?iB/s][A100%|██████████| 1.87G/1.87G [00:11<00:00, 159MiB/s]
+0.00iB [00:00, ?iB/s]4.37kiB [00:00, 12.1kiB/s]
+
+  0%|          | 0.00/32.0 [00:00<?, ?iB/s][A361kiB [00:00, 985kiB/s]
+  0%|          | 0.00/7.75M [00:00<?, ?iB/s]100%|██████████| 32.0/32.0 [00:00<00:00, 49.0iB/s]
 Traceback (most recent call last):
   File "/home/runner/work/bigbrothermc/bigbrothermc/episode02/voice/xtts_dialogue.py", line 16, in <module>
     tts = TTS("tts_models/multilingual/multi-dataset/xtts_v2", gpu=torch.cuda.is_available())
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/TTS/api.py", line 106, in __init__
-    self.load_tts_model_by_name(model_name, vocoder_name, gpu=gpu)
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/TTS/api.py", line 227, in load_tts_model_by_name
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/TTS/api.py", line 75, in __init__
+    self.load_tts_model_by_name(model_name, gpu)
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/TTS/api.py", line 177, in load_tts_model_by_name
     self.synthesizer = Synthesizer(
                        ^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/TTS/utils/synthesizer.py", line 105, in __init__
-    self._load_tts(self.tts_checkpoint, self.tts_config_path, use_cuda=use_cuda)
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/TTS/utils/synthesizer.py", line 206, in _load_tts
-    self.tts_model = setup_tts_model(config=self.tts_config)
-                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/TTS/tts/models/__init__.py", line 14, in setup_model
-    MyModel = find_module("TTS.tts.models", config.model.lower())
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/TTS/utils/generic_utils.py", line 55, in find_module
-    module = importlib.import_module(module_path + "." + module_name)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/importlib/__init__.py", line 126, in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
-  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
-  File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
-  File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
-  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
-  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/TTS/tts/models/xtts.py", line 20, in <module>
-    from TTS.tts.layers.xtts.stream_generator import init_stream_support
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/TTS/tts/layers/xtts/stream_generator.py", line 18, in <module>
-    from transformers.generation.utils import GenerateOutput, logger
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/transformers/generation/utils.py", line 50, in <module>
-    from ..masking_utils import create_masks_for_generate
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/transformers/masking_utils.py", line 18, in <module>
-    from torch._dynamo._trace_wrapped_higher_order_op import TransformGetItemToIndex
-ImportError: cannot import name 'TransformGetItemToIndex' from 'torch._dynamo._trace_wrapped_higher_order_op' (/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torch/_dynamo/_trace_wrapped_higher_order_op.py)
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/TTS/utils/synthesizer.py", line 112, in __init__
+    self._load_tts_from_dir(model_dir, use_cuda)
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/TTS/utils/synthesizer.py", line 164, in _load_tts_from_dir
+    config = load_config(os.path.join(model_dir, "config.json"))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/TTS/config/__init__.py", line 100, in load_config
+    config_class = register_config(model_name.lower())
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/TTS/config/__init__.py", line 43, in register_config
+    from TTS.tts.configs.xtts_config import XttsConfig
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/TTS/tts/configs/xtts_config.py", line 5, in <module>
+    from TTS.tts.models.xtts import XttsArgs, XttsAudioConfig
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/TTS/tts/models/xtts.py", line 16, in <module>
+    from TTS.tts.layers.xtts.tokenizer import VoiceBpeTokenizer, split_sentence
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/TTS/tts/layers/xtts/tokenizer.py", line 9, in <module>
+    from spacy.lang.ar import Arabic
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/spacy/__init__.py", line 16, in <module>
+    from .cli.info import info  # noqa: F401
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/spacy/cli/__init__.py", line 4, in <module>
+    from . import download as download_module  # noqa: F401
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/spacy/cli/download.py", line 19, in <module>
+    from ._util import SDIST_SUFFIX, WHEEL_SUFFIX, Arg, Opt, app
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/spacy/cli/_util.py", line 22, in <module>
+    from click import NoSuchOption
+ModuleNotFoundError: No module named 'click'
+100%|██████████| 7.75M/7.75M [00:01<00:00, 4.23MiB/s]
