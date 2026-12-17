@@ -7,19 +7,23 @@ if 'FINISHED' not in bpy.ops.wm.open_mainfile(filepath=str(src),load_ui=False): 
 tokens=('camera','pov','herobrine','steve','door','hinge','eye','torso','head','ice','lake','mystery','subtitle')
 def v(x): return [round(float(a),4) for a in x]
 def action_data(ob):
- out=[]
- ad=ob.animation_data
+ out=[]; ad=ob.animation_data
  if not ad:return out
  acts=[]
  if ad.action: acts.append(ad.action)
- if ad.nla_tracks:
-  acts.extend(strip.action for tr in ad.nla_tracks for strip in tr.strips if strip.action)
+ if ad.nla_tracks: acts.extend(st.action for tr in ad.nla_tracks for st in tr.strips if st.action)
  for act in acts:
-  curves=[]
+  curves={}
+  def add(fc):
+   if fc.data_path not in ('location','rotation_euler','scale'): return
+   vals=sorted((round(float(k.co.x),2),round(float(k.co.y),4)) for k in fc.keyframe_points)
+   # Compress Blender's per-frame keys into only the frames where a value changes.
+   changes=[]; prev=None
+   for fr,val in vals:
+    if prev is None or abs(val-prev)>0.0002: changes.append([fr,val]); prev=val
+   curves[(fc.data_path,fc.array_index)]=changes
   try:
-   for fc in act.fcurves:
-    if fc.data_path in ('location','rotation_euler','scale'):
-     curves.append({'path':fc.data_path,'index':fc.array_index,'keys':[[round(float(k.co.x),2),round(float(k.co.y),4)] for k in fc.keyframe_points]})
+   for fc in act.fcurves: add(fc)
   except Exception: pass
   try:
    slot=ad.action_slot
@@ -27,11 +31,10 @@ def action_data(ob):
     for ast in layer.strips:
      bag=ast.channelbag(slot) if slot else None
      if bag:
-      for fc in bag.fcurves:
-       if fc.data_path in ('location','rotation_euler','scale'):
-        curves.append({'path':fc.data_path,'index':fc.array_index,'keys':[[round(float(k.co.x),2),round(float(k.co.y),4)] for k in fc.keyframe_points]})
+      for fc in bag.fcurves: add(fc)
   except Exception: pass
-  out.append({'name':act.name,'range':[round(float(x),2) for x in act.frame_range],'curves':curves})
+  out.append({'name':act.name,'range':[round(float(x),2) for x in act.frame_range],
+              'curves':[{'path':k[0],'index':k[1],'changes':v} for k,v in sorted(curves.items())]})
  return out
 report={'blender':bpy.app.version_string,'source':src.name,'scenes':[],'images':[]}
 for im in bpy.data.images:

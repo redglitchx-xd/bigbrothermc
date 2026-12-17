@@ -76,13 +76,17 @@ jobs:
       - name: Inspect current scene materials, cameras, and animation for four review defects
         run: |
           python tools/episode02_inspect_visual_defects.py "$RUNNER_TEMP/ep02-master/episode-02-master-WIP.blend"
-      - name: Save compact scene inspection on branch without rendering
+      - name: Sample low-resolution candidate frames for shot selection only
+        if: inputs.mode == 'inspect'
+        run: |
+          python tools/episode02_preview_candidates.py "$RUNNER_TEMP/ep02-master/episode-02-master-WIP.blend"
+      - name: Save compact scene inspection and candidate frames on branch
         if: inputs.mode == 'inspect'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add evidence/episode02-visual-review/defect-inspection.json
-          git commit -m "Record compact Episode 02 scene defect inspection" || true
+          git add evidence/episode02-visual-review/defect-inspection.json evidence/episode02-visual-review/candidates/*.png
+          git commit -m "Record compact Episode 02 scene defect inspection and candidate frames" || true
           git push origin "${GITHUB_REF_NAME}"
       - name: Render native-resolution framing review stills from a separate master copy
         if: inputs.mode == 'render'
