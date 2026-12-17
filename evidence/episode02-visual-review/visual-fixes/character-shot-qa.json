@@ -4,7 +4,7 @@
   "source_sha256": "8763b2ac5acaf0f2bde20bdfde23044926752c2e285d62e584ef5cb96104a56f",
   "source_unchanged": true,
   "production_project": "episode-02-visual-fixes.blend",
-  "production_project_sha256": "e1dc81b2876208a0bcd592b18e3632e53ac4d787f992b7547aaef2b3da769ec6",
+  "production_project_sha256": "30b7eac7d3a7961df3cff38888589eac78c4f29506afe504fb7448e29edb543d",
   "resolution": [
     1440,
     2560
@@ -69,8 +69,8 @@
         1440,
         2560
       ],
-      "sha256": "3ef0176dab1874427ebfd98daddecdc704f8de11b45570496c3cd56dc2ec9603",
-      "size_bytes": 3784611
+      "sha256": "82070a0b93fc5f7679b9979d12a83872384b7e31889859007f7f9ee4e454e77f",
+      "size_bytes": 3673144
     },
     {
       "name": "shelter_interior",
@@ -81,8 +81,8 @@
         1440,
         2560
       ],
-      "sha256": "b5abe44433b0c3af5ff8c275547ab99bce24b9bfe45b9c5b518fd16744afd67b",
-      "size_bytes": 3670793
+      "sha256": "0c4bbb8973309300ce73e1bd36914b45d4eb3b1bddc925513c0b32dd4331827b",
+      "size_bytes": 3670441
     }
   ]
 }
