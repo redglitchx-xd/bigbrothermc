@@ -29,7 +29,7 @@ HERO_WALK_SEGS = [
     (0, 15.5, (-30.0, 0.0), (1.0, -0.4)),
     (29, 35, (1.0, -0.4), (1.6, 0.6)),
     (42, 52, (1.6, 0.6), (0.5, -6.5)),
-    (87.5, 89.0, (0.5, -9.5), (0.5, -10.6)),
+    (87.5, 89.0, (0.5, -10.6), (0.5, -10.6)),  # hold at the aisle end (no jump)
 ]
 
 
@@ -51,11 +51,20 @@ def dig_hero_segs():
 HERO_DIG_SEGS = dig_hero_segs()
 
 
+HERO_AISLE_END = (0.5, -10.6)
+
+
 def hero_xy(t):
+    # Dig from the entrance into the cavity (52-74.6 s), then step back to the aisle end
+    # (74.6-76 s) so the furnace, crafting table and beds are clear for Steve's shelter shots.
     if t < 52.0:
         return seg_pos(t, HERO_WALK_SEGS)
-    if t < 87.5:
+    if t < 74.6:
         return seg_pos(t, HERO_DIG_SEGS)
+    if t < 76.0:
+        return seg_pos(t, [(74.6, 76.0, (0.5, -9.5), HERO_AISLE_END)])
+    if t < 87.5:
+        return HERO_AISLE_END
     return seg_pos(t, HERO_WALK_SEGS)
 
 
@@ -110,9 +119,16 @@ def look_target(t, hero):
         (52.0, (0.5, -8.2, 1.2)),
         (56.0, (0.5, -8.3, 1.1)),
         (76.0, (0.5, -10.0, 1.0)),
-        (80.0, (-0.5, -9.3, 0.8)),   # Steve turns left: west bed and furnace
-        (84.0, (1.5, -9.3, 0.8)),    # turns right: east bed and crafting table
-        (88.0, (0.5, -10.6, 1.0)),
+        (84.0, (0.5, -10.0, 1.0)),
+        # Shelter inventory, one prop per shot (Steve is inside the cavity from 85 s):
+        (85.6, (-0.5, -8.6, 0.5)),   # furnace (west, front row)
+        (87.4, (-0.5, -8.6, 0.5)),
+        (88.6, (-0.9, -10.0, 0.2)),  # bed A (west, back)
+        (90.0, (-0.9, -10.0, 0.2)),
+        (91.0, (1.5, -8.6, 0.6)),    # crafting table (east, front row)
+        (92.6, (1.5, -8.6, 0.6)),
+        (93.8, (2.3, -9.8, 0.3)),    # bed B (east, back)
+        (96.0, (2.3, -9.8, 0.3)),
         (100.0, (0.5, -10.6, 1.0)),
         (109.0, (0.5, -7.92, 1.3)),
         (113.0, (0.5, -7.92, 1.3)),
