@@ -49,6 +49,7 @@ def main():
     if any(o.hide_render for o in hero_tree): raise RuntimeError('Herobrine rig descendant unexpectedly disabled for render')
     # Point the existing POV camera at Herobrine's own animated white-eye meshes.
     # This is a composition correction after hierarchy/visibility/material validation.
+    bpy.context.window.scene=lake
     lake.frame_set(2131); bpy.context.view_layer.update()
     eye_target=(eye_objs[0].matrix_world.translation+eye_objs[1].matrix_world.translation)*0.5
     direction=eye_target-lake.camera.matrix_world.translation
@@ -80,7 +81,7 @@ def main():
         scene.render.resolution_x=1440; scene.render.resolution_y=2560; scene.render.resolution_percentage=100
         scene.render.fps=60; scene.render.fps_base=1.0
         scene.render.image_settings.file_format='PNG'; scene.render.image_settings.color_mode='RGBA'
-        scene.render.use_sequencer=False; scene.frame_set(frame); bpy.context.view_layer.update()
+        scene.render.use_sequencer=False; bpy.context.window.scene=scene; scene.frame_set(frame); bpy.context.view_layer.update()
         path=out/f'{name}_corrected_f{frame:05d}.png'; scene.render.filepath=str(path.with_suffix(''))
         bpy.ops.render.render(write_still=True,scene=scene.name)
         with Image.open(path) as im:
