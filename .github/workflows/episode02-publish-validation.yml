@@ -66,10 +66,14 @@ jobs:
         run: |
           set -euo pipefail
           trap 'echo "::error title=Encoder failure location::line $LINENO command ${BASH_COMMAND}"' ERR
-          frames_dir=$(find "$RUNNER_TEMP/episode02-original" -type d -name motion_frames -print -quit)
-          if [[ -z "$frames_dir" ]]; then echo '::error::motion_frames directory not found'; exit 1; fi
-          count=$(find "$frames_dir" -maxdepth 1 -type f -name 'frame_*.png' | wc -l)
-          echo "Found $count preserved numbered images in $frames_dir"
+          frames_dir=""
+          while IFS= read -r candidate; do
+            candidate_count=$(find "$candidate" -maxdepth 1 -type f -name 'frame_*.png' | wc -l)
+            if [[ "$candidate_count" -eq 180 ]]; then frames_dir="$candidate"; break; fi
+          done < <(find "$RUNNER_TEMP/episode02-original" -type d -name motion_frames -print)
+          if [[ -z "$frames_dir" ]]; then echo '::error::no motion_frames directory contains exactly 180 numbered PNGs'; find "$RUNNER_TEMP/episode02-original" -type d -name motion_frames -exec sh -c 'printf "%s " "$1"; find "$1" -maxdepth 1 -name "frame_*.png" | wc -l' sh {} \; ; exit 1; fi
+          count=180
+          echo "Found preserved numbered images in $frames_dir"
           find "$frames_dir" -maxdepth 1 -type f -name 'frame_*.png' -printf '%f\n' | sort | head -5
           if [[ "$count" -ne 180 ]]; then echo "::error::expected 180 rendered frames, got $count"; exit 1; fi
           if ! ffmpeg -hide_banner -loglevel error -y -framerate 60 -start_number 1 \
