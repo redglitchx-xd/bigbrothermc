@@ -235,7 +235,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add evidence/episode02-visual-review/visual-fixes/herobrine_corrected_f02131.png evidence/episode02-visual-review/visual-fixes/shelter_interior_corrected_f08800.png evidence/episode02-visual-review/visual-fixes/character-shot-qa.json evidence/episode02-visual-review/visual-fixes/character-render.log
+          git add -A evidence/episode02-visual-review/visual-fixes/
           git commit -m "Add targeted Episode 02 character shot review renders" || true
           git push origin "${GITHUB_REF_NAME}"
       - name: Upload camera diagnostics as an Actions artifact
