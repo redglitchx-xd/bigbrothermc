@@ -4,7 +4,7 @@
   "source_sha256": "c5434ade3f9a613c5167e8c613f1b1111ad20ceee9a8ce33cc02bb53980f3feb",
   "source_unchanged": true,
   "fixed_project": "episode-02-final.blend",
-  "fixed_project_sha256": "0d5b50544605f970d5d22b101d632d8fc82adaac645e78782bb00e5dea563f1a",
+  "fixed_project_sha256": "cf3fb134ab1da04472a38d0729a57b49be9dd2cd0639d13aef1e8c64c296ab2d",
   "scene_count": 5,
   "scene_strips": [
     {
@@ -64,8 +64,8 @@
         "right": 0,
         "bottom": 0
       },
-      "size_bytes": 3189206,
-      "sha256": "871b6a36ef0def5695f5273881408dae6b4a61fc5e31e2ba20d49cddc40d2398"
+      "size_bytes": 3189305,
+      "sha256": "769020f2143253809363ab4d25c8d1265f2f1b7cb0058afaa77c66db73a1a376"
     },
     {
       "label": "herobrine",
@@ -89,8 +89,8 @@
         "right": 0,
         "bottom": 0
       },
-      "size_bytes": 3183341,
-      "sha256": "d1dc0f3809919b1fe6da30103961acbf895ccff88e9f7281232d46649931edcc"
+      "size_bytes": 3183851,
+      "sha256": "33b1d1244023011e50e5ae32fad58d759da937f915ca85668be1c22b98656e1d"
     },
     {
       "label": "frozen_lake",
@@ -114,8 +114,8 @@
         "right": 0,
         "bottom": 0
       },
-      "size_bytes": 3188327,
-      "sha256": "d3226b1fb2714359d6bac0d4363ed73371c314d7adc495a3a866ecbe05fc76a1"
+      "size_bytes": 3188186,
+      "sha256": "d6323342adc07d54be75f86d902812a6c683c40c31e58f931966f96e5d536eaa"
     },
     {
       "label": "shelter_interior",
@@ -139,8 +139,8 @@
         "right": 0,
         "bottom": 0
       },
-      "size_bytes": 3217806,
-      "sha256": "4fec202dd052f8ffc94d156b7e652cc0f4025320edca5eca851674b95758ff39"
+      "size_bytes": 3217936,
+      "sha256": "f2b9ded1324212006ae6bc3bd0dde60248fc4f52220009232484e0a5f8f37699"
     },
     {
       "label": "shelter_entrance",
@@ -164,8 +164,8 @@
         "right": 0,
         "bottom": 0
       },
-      "size_bytes": 3063808,
-      "sha256": "845ccee1f289786a37a3b4069f5312ba3ce311d8027e41ee373849c6ded9dc53"
+      "size_bytes": 3063508,
+      "sha256": "bc85ba6541273769615ccbfb80e6efdbb2aae1bc2eb2e6717c762bc7c9873802"
     }
   ],
   "full_episode_rendered": false
