@@ -16,6 +16,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
+      - name: Install FFmpeg for frame-only video encoding
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+
       - name: Download the successful render outputs (no Blender render step)
         uses: actions/download-artifact@v4
         with:
@@ -68,7 +73,7 @@ jobs:
           # Use absolute escaped paths in ffconcat; this tolerates numbering that
           # starts at the scene's timeline frame rather than 0001.
           manifest=root/'motion-frames.ffconcat'
-          manifest.write_text('ffconcat version 1.0\\n'+''.join("file '"+str(p).replace("'", "'\\\\''")+"'\\n" for p in frames))
+          manifest.write_text("ffconcat version 1.0\n"+"".join("file '"+str(p)+"'\nduration 0.0166666667\n" for p in frames)+"file '"+str(frames[-1])+"'\n")
           print(f'FFMPEG_INPUT_FRAMES={len(frames)}')
           print(manifest.read_text()[:1000])
           PY
@@ -101,21 +106,33 @@ jobs:
           mkdir -p "$out/stills" "$out/projects"
           cp "$RUNNER_TEMP/episode02-master-motion-test-270x480-60fps.mp4" "$out/"
           cp "$RUNNER_TEMP/motion-test-ffprobe.json" "$out/"
-          report=$(find "$RUNNER_TEMP/episode02-original" -name episode02-validation.json -print -quit)
-          cp "$report" "$out/episode02-validation.json"
-          for f in "$RUNNER_TEMP"/episode02-original/stills/*.png; do cp "$f" "$out/stills/"; done
-          # Include only the six reconstructed .blend files, not redundant compressed source copies.
+          # Artifact folder layout may wrap files; discover from the report location.
           python - <<'PY'
           import os, shutil
           from pathlib import Path
-          src=Path(os.environ['RUNNER_TEMP'])/'episode02-original/project-files/reconstructed'
-          dst=Path(os.environ['RUNNER_TEMP'])/'episode02-release-assets/projects'
-          blends=list(src.rglob('*.blend'))
-          if len(blends)!=6: raise SystemExit(f'Expected six reconstructed projects, found {len(blends)}')
+          base=Path(os.environ['RUNNER_TEMP'])
+          artifact=base/'episode02-original'
+          out=base/'episode02-release-assets'
+          reports=list(artifact.rglob('episode02-validation.json'))
+          if len(reports)!=1: raise SystemExit(f'Expected exactly one report, found {len(reports)}')
+          report=reports[0]
+          shutil.copy2(report,out/'episode02-validation.json')
+          stills=list((report.parent/'stills').glob('*.png'))
+          if len(stills)!=5: raise SystemExit(f'Expected five stills beside report, found {len(stills)}')
+          for p in stills: shutil.copy2(p,out/'stills'/p.name)
+          roots=[p for p in artifact.rglob('reconstructed') if p.is_dir()]
+          blends=[]
+          for root in roots:
+              these=list(root.rglob('*.blend'))
+              if len(these)==6: blends=these; break
+          if len(blends)!=6: raise SystemExit(f'Expected six reconstructed project files, found {len(blends)}')
           for p in blends:
-              target=dst/p.relative_to(src)
+              # Preserve path relative to the project filename's previews directory.
+              rel=Path('BIGBROTHERMC_EP02/previews')/p.relative_to(next(r for r in roots if p.is_relative_to(r)))
+              target=out/'projects'/rel
               target.parent.mkdir(parents=True,exist_ok=True)
               shutil.copy2(p,target)
+          print('Prepared report, five stills, and six reconstructed projects from',report.parent)
           PY
           cd "$out"
           find . -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
