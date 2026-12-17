@@ -1,0 +1,7578 @@
+{
+  "blender": "5.0.1",
+  "master_scenes": [
+    {
+      "name": "01 - Forest Walk WIP",
+      "camera": "Steve POV",
+      "range": [
+        1,
+        1500
+      ],
+      "fps": 60,
+      "resolution": [
+        360,
+        640
+      ],
+      "strips": [
+        {
+          "name": "01-hero-01.wav",
+          "type": "SOUND",
+          "start": 151,
+          "end": 284,
+          "source_scene": null
+        },
+        {
+          "name": "01-steve-01.wav",
+          "type": "SOUND",
+          "start": 331,
+          "end": 408,
+          "source_scene": null
+        },
+        {
+          "name": "01-hero-02.wav",
+          "type": "SOUND",
+          "start": 511,
+          "end": 621,
+          "source_scene": null
+        },
+        {
+          "name": "01-steve-02.wav",
+          "type": "SOUND",
+          "start": 691,
+          "end": 855,
+          "source_scene": null
+        }
+      ]
+    },
+    {
+      "name": "02 - Camp and frozen lake WIP",
+      "camera": "Steve POV.001",
+      "range": [
+        1501,
+        3000
+      ],
+      "fps": 60,
+      "resolution": [
+        360,
+        640
+      ],
+      "strips": []
+    },
+    {
+      "name": "03-05 - Mystery storm and construction WIP",
+      "camera": "Steve POV.002",
+      "range": [
+        3001,
+        8700
+      ],
+      "fps": 60,
+      "resolution": [
+        360,
+        640
+      ],
+      "strips": []
+    },
+    {
+      "name": "06-08 - Shelter night and ending WIP",
+      "camera": "Steve POV.003",
+      "range": [
+        8701,
+        12600
+      ],
+      "fps": 60,
+      "resolution": [
+        360,
+        640
+      ],
+      "strips": [
+        {
+          "name": "scene06-steve-a.wav",
+          "type": "SOUND",
+          "start": 9000,
+          "end": 9148,
+          "source_scene": null
+        },
+        {
+          "name": "scene06-hero-a.wav",
+          "type": "SOUND",
+          "start": 9200,
+          "end": 9261,
+          "source_scene": null
+        },
+        {
+          "name": "scene06-steve-b.wav",
+          "type": "SOUND",
+          "start": 9380,
+          "end": 9544,
+          "source_scene": null
+        },
+        {
+          "name": "scene06-hero-b.wav",
+          "type": "SOUND",
+          "start": 9650,
+          "end": 9729,
+          "source_scene": null
+        },
+        {
+          "name": "lines/07-steve-01.wav",
+          "type": "SOUND",
+          "start": 10800,
+          "end": 10842,
+          "source_scene": null
+        },
+        {
+          "name": "lines/07-hero-01.wav",
+          "type": "SOUND",
+          "start": 10900,
+          "end": 10960,
+          "source_scene": null
+        },
+        {
+          "name": "lines/07-steve-02.wav",
+          "type": "SOUND",
+          "start": 11000,
+          "end": 11138,
+          "source_scene": null
+        },
+        {
+          "name": "lines/07-hero-02.wav",
+          "type": "SOUND",
+          "start": 11240,
+          "end": 11301,
+          "source_scene": null
+        },
+        {
+          "name": "lines/07-steve-03.wav",
+          "type": "SOUND",
+          "start": 11400,
+          "end": 11443,
+          "source_scene": null
+        },
+        {
+          "name": "lines/07-hero-03.wav",
+          "type": "SOUND",
+          "start": 11510,
+          "end": 11789,
+          "source_scene": null
+        },
+        {
+          "name": "scene08-steve.wav",
+          "type": "SOUND",
+          "start": 12120,
+          "end": 12174,
+          "source_scene": null
+        },
+        {
+          "name": "scene08-hero.wav",
+          "type": "SOUND",
+          "start": 12360,
+          "end": 12434,
+          "source_scene": null
+        }
+      ]
+    },
+    {
+      "name": "Episode 02 - Master WIP",
+      "camera": null,
+      "range": [
+        1,
+        12600
+      ],
+      "fps": 60,
+      "resolution": [
+        360,
+        640
+      ],
+      "strips": [
+        {
+          "name": "01 - Forest Walk WIP",
+          "type": "SCENE",
+          "start": 1,
+          "end": 1501,
+          "source_scene": "01 - Forest Walk WIP"
+        },
+        {
+          "name": "01 - Forest Walk WIP: 01-hero-01.wav",
+          "type": "SOUND",
+          "start": 151,
+          "end": 284,
+          "source_scene": null
+        },
+        {
+          "name": "01 - Forest Walk WIP: 01-steve-01.wav",
+          "type": "SOUND",
+          "start": 331,
+          "end": 408,
+          "source_scene": null
+        },
+        {
+          "name": "01 - Forest Walk WIP: 01-hero-02.wav",
+          "type": "SOUND",
+          "start": 511,
+          "end": 621,
+          "source_scene": null
+        },
+        {
+          "name": "01 - Forest Walk WIP: 01-steve-02.wav",
+          "type": "SOUND",
+          "start": 691,
+          "end": 855,
+          "source_scene": null
+        },
+        {
+          "name": "02 - Camp and frozen lake WIP",
+          "type": "SCENE",
+          "start": 1501,
+          "end": 3001,
+          "source_scene": "02 - Camp and frozen lake WIP"
+        },
+        {
+          "name": "03-05 - Mystery storm and construction WIP",
+          "type": "SCENE",
+          "start": 3001,
+          "end": 8701,
+          "source_scene": "03-05 - Mystery storm and construction WIP"
+        },
+        {
+          "name": "06-08 - Shelter night and ending WIP",
+          "type": "SCENE",
+          "start": 8701,
+          "end": 12601,
+          "source_scene": "06-08 - Shelter night and ending WIP"
+        },
+        {
+          "name": "06-08 - Shelter night and ending WIP: scene06-steve-a.wav",
+          "type": "SOUND",
+          "start": 9000,
+          "end": 9148,
+          "source_scene": null
+        },
+        {
+          "name": "06-08 - Shelter night and ending WIP: scene06-hero-a.wav",
+          "type": "SOUND",
+          "start": 9200,
+          "end": 9261,
+          "source_scene": null
+        },
+        {
+          "name": "06-08 - Shelter night and ending WIP: scene06-steve-b.wav",
+          "type": "SOUND",
+          "start": 9380,
+          "end": 9544,
+          "source_scene": null
+        },
+        {
+          "name": "06-08 - Shelter night and ending WIP: scene06-hero-b.wav",
+          "type": "SOUND",
+          "start": 9650,
+          "end": 9729,
+          "source_scene": null
+        },
+        {
+          "name": "06-08 - Shelter night and ending WIP: lines/07-steve-01.wav",
+          "type": "SOUND",
+          "start": 10800,
+          "end": 10842,
+          "source_scene": null
+        },
+        {
+          "name": "06-08 - Shelter night and ending WIP: lines/07-hero-01.wav",
+          "type": "SOUND",
+          "start": 10900,
+          "end": 10960,
+          "source_scene": null
+        },
+        {
+          "name": "06-08 - Shelter night and ending WIP: lines/07-steve-02.wav",
+          "type": "SOUND",
+          "start": 11000,
+          "end": 11138,
+          "source_scene": null
+        },
+        {
+          "name": "06-08 - Shelter night and ending WIP: lines/07-hero-02.wav",
+          "type": "SOUND",
+          "start": 11240,
+          "end": 11301,
+          "source_scene": null
+        },
+        {
+          "name": "06-08 - Shelter night and ending WIP: lines/07-steve-03.wav",
+          "type": "SOUND",
+          "start": 11400,
+          "end": 11443,
+          "source_scene": null
+        },
+        {
+          "name": "06-08 - Shelter night and ending WIP: lines/07-hero-03.wav",
+          "type": "SOUND",
+          "start": 11510,
+          "end": 11789,
+          "source_scene": null
+        },
+        {
+          "name": "06-08 - Shelter night and ending WIP: scene08-steve.wav",
+          "type": "SOUND",
+          "start": 12120,
+          "end": 12174,
+          "source_scene": null
+        },
+        {
+          "name": "06-08 - Shelter night and ending WIP: scene08-hero.wav",
+          "type": "SOUND",
+          "start": 12360,
+          "end": 12434,
+          "source_scene": null
+        },
+        {
+          "name": "provisional dialogue 00",
+          "type": "SOUND",
+          "start": 1640,
+          "end": 1766,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: This place actually looks pretty cool.",
+          "type": "IMAGE",
+          "start": 1648,
+          "end": 1756,
+          "source_scene": null
+        },
+        {
+          "name": "provisional dialogue 01",
+          "type": "SOUND",
+          "start": 1860,
+          "end": 2033,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Yeah. Just don't wander too far.",
+          "type": "IMAGE",
+          "start": 1868,
+          "end": 2024,
+          "source_scene": null
+        },
+        {
+          "name": "provisional dialogue 02",
+          "type": "SOUND",
+          "start": 2100,
+          "end": 2199,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: I know, I know.",
+          "type": "IMAGE",
+          "start": 2117,
+          "end": 2193,
+          "source_scene": null
+        },
+        {
+          "name": "provisional dialogue 03",
+          "type": "SOUND",
+          "start": 3150,
+          "end": 3357,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Uh, Herobrine? Did you see that?",
+          "type": "IMAGE",
+          "start": 3156,
+          "end": 3347,
+          "source_scene": null
+        },
+        {
+          "name": "provisional dialogue 04",
+          "type": "SOUND",
+          "start": 3450,
+          "end": 3708,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: What is it? See what? It's probably just ",
+          "type": "IMAGE",
+          "start": 3462,
+          "end": 3702,
+          "source_scene": null
+        },
+        {
+          "name": "provisional dialogue 05",
+          "type": "SOUND",
+          "start": 4660,
+          "end": 4843,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Okay. We're not going anywhere in this we",
+          "type": "IMAGE",
+          "start": 4667,
+          "end": 4834,
+          "source_scene": null
+        },
+        {
+          "name": "provisional dialogue 06",
+          "type": "SOUND",
+          "start": 4940,
+          "end": 5033,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: So, what now?",
+          "type": "IMAGE",
+          "start": 4941,
+          "end": 5019,
+          "source_scene": null
+        },
+        {
+          "name": "provisional dialogue 07",
+          "type": "SOUND",
+          "start": 5100,
+          "end": 5322,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: We build a little shelter, just until the",
+          "type": "IMAGE",
+          "start": 5111,
+          "end": 5314,
+          "source_scene": null
+        },
+        {
+          "name": "provisional dialogue 08",
+          "type": "SOUND",
+          "start": 5360,
+          "end": 5446,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Then you can help me.",
+          "type": "IMAGE",
+          "start": 5372,
+          "end": 5437,
+          "source_scene": null
+        },
+        {
+          "name": "provisional dialogue 09",
+          "type": "SOUND",
+          "start": 5540,
+          "end": 5667,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Right. Sounds easy.",
+          "type": "IMAGE",
+          "start": 5559,
+          "end": 5667,
+          "source_scene": null
+        },
+        {
+          "name": "provisional dialogue 10",
+          "type": "SOUND",
+          "start": 6150,
+          "end": 6240,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: How big should we make it?",
+          "type": "IMAGE",
+          "start": 6153,
+          "end": 6227,
+          "source_scene": null
+        },
+        {
+          "name": "provisional dialogue 11",
+          "type": "SOUND",
+          "start": 6300,
+          "end": 6396,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Big enough for both of us.",
+          "type": "IMAGE",
+          "start": 6311,
+          "end": 6387,
+          "source_scene": null
+        },
+        {
+          "name": "provisional dialogue 12",
+          "type": "SOUND",
+          "start": 6480,
+          "end": 6600,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: That's a lot of digging.",
+          "type": "IMAGE",
+          "start": 6494,
+          "end": 6587,
+          "source_scene": null
+        },
+        {
+          "name": "provisional dialogue 13",
+          "type": "SOUND",
+          "start": 6650,
+          "end": 6784,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: You're the one who said you weren't scare",
+          "type": "IMAGE",
+          "start": 6661,
+          "end": 6770,
+          "source_scene": null
+        },
+        {
+          "name": "provisional dialogue 14",
+          "type": "SOUND",
+          "start": 6860,
+          "end": 6939,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: I was just saying.",
+          "type": "IMAGE",
+          "start": 6873,
+          "end": 6932,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Looks like the storm is getting closer.",
+          "type": "IMAGE",
+          "start": 160,
+          "end": 270,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: It's just a little snow.",
+          "type": "IMAGE",
+          "start": 336,
+          "end": 407,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: We should probably head back.",
+          "type": "IMAGE",
+          "start": 523,
+          "end": 608,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Come on. I'm not scared of the dark.",
+          "type": "IMAGE",
+          "start": 699,
+          "end": 849,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Okay, this is actually pretty nice.",
+          "type": "IMAGE",
+          "start": 9005,
+          "end": 9147,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Told you.",
+          "type": "IMAGE",
+          "start": 9210,
+          "end": 9254,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Not bad for something we built in a snows",
+          "type": "IMAGE",
+          "start": 9384,
+          "end": 9538,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: You're welcome.",
+          "type": "IMAGE",
+          "start": 9661,
+          "end": 9721,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Hey?",
+          "type": "IMAGE",
+          "start": 10801,
+          "end": 10826,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Yeah?",
+          "type": "IMAGE",
+          "start": 10913,
+          "end": 10942,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: I wasn't actually that comfortable outsid",
+          "type": "IMAGE",
+          "start": 11005,
+          "end": 11131,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: I know.",
+          "type": "IMAGE",
+          "start": 11254,
+          "end": 11291,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: How?",
+          "type": "IMAGE",
+          "start": 11403,
+          "end": 11435,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: You're my little brother. I can tell. Don",
+          "type": "IMAGE",
+          "start": 11518,
+          "end": 11779,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Did you hear that?",
+          "type": "IMAGE",
+          "start": 12125,
+          "end": 12171,
+          "source_scene": null
+        },
+        {
+          "name": "Minecraft subtitle: Stay here.",
+          "type": "IMAGE",
+          "start": 12371,
+          "end": 12428,
+          "source_scene": null
+        },
+        {
+          "name": "FX storm wind 00",
+          "type": "SOUND",
+          "start": 4520,
+          "end": 5081,
+          "source_scene": null
+        },
+        {
+          "name": "FX storm wind 01",
+          "type": "SOUND",
+          "start": 5081,
+          "end": 5642,
+          "source_scene": null
+        },
+        {
+          "name": "FX storm wind 02",
+          "type": "SOUND",
+          "start": 5642,
+          "end": 6203,
+          "source_scene": null
+        },
+        {
+          "name": "FX storm wind 03",
+          "type": "SOUND",
+          "start": 6203,
+          "end": 6764,
+          "source_scene": null
+        },
+        {
+          "name": "FX storm wind 04",
+          "type": "SOUND",
+          "start": 6764,
+          "end": 7325,
+          "source_scene": null
+        },
+        {
+          "name": "FX storm wind 05",
+          "type": "SOUND",
+          "start": 7325,
+          "end": 7886,
+          "source_scene": null
+        },
+        {
+          "name": "FX storm wind 06",
+          "type": "SOUND",
+          "start": 7886,
+          "end": 8447,
+          "source_scene": null
+        },
+        {
+          "name": "FX storm wind 07",
+          "type": "SOUND",
+          "start": 8447,
+          "end": 8701,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire outside 00",
+          "type": "SOUND",
+          "start": 1501,
+          "end": 1659,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire outside 01",
+          "type": "SOUND",
+          "start": 1659,
+          "end": 1817,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire outside 02",
+          "type": "SOUND",
+          "start": 1817,
+          "end": 1975,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire outside 03",
+          "type": "SOUND",
+          "start": 1975,
+          "end": 2133,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire outside 04",
+          "type": "SOUND",
+          "start": 2133,
+          "end": 2291,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire outside 05",
+          "type": "SOUND",
+          "start": 2291,
+          "end": 2449,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire outside 06",
+          "type": "SOUND",
+          "start": 2449,
+          "end": 2607,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire outside 07",
+          "type": "SOUND",
+          "start": 2607,
+          "end": 2765,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire outside 08",
+          "type": "SOUND",
+          "start": 2765,
+          "end": 2923,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire outside 09",
+          "type": "SOUND",
+          "start": 2923,
+          "end": 3001,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire shelter 00",
+          "type": "SOUND",
+          "start": 8701,
+          "end": 8859,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire shelter 01",
+          "type": "SOUND",
+          "start": 8859,
+          "end": 9017,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire shelter 02",
+          "type": "SOUND",
+          "start": 9017,
+          "end": 9175,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire shelter 03",
+          "type": "SOUND",
+          "start": 9175,
+          "end": 9333,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire shelter 04",
+          "type": "SOUND",
+          "start": 9333,
+          "end": 9491,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire shelter 05",
+          "type": "SOUND",
+          "start": 9491,
+          "end": 9649,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire shelter 06",
+          "type": "SOUND",
+          "start": 9649,
+          "end": 9807,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire shelter 07",
+          "type": "SOUND",
+          "start": 9807,
+          "end": 9965,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire shelter 08",
+          "type": "SOUND",
+          "start": 9965,
+          "end": 10123,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire shelter 09",
+          "type": "SOUND",
+          "start": 10123,
+          "end": 10281,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire shelter 10",
+          "type": "SOUND",
+          "start": 10281,
+          "end": 10439,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire shelter 11",
+          "type": "SOUND",
+          "start": 10439,
+          "end": 10597,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire shelter 12",
+          "type": "SOUND",
+          "start": 10597,
+          "end": 10755,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire shelter 13",
+          "type": "SOUND",
+          "start": 10755,
+          "end": 10913,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire shelter 14",
+          "type": "SOUND",
+          "start": 10913,
+          "end": 11071,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire shelter 15",
+          "type": "SOUND",
+          "start": 11071,
+          "end": 11229,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire shelter 16",
+          "type": "SOUND",
+          "start": 11229,
+          "end": 11387,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire shelter 17",
+          "type": "SOUND",
+          "start": 11387,
+          "end": 11545,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire shelter 18",
+          "type": "SOUND",
+          "start": 11545,
+          "end": 11703,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire shelter 19",
+          "type": "SOUND",
+          "start": 11703,
+          "end": 11861,
+          "source_scene": null
+        },
+        {
+          "name": "FX fire shelter 20",
+          "type": "SOUND",
+          "start": 11861,
+          "end": 12001,
+          "source_scene": null
+        },
+        {
+          "name": "FX ice mystery cue",
+          "type": "SOUND",
+          "start": 3210,
+          "end": 3290,
+          "source_scene": null
+        },
+        {
+          "name": "FX final mysterious sound",
+          "type": "SOUND",
+          "start": 12020,
+          "end": 12487,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 00093",
+          "type": "SOUND",
+          "start": 93,
+          "end": 119,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 00129",
+          "type": "SOUND",
+          "start": 129,
+          "end": 155,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 00165",
+          "type": "SOUND",
+          "start": 165,
+          "end": 191,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 00201",
+          "type": "SOUND",
+          "start": 201,
+          "end": 227,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 00237",
+          "type": "SOUND",
+          "start": 237,
+          "end": 263,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 00273",
+          "type": "SOUND",
+          "start": 273,
+          "end": 299,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 00309",
+          "type": "SOUND",
+          "start": 309,
+          "end": 335,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 00345",
+          "type": "SOUND",
+          "start": 345,
+          "end": 371,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 00381",
+          "type": "SOUND",
+          "start": 381,
+          "end": 407,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 00417",
+          "type": "SOUND",
+          "start": 417,
+          "end": 443,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 00453",
+          "type": "SOUND",
+          "start": 453,
+          "end": 479,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 00489",
+          "type": "SOUND",
+          "start": 489,
+          "end": 515,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 00808",
+          "type": "SOUND",
+          "start": 808,
+          "end": 834,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 00844",
+          "type": "SOUND",
+          "start": 844,
+          "end": 870,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 00880",
+          "type": "SOUND",
+          "start": 880,
+          "end": 906,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 00916",
+          "type": "SOUND",
+          "start": 916,
+          "end": 942,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 00952",
+          "type": "SOUND",
+          "start": 952,
+          "end": 978,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 00988",
+          "type": "SOUND",
+          "start": 988,
+          "end": 1014,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 01024",
+          "type": "SOUND",
+          "start": 1024,
+          "end": 1050,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 01060",
+          "type": "SOUND",
+          "start": 1060,
+          "end": 1086,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 01096",
+          "type": "SOUND",
+          "start": 1096,
+          "end": 1122,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 01132",
+          "type": "SOUND",
+          "start": 1132,
+          "end": 1158,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 01168",
+          "type": "SOUND",
+          "start": 1168,
+          "end": 1194,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 01204",
+          "type": "SOUND",
+          "start": 1204,
+          "end": 1230,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 01240",
+          "type": "SOUND",
+          "start": 1240,
+          "end": 1266,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 01276",
+          "type": "SOUND",
+          "start": 1276,
+          "end": 1302,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 02239",
+          "type": "SOUND",
+          "start": 2239,
+          "end": 2265,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 02275",
+          "type": "SOUND",
+          "start": 2275,
+          "end": 2301,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 02311",
+          "type": "SOUND",
+          "start": 2311,
+          "end": 2337,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 02347",
+          "type": "SOUND",
+          "start": 2347,
+          "end": 2373,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 02383",
+          "type": "SOUND",
+          "start": 2383,
+          "end": 2409,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 02419",
+          "type": "SOUND",
+          "start": 2419,
+          "end": 2445,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 02455",
+          "type": "SOUND",
+          "start": 2455,
+          "end": 2481,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 02491",
+          "type": "SOUND",
+          "start": 2491,
+          "end": 2517,
+          "source_scene": null
+        },
+        {
+          "name": "FX snow footstep 02527",
+          "type": "SOUND",
+          "start": 2527,
+          "end": 2553,
+          "source_scene": null
+        },
+        {
+          "name": "Episode title",
+          "type": "IMAGE",
+          "start": 1,
+          "end": 145,
+          "source_scene": null
+        },
+        {
+          "name": "To be continued",
+          "type": "IMAGE",
+          "start": 12480,
+          "end": 12601,
+          "source_scene": null
+        }
+      ]
+    }
+  ],
+  "scene_samples": [
+    {
+      "scene": "01 - Forest Walk WIP",
+      "frame": 1,
+      "camera": {
+        "name": "Steve POV",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          -0.0,
+          0.0
+        ]
+      },
+      "objects": [
+        {
+          "name": "Herobrine root",
+          "type": "EMPTY",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Herobrine rootAction"
+        },
+        {
+          "name": "Body",
+          "type": "EMPTY",
+          "parent": "Herobrine root",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "BodyAction"
+        },
+        {
+          "name": "Head pivot",
+          "type": "EMPTY",
+          "parent": "Body",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Head pivotAction"
+        },
+        {
+          "name": "White eye",
+          "type": "MESH",
+          "parent": "Head pivot",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "White eye.001",
+          "type": "MESH",
+          "parent": "Head pivot",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Left upper arm",
+          "type": "MESH",
+          "parent": "Left shoulder",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Right upper arm",
+          "type": "MESH",
+          "parent": "Right shoulder",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Left forearm",
+          "type": "MESH",
+          "parent": "Left elbow",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Right forearm",
+          "type": "MESH",
+          "parent": "Right elbow",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern handle top",
+          "type": "MESH",
+          "parent": "Lantern attachment",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern handle side",
+          "type": "MESH",
+          "parent": "Lantern attachment",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern handle side.001",
+          "type": "MESH",
+          "parent": "Lantern attachment",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern warm light",
+          "type": "LIGHT",
+          "parent": "Lantern attachment",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Steve POV",
+          "type": "CAMERA",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Steve POVAction"
+        },
+        {
+          "name": "Steve POV arm rig",
+          "type": "EMPTY",
+          "parent": "Steve POV",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Steve POV arm rigAction"
+        },
+        {
+          "name": "Steve visible forearm",
+          "type": "MESH",
+          "parent": "Steve POV arm rig",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        }
+      ]
+    },
+    {
+      "scene": "01 - Forest Walk WIP",
+      "frame": 750,
+      "camera": {
+        "name": "Steve POV",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          -0.0,
+          0.0
+        ]
+      },
+      "objects": [
+        {
+          "name": "Herobrine root",
+          "type": "EMPTY",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Herobrine rootAction"
+        },
+        {
+          "name": "Body",
+          "type": "EMPTY",
+          "parent": "Herobrine root",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "BodyAction"
+        },
+        {
+          "name": "Head pivot",
+          "type": "EMPTY",
+          "parent": "Body",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Head pivotAction"
+        },
+        {
+          "name": "White eye",
+          "type": "MESH",
+          "parent": "Head pivot",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "White eye.001",
+          "type": "MESH",
+          "parent": "Head pivot",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Left upper arm",
+          "type": "MESH",
+          "parent": "Left shoulder",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Right upper arm",
+          "type": "MESH",
+          "parent": "Right shoulder",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Left forearm",
+          "type": "MESH",
+          "parent": "Left elbow",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Right forearm",
+          "type": "MESH",
+          "parent": "Right elbow",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern handle top",
+          "type": "MESH",
+          "parent": "Lantern attachment",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern handle side",
+          "type": "MESH",
+          "parent": "Lantern attachment",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern handle side.001",
+          "type": "MESH",
+          "parent": "Lantern attachment",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern warm light",
+          "type": "LIGHT",
+          "parent": "Lantern attachment",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Steve POV",
+          "type": "CAMERA",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Steve POVAction"
+        },
+        {
+          "name": "Steve POV arm rig",
+          "type": "EMPTY",
+          "parent": "Steve POV",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Steve POV arm rigAction"
+        },
+        {
+          "name": "Steve visible forearm",
+          "type": "MESH",
+          "parent": "Steve POV arm rig",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        }
+      ]
+    },
+    {
+      "scene": "01 - Forest Walk WIP",
+      "frame": 1500,
+      "camera": {
+        "name": "Steve POV",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          -0.0,
+          0.0
+        ]
+      },
+      "objects": [
+        {
+          "name": "Herobrine root",
+          "type": "EMPTY",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Herobrine rootAction"
+        },
+        {
+          "name": "Body",
+          "type": "EMPTY",
+          "parent": "Herobrine root",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "BodyAction"
+        },
+        {
+          "name": "Head pivot",
+          "type": "EMPTY",
+          "parent": "Body",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Head pivotAction"
+        },
+        {
+          "name": "White eye",
+          "type": "MESH",
+          "parent": "Head pivot",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "White eye.001",
+          "type": "MESH",
+          "parent": "Head pivot",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Left upper arm",
+          "type": "MESH",
+          "parent": "Left shoulder",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Right upper arm",
+          "type": "MESH",
+          "parent": "Right shoulder",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Left forearm",
+          "type": "MESH",
+          "parent": "Left elbow",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Right forearm",
+          "type": "MESH",
+          "parent": "Right elbow",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern handle top",
+          "type": "MESH",
+          "parent": "Lantern attachment",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern handle side",
+          "type": "MESH",
+          "parent": "Lantern attachment",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern handle side.001",
+          "type": "MESH",
+          "parent": "Lantern attachment",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern warm light",
+          "type": "LIGHT",
+          "parent": "Lantern attachment",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Steve POV",
+          "type": "CAMERA",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Steve POVAction"
+        },
+        {
+          "name": "Steve POV arm rig",
+          "type": "EMPTY",
+          "parent": "Steve POV",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Steve POV arm rigAction"
+        },
+        {
+          "name": "Steve visible forearm",
+          "type": "MESH",
+          "parent": "Steve POV arm rig",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        }
+      ]
+    },
+    {
+      "scene": "02 - Camp and frozen lake WIP",
+      "frame": 1501,
+      "camera": {
+        "name": "Steve POV.001",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          -0.0,
+          0.0
+        ]
+      },
+      "objects": [
+        {
+          "name": "Snowman arm",
+          "type": "MESH",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Snowman arm.001",
+          "type": "MESH",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Herobrine root.001",
+          "type": "EMPTY",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Herobrine rootAction.001"
+        },
+        {
+          "name": "Body.001",
+          "type": "EMPTY",
+          "parent": "Herobrine root.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "BodyAction.001"
+        },
+        {
+          "name": "Head pivot.001",
+          "type": "EMPTY",
+          "parent": "Body.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Head pivotAction.001"
+        },
+        {
+          "name": "White eye.002",
+          "type": "MESH",
+          "parent": "Head pivot.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "White eye.003",
+          "type": "MESH",
+          "parent": "Head pivot.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Left upper arm.001",
+          "type": "MESH",
+          "parent": "Left shoulder.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Right upper arm.001",
+          "type": "MESH",
+          "parent": "Right shoulder.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Left forearm.001",
+          "type": "MESH",
+          "parent": "Left elbow.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Right forearm.001",
+          "type": "MESH",
+          "parent": "Right elbow.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern handle top.001",
+          "type": "MESH",
+          "parent": "Lantern attachment.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern handle side.002",
+          "type": "MESH",
+          "parent": "Lantern attachment.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern handle side.003",
+          "type": "MESH",
+          "parent": "Lantern attachment.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern warm light.001",
+          "type": "LIGHT",
+          "parent": "Lantern attachment.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Steve POV.001",
+          "type": "CAMERA",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Steve POVAction.001"
+        },
+        {
+          "name": "Steve POV arm rig.001",
+          "type": "EMPTY",
+          "parent": "Steve POV.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Steve visible forearm.001",
+          "type": "MESH",
+          "parent": "Steve POV arm rig.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        }
+      ]
+    },
+    {
+      "scene": "02 - Camp and frozen lake WIP",
+      "frame": 2250,
+      "camera": {
+        "name": "Steve POV.001",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          -0.0,
+          0.0
+        ]
+      },
+      "objects": [
+        {
+          "name": "Snowman arm",
+          "type": "MESH",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Snowman arm.001",
+          "type": "MESH",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Herobrine root.001",
+          "type": "EMPTY",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Herobrine rootAction.001"
+        },
+        {
+          "name": "Body.001",
+          "type": "EMPTY",
+          "parent": "Herobrine root.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "BodyAction.001"
+        },
+        {
+          "name": "Head pivot.001",
+          "type": "EMPTY",
+          "parent": "Body.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Head pivotAction.001"
+        },
+        {
+          "name": "White eye.002",
+          "type": "MESH",
+          "parent": "Head pivot.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "White eye.003",
+          "type": "MESH",
+          "parent": "Head pivot.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Left upper arm.001",
+          "type": "MESH",
+          "parent": "Left shoulder.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Right upper arm.001",
+          "type": "MESH",
+          "parent": "Right shoulder.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Left forearm.001",
+          "type": "MESH",
+          "parent": "Left elbow.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Right forearm.001",
+          "type": "MESH",
+          "parent": "Right elbow.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern handle top.001",
+          "type": "MESH",
+          "parent": "Lantern attachment.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern handle side.002",
+          "type": "MESH",
+          "parent": "Lantern attachment.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern handle side.003",
+          "type": "MESH",
+          "parent": "Lantern attachment.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern warm light.001",
+          "type": "LIGHT",
+          "parent": "Lantern attachment.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Steve POV.001",
+          "type": "CAMERA",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Steve POVAction.001"
+        },
+        {
+          "name": "Steve POV arm rig.001",
+          "type": "EMPTY",
+          "parent": "Steve POV.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Steve visible forearm.001",
+          "type": "MESH",
+          "parent": "Steve POV arm rig.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        }
+      ]
+    },
+    {
+      "scene": "02 - Camp and frozen lake WIP",
+      "frame": 3000,
+      "camera": {
+        "name": "Steve POV.001",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          -0.0,
+          0.0
+        ]
+      },
+      "objects": [
+        {
+          "name": "Snowman arm",
+          "type": "MESH",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Snowman arm.001",
+          "type": "MESH",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Herobrine root.001",
+          "type": "EMPTY",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Herobrine rootAction.001"
+        },
+        {
+          "name": "Body.001",
+          "type": "EMPTY",
+          "parent": "Herobrine root.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "BodyAction.001"
+        },
+        {
+          "name": "Head pivot.001",
+          "type": "EMPTY",
+          "parent": "Body.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Head pivotAction.001"
+        },
+        {
+          "name": "White eye.002",
+          "type": "MESH",
+          "parent": "Head pivot.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "White eye.003",
+          "type": "MESH",
+          "parent": "Head pivot.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Left upper arm.001",
+          "type": "MESH",
+          "parent": "Left shoulder.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Right upper arm.001",
+          "type": "MESH",
+          "parent": "Right shoulder.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Left forearm.001",
+          "type": "MESH",
+          "parent": "Left elbow.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Right forearm.001",
+          "type": "MESH",
+          "parent": "Right elbow.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern handle top.001",
+          "type": "MESH",
+          "parent": "Lantern attachment.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern handle side.002",
+          "type": "MESH",
+          "parent": "Lantern attachment.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern handle side.003",
+          "type": "MESH",
+          "parent": "Lantern attachment.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern warm light.001",
+          "type": "LIGHT",
+          "parent": "Lantern attachment.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Steve POV.001",
+          "type": "CAMERA",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Steve POVAction.001"
+        },
+        {
+          "name": "Steve POV arm rig.001",
+          "type": "EMPTY",
+          "parent": "Steve POV.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Steve visible forearm.001",
+          "type": "MESH",
+          "parent": "Steve POV arm rig.001",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        }
+      ]
+    },
+    {
+      "scene": "03-05 - Mystery storm and construction WIP",
+      "frame": 3001,
+      "camera": {
+        "name": "Steve POV.002",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          -0.0,
+          0.0
+        ]
+      },
+      "objects": [
+        {
+          "name": "Snowman arm.002",
+          "type": "MESH",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Snowman arm.003",
+          "type": "MESH",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Herobrine root.002",
+          "type": "EMPTY",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Herobrine rootAction.002"
+        },
+        {
+          "name": "Body.002",
+          "type": "EMPTY",
+          "parent": "Herobrine root.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "BodyAction.002"
+        },
+        {
+          "name": "Head pivot.002",
+          "type": "EMPTY",
+          "parent": "Body.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Head pivotAction.002"
+        },
+        {
+          "name": "White eye.004",
+          "type": "MESH",
+          "parent": "Head pivot.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "White eye.005",
+          "type": "MESH",
+          "parent": "Head pivot.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Left upper arm.002",
+          "type": "MESH",
+          "parent": "Left shoulder.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Right upper arm.002",
+          "type": "MESH",
+          "parent": "Right shoulder.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Left forearm.002",
+          "type": "MESH",
+          "parent": "Left elbow.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Right forearm.002",
+          "type": "MESH",
+          "parent": "Right elbow.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern handle top.002",
+          "type": "MESH",
+          "parent": "Lantern attachment.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern handle side.004",
+          "type": "MESH",
+          "parent": "Lantern attachment.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern handle side.005",
+          "type": "MESH",
+          "parent": "Lantern attachment.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern warm light.002",
+          "type": "LIGHT",
+          "parent": "Lantern attachment.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Steve POV.002",
+          "type": "CAMERA",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Steve POVAction.002"
+        },
+        {
+          "name": "Steve POV arm rig.002",
+          "type": "EMPTY",
+          "parent": "Steve POV.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Steve visible forearm.002",
+          "type": "MESH",
+          "parent": "Steve POV arm rig.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": "Steve visible forearmAction"
+        },
+        {
+          "name": "Distant figure arm",
+          "type": "MESH",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": true,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": "Distant figure armAction"
+        },
+        {
+          "name": "Distant figure arm.001",
+          "type": "MESH",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": true,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": "Distant figure arm.001Action"
+        },
+        {
+          "name": "Construction left hand",
+          "type": "EMPTY",
+          "parent": "Left elbow.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Exterior door handle",
+          "type": "MESH",
+          "parent": "Exterior door hinge",
+          "parent_type": "OBJECT",
+          "hide_render": true,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": "Exterior door handleAction"
+        },
+        {
+          "name": "Exterior door handle.001",
+          "type": "MESH",
+          "parent": "Exterior door hinge.001",
+          "parent_type": "OBJECT",
+          "hide_render": true,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": "Exterior door handle.001Action"
+        }
+      ]
+    },
+    {
+      "scene": "03-05 - Mystery storm and construction WIP",
+      "frame": 5850,
+      "camera": {
+        "name": "Steve POV.002",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          -0.0,
+          0.0
+        ]
+      },
+      "objects": [
+        {
+          "name": "Snowman arm.002",
+          "type": "MESH",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Snowman arm.003",
+          "type": "MESH",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Herobrine root.002",
+          "type": "EMPTY",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Herobrine rootAction.002"
+        },
+        {
+          "name": "Body.002",
+          "type": "EMPTY",
+          "parent": "Herobrine root.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "BodyAction.002"
+        },
+        {
+          "name": "Head pivot.002",
+          "type": "EMPTY",
+          "parent": "Body.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Head pivotAction.002"
+        },
+        {
+          "name": "White eye.004",
+          "type": "MESH",
+          "parent": "Head pivot.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "White eye.005",
+          "type": "MESH",
+          "parent": "Head pivot.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Left upper arm.002",
+          "type": "MESH",
+          "parent": "Left shoulder.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Right upper arm.002",
+          "type": "MESH",
+          "parent": "Right shoulder.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Left forearm.002",
+          "type": "MESH",
+          "parent": "Left elbow.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Right forearm.002",
+          "type": "MESH",
+          "parent": "Right elbow.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern handle top.002",
+          "type": "MESH",
+          "parent": "Lantern attachment.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern handle side.004",
+          "type": "MESH",
+          "parent": "Lantern attachment.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern handle side.005",
+          "type": "MESH",
+          "parent": "Lantern attachment.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern warm light.002",
+          "type": "LIGHT",
+          "parent": "Lantern attachment.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Steve POV.002",
+          "type": "CAMERA",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Steve POVAction.002"
+        },
+        {
+          "name": "Steve POV arm rig.002",
+          "type": "EMPTY",
+          "parent": "Steve POV.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Steve visible forearm.002",
+          "type": "MESH",
+          "parent": "Steve POV arm rig.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": "Steve visible forearmAction"
+        },
+        {
+          "name": "Distant figure arm",
+          "type": "MESH",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": true,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": "Distant figure armAction"
+        },
+        {
+          "name": "Distant figure arm.001",
+          "type": "MESH",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": true,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": "Distant figure arm.001Action"
+        },
+        {
+          "name": "Construction left hand",
+          "type": "EMPTY",
+          "parent": "Left elbow.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Exterior door handle",
+          "type": "MESH",
+          "parent": "Exterior door hinge",
+          "parent_type": "OBJECT",
+          "hide_render": true,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": "Exterior door handleAction"
+        },
+        {
+          "name": "Exterior door handle.001",
+          "type": "MESH",
+          "parent": "Exterior door hinge.001",
+          "parent_type": "OBJECT",
+          "hide_render": true,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": "Exterior door handle.001Action"
+        }
+      ]
+    },
+    {
+      "scene": "03-05 - Mystery storm and construction WIP",
+      "frame": 8700,
+      "camera": {
+        "name": "Steve POV.002",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          -0.0,
+          0.0
+        ]
+      },
+      "objects": [
+        {
+          "name": "Snowman arm.002",
+          "type": "MESH",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Snowman arm.003",
+          "type": "MESH",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Herobrine root.002",
+          "type": "EMPTY",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Herobrine rootAction.002"
+        },
+        {
+          "name": "Body.002",
+          "type": "EMPTY",
+          "parent": "Herobrine root.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "BodyAction.002"
+        },
+        {
+          "name": "Head pivot.002",
+          "type": "EMPTY",
+          "parent": "Body.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Head pivotAction.002"
+        },
+        {
+          "name": "White eye.004",
+          "type": "MESH",
+          "parent": "Head pivot.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "White eye.005",
+          "type": "MESH",
+          "parent": "Head pivot.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Left upper arm.002",
+          "type": "MESH",
+          "parent": "Left shoulder.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Right upper arm.002",
+          "type": "MESH",
+          "parent": "Right shoulder.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Left forearm.002",
+          "type": "MESH",
+          "parent": "Left elbow.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Right forearm.002",
+          "type": "MESH",
+          "parent": "Right elbow.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern handle top.002",
+          "type": "MESH",
+          "parent": "Lantern attachment.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern handle side.004",
+          "type": "MESH",
+          "parent": "Lantern attachment.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern handle side.005",
+          "type": "MESH",
+          "parent": "Lantern attachment.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Lantern warm light.002",
+          "type": "LIGHT",
+          "parent": "Lantern attachment.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Steve POV.002",
+          "type": "CAMERA",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Steve POVAction.002"
+        },
+        {
+          "name": "Steve POV arm rig.002",
+          "type": "EMPTY",
+          "parent": "Steve POV.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Steve visible forearm.002",
+          "type": "MESH",
+          "parent": "Steve POV arm rig.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": "Steve visible forearmAction"
+        },
+        {
+          "name": "Distant figure arm",
+          "type": "MESH",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": true,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": "Distant figure armAction"
+        },
+        {
+          "name": "Distant figure arm.001",
+          "type": "MESH",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": true,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": "Distant figure arm.001Action"
+        },
+        {
+          "name": "Construction left hand",
+          "type": "EMPTY",
+          "parent": "Left elbow.002",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Exterior door handle",
+          "type": "MESH",
+          "parent": "Exterior door hinge",
+          "parent_type": "OBJECT",
+          "hide_render": true,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": "Exterior door handleAction"
+        },
+        {
+          "name": "Exterior door handle.001",
+          "type": "MESH",
+          "parent": "Exterior door hinge.001",
+          "parent_type": "OBJECT",
+          "hide_render": true,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": "Exterior door handle.001Action"
+        }
+      ]
+    },
+    {
+      "scene": "06-08 - Shelter night and ending WIP",
+      "frame": 8701,
+      "camera": {
+        "name": "Steve POV.003",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          -0.0,
+          0.0
+        ]
+      },
+      "objects": [
+        {
+          "name": "Fire warm light",
+          "type": "LIGHT",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Door handle",
+          "type": "MESH",
+          "parent": "Door hinge left",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Door handle.001",
+          "type": "MESH",
+          "parent": "Door hinge right",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Herobrine root.003",
+          "type": "EMPTY",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Herobrine rootAction.003"
+        },
+        {
+          "name": "Body.003",
+          "type": "EMPTY",
+          "parent": "Herobrine root.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Head pivot.003",
+          "type": "EMPTY",
+          "parent": "Body.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Head pivotAction.003"
+        },
+        {
+          "name": "White eye.006",
+          "type": "MESH",
+          "parent": "Head pivot.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "White eye.007",
+          "type": "MESH",
+          "parent": "Head pivot.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Left upper arm.003",
+          "type": "MESH",
+          "parent": "Left shoulder.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Right upper arm.003",
+          "type": "MESH",
+          "parent": "Right shoulder.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Left forearm.003",
+          "type": "MESH",
+          "parent": "Left elbow.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Right forearm.003",
+          "type": "MESH",
+          "parent": "Right elbow.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Steve POV.003",
+          "type": "CAMERA",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Steve POVAction.003"
+        },
+        {
+          "name": "Steve POV - Herobrine reaction",
+          "type": "CAMERA",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Steve POV arm rig.003",
+          "type": "EMPTY",
+          "parent": "Steve POV.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Steve visible forearm.003",
+          "type": "MESH",
+          "parent": "Steve POV arm rig.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        }
+      ]
+    },
+    {
+      "scene": "06-08 - Shelter night and ending WIP",
+      "frame": 10650,
+      "camera": {
+        "name": "Steve POV.003",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          -0.0,
+          0.0
+        ]
+      },
+      "objects": [
+        {
+          "name": "Fire warm light",
+          "type": "LIGHT",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Door handle",
+          "type": "MESH",
+          "parent": "Door hinge left",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Door handle.001",
+          "type": "MESH",
+          "parent": "Door hinge right",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Herobrine root.003",
+          "type": "EMPTY",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Herobrine rootAction.003"
+        },
+        {
+          "name": "Body.003",
+          "type": "EMPTY",
+          "parent": "Herobrine root.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Head pivot.003",
+          "type": "EMPTY",
+          "parent": "Body.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Head pivotAction.003"
+        },
+        {
+          "name": "White eye.006",
+          "type": "MESH",
+          "parent": "Head pivot.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "White eye.007",
+          "type": "MESH",
+          "parent": "Head pivot.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Left upper arm.003",
+          "type": "MESH",
+          "parent": "Left shoulder.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Right upper arm.003",
+          "type": "MESH",
+          "parent": "Right shoulder.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Left forearm.003",
+          "type": "MESH",
+          "parent": "Left elbow.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Right forearm.003",
+          "type": "MESH",
+          "parent": "Right elbow.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Steve POV.003",
+          "type": "CAMERA",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Steve POVAction.003"
+        },
+        {
+          "name": "Steve POV - Herobrine reaction",
+          "type": "CAMERA",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Steve POV arm rig.003",
+          "type": "EMPTY",
+          "parent": "Steve POV.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Steve visible forearm.003",
+          "type": "MESH",
+          "parent": "Steve POV arm rig.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        }
+      ]
+    },
+    {
+      "scene": "06-08 - Shelter night and ending WIP",
+      "frame": 12600,
+      "camera": {
+        "name": "Steve POV.003",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          -0.0,
+          0.0
+        ]
+      },
+      "objects": [
+        {
+          "name": "Fire warm light",
+          "type": "LIGHT",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Door handle",
+          "type": "MESH",
+          "parent": "Door hinge left",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Door handle.001",
+          "type": "MESH",
+          "parent": "Door hinge right",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Herobrine root.003",
+          "type": "EMPTY",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Herobrine rootAction.003"
+        },
+        {
+          "name": "Body.003",
+          "type": "EMPTY",
+          "parent": "Herobrine root.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Head pivot.003",
+          "type": "EMPTY",
+          "parent": "Body.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Head pivotAction.003"
+        },
+        {
+          "name": "White eye.006",
+          "type": "MESH",
+          "parent": "Head pivot.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "White eye.007",
+          "type": "MESH",
+          "parent": "Head pivot.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Left upper arm.003",
+          "type": "MESH",
+          "parent": "Left shoulder.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Right upper arm.003",
+          "type": "MESH",
+          "parent": "Right shoulder.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Left forearm.003",
+          "type": "MESH",
+          "parent": "Left elbow.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Right forearm.003",
+          "type": "MESH",
+          "parent": "Right elbow.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        },
+        {
+          "name": "Steve POV.003",
+          "type": "CAMERA",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": "Steve POVAction.003"
+        },
+        {
+          "name": "Steve POV - Herobrine reaction",
+          "type": "CAMERA",
+          "parent": null,
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Steve POV arm rig.003",
+          "type": "EMPTY",
+          "parent": "Steve POV.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "action": null
+        },
+        {
+          "name": "Steve visible forearm.003",
+          "type": "MESH",
+          "parent": "Steve POV arm rig.003",
+          "parent_type": "OBJECT",
+          "hide_render": false,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "dimensions": [
+            0.25,
+            0.25,
+            0.375
+          ],
+          "action": null
+        }
+      ]
+    },
+    {
+      "scene": "Episode 02 - Master WIP",
+      "frame": 1,
+      "camera": null,
+      "objects": []
+    },
+    {
+      "scene": "Episode 02 - Master WIP",
+      "frame": 6300,
+      "camera": null,
+      "objects": []
+    },
+    {
+      "scene": "Episode 02 - Master WIP",
+      "frame": 12600,
+      "camera": null,
+      "objects": []
+    }
+  ]
+}
