@@ -1,0 +1,203 @@
+name: Publish Episode 02 validation deliverables
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/**"]
+    paths:
+      - ".github/workflows/episode02-publish-validation.yml"
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish-existing-renders:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Download the successful render outputs (no Blender render step)
+        uses: actions/download-artifact@v4
+        with:
+          name: episode02-validation-visual-proof
+          run-id: 50116100526
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/episode02-original
+
+      - name: Inspect preserved render files
+        shell: bash
+        run: |
+          set -euo pipefail
+          find "$RUNNER_TEMP/episode02-original" -type f -printf '%P %s bytes\n' | sort
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])/'episode02-original'
+          reports=list(root.rglob('episode02-validation.json'))
+          if len(reports)!=1: raise SystemExit(f'Expected one report; found {len(reports)}')
+          data=json.loads(reports[0].read_text())
+          assert data.get('blender_version')=='5.0.1', data.get('blender_version')
+          assert len(data.get('projects',[]))==6, 'not all six project inspections are present'
+          assert all(p.get('open_status')=='opened' and p.get('input_hash_preserved') for p in data['projects']), 'a project open/hash validation failed'
+          stills=list(root.rglob('stills/*.png'))
+          frames=list(root.rglob('motion_frames/*.png'))
+          assert len(stills)==5, f'Expected exactly five rendered stills, found {len(stills)}'
+          assert len(frames)==180, f'Expected 180 previously rendered frames, found {len(frames)}'
+          for p in stills+frames:
+              if p.stat().st_size<1000: raise SystemExit(f'Unexpectedly small PNG: {p}')
+          print(f"Preserved existing outputs: {len(stills)} stills, {len(frames)} motion frames; no rerender.")
+          PY
+
+      - name: Encode existing numbered frames with robust concat input and verify MP4
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])/'episode02-original'
+          frames=sorted(root.rglob('motion_frames/*.png'))
+          # Use absolute escaped paths in ffconcat; this tolerates numbering that
+          # starts at the scene's timeline frame rather than 0001.
+          manifest=root/'motion-frames.ffconcat'
+          manifest.write_text('ffconcat version 1.0\\n'+''.join("file '"+str(p).replace("'", "'\\\\''")+"'\\n" for p in frames))
+          print(f'FFMPEG_INPUT_FRAMES={len(frames)}')
+          print(manifest.read_text()[:1000])
+          PY
+          ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 \
+            -r 60 -i "$RUNNER_TEMP/episode02-original/motion-frames.ffconcat" \
+            -frames:v 180 -an -c:v libx264 -preset veryfast -crf 20 \
+            -pix_fmt yuv420p -movflags +faststart \
+            "$RUNNER_TEMP/episode02-master-motion-test-270x480-60fps.mp4"
+          ffprobe -v error -count_frames -select_streams v:0 \
+            -show_entries stream=width,height,r_frame_rate,avg_frame_rate,nb_frames,nb_read_frames \
+            -show_entries format=duration -of json \
+            "$RUNNER_TEMP/episode02-master-motion-test-270x480-60fps.mp4" \
+            > "$RUNNER_TEMP/motion-test-ffprobe.json"
+          cat "$RUNNER_TEMP/motion-test-ffprobe.json"
+          python - <<'PY'
+          import json, os
+          d=json.loads(open(os.environ['RUNNER_TEMP']+'/motion-test-ffprobe.json').read())
+          s=d['streams'][0]
+          assert (s['width'],s['height'],s['r_frame_rate'],s['avg_frame_rate'])==(270,480,'60/1','60/1'),s
+          assert int(s['nb_read_frames'])==180,s
+          print('PASS: frame-derived 270x480 H.264 motion test, 180 frames at 60 fps')
+          PY
+
+      - name: Prepare individually downloadable assets and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/episode02-release-assets"
+          mkdir -p "$out/stills" "$out/projects"
+          cp "$RUNNER_TEMP/episode02-master-motion-test-270x480-60fps.mp4" "$out/"
+          cp "$RUNNER_TEMP/motion-test-ffprobe.json" "$out/"
+          report=$(find "$RUNNER_TEMP/episode02-original" -name episode02-validation.json -print -quit)
+          cp "$report" "$out/episode02-validation.json"
+          for f in "$RUNNER_TEMP"/episode02-original/stills/*.png; do cp "$f" "$out/stills/"; done
+          # Include only the six reconstructed .blend files, not redundant compressed source copies.
+          python - <<'PY'
+          import os, shutil
+          from pathlib import Path
+          src=Path(os.environ['RUNNER_TEMP'])/'episode02-original/project-files/reconstructed'
+          dst=Path(os.environ['RUNNER_TEMP'])/'episode02-release-assets/projects'
+          blends=list(src.rglob('*.blend'))
+          if len(blends)!=6: raise SystemExit(f'Expected six reconstructed projects, found {len(blends)}')
+          for p in blends:
+              target=dst/p.relative_to(src)
+              target.parent.mkdir(parents=True,exist_ok=True)
+              shutil.copy2(p,target)
+          PY
+          cd "$out"
+          find . -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+          find . -type f -printf '%P %s bytes\n' | sort
+
+      - name: Upload validation report as its own downloadable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode02-validation-report
+          path: ${{ runner.temp }}/episode02-release-assets/episode02-validation.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload snowy forest still
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode02-still-snowy-forest
+          path: ${{ runner.temp }}/episode02-release-assets/stills/snowy_forest_*.png
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload frozen lake still
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode02-still-frozen-lake
+          path: ${{ runner.temp }}/episode02-release-assets/stills/frozen_lake_*.png
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload Herobrine still
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode02-still-herobrine
+          path: ${{ runner.temp }}/episode02-release-assets/stills/herobrine_walk_*.png
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload shelter interior still
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode02-still-shelter-interior
+          path: ${{ runner.temp }}/episode02-release-assets/stills/shelter_interior_*.png
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload shelter entrance still
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode02-still-shelter-entrance
+          path: ${{ runner.temp }}/episode02-release-assets/stills/shelter_entrance_*.png
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload master motion test as its own downloadable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode02-master-motion-test
+          path: |
+            ${{ runner.temp }}/episode02-release-assets/episode02-master-motion-test-270x480-60fps.mp4
+            ${{ runner.temp }}/episode02-release-assets/motion-test-ffprobe.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload Blender project files as their own artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode02-blender-project-files
+          path: ${{ runner.temp }}/episode02-release-assets/projects/
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload all required deliverables as direct GitHub Release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="episode02-validation-${GITHUB_RUN_ID}"
+          gh release create "$tag" \
+            "$RUNNER_TEMP/episode02-release-assets/episode02-validation.json" \
+            "$RUNNER_TEMP/episode02-release-assets/episode02-master-motion-test-270x480-60fps.mp4" \
+            "$RUNNER_TEMP/episode02-release-assets/motion-test-ffprobe.json" \
+            "$RUNNER_TEMP/episode02-release-assets/SHA256SUMS.txt" \
+            "$RUNNER_TEMP/episode02-release-assets"/stills/*.png \
+            "$RUNNER_TEMP/episode02-release-assets"/projects/BIGBROTHERMC_EP02/previews/master/*.blend \
+            "$RUNNER_TEMP/episode02-release-assets"/projects/BIGBROTHERMC_EP02/previews/scene-01/*.blend \
+            "$RUNNER_TEMP/episode02-release-assets"/projects/BIGBROTHERMC_EP02/previews/scene-02/*.blend \
+            "$RUNNER_TEMP/episode02-release-assets"/projects/BIGBROTHERMC_EP02/previews/scene-03-05/*.blend \
+            "$RUNNER_TEMP/episode02-release-assets"/projects/BIGBROTHERMC_EP02/previews/scene-06-08/*.blend \
+            "$RUNNER_TEMP/episode02-release-assets"/projects/BIGBROTHERMC_EP02/previews/walk-test/*.blend \
+            --title "Episode 02 validation and review outputs" \
+            --notes "Existing six Blender project files were opened and inspected; five stills and the master motion frames are from the completed review render. No scene was rerendered for packaging. MP4 is a frame-derived 60 fps review encode." \
+            --latest=false
+          gh release view "$tag" --json url,assets --jq '{url,assets:[.assets[]|{name,size,url,browser_download_url}]}'
