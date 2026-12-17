@@ -3,6 +3,7 @@
 import argparse, hashlib, json
 from pathlib import Path
 import bpy
+from mathutils import Vector
 from PIL import Image
 
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -45,6 +46,20 @@ def main():
                     if 'Emission Color' in bs.inputs: bs.inputs['Emission Color'].default_value=(1,1,1,1)
                     if 'Emission Strength' in bs.inputs: bs.inputs['Emission Strength'].default_value=3.0
     if not lake.camera or lake.camera.name!='Steve POV.001': raise RuntimeError('Unexpected Herobrine-shot camera assignment')
+    if any(o.hide_render for o in hero_tree): raise RuntimeError('Herobrine rig descendant unexpectedly disabled for render')
+    # Point the existing POV camera at Herobrine's own animated white-eye meshes.
+    # This is a composition correction after hierarchy/visibility/material validation.
+    lake.frame_set(2131); bpy.context.view_layer.update()
+    eye_target=(eye_objs[0].matrix_world.translation+eye_objs[1].matrix_world.translation)*0.5
+    direction=eye_target-lake.camera.matrix_world.translation
+    if direction.length<0.01: raise RuntimeError('Herobrine eye target coincides with POV camera')
+    lake.camera.rotation_euler=direction.to_track_quat('-Z','Y').to_euler()
+    lake.camera.keyframe_insert(data_path='rotation_euler',frame=2131,group='Herobrine reveal camera')
+    bpy.context.view_layer.update()
+    from bpy_extras.object_utils import world_to_camera_view
+    projected=world_to_camera_view(lake,lake.camera,eye_target)
+    if not (0.15<projected.x<0.85 and 0.18<projected.y<0.82):
+        raise RuntimeError(f'Herobrine eye target outside safe frame: {tuple(projected)}')
     # Keep Steve POV camera and hand rig. Hide only the separate full-body Hero model
     # at the review frame, with adjacent visibility keys so its animation remains intact.
     pov=shelter.objects.get('Steve POV.003')
