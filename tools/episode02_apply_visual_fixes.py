@@ -133,7 +133,7 @@ def main():
  frames=[('herobrine',hero,2131),('frozen_lake',hero,2400),('shelter_interior',shelter,8800),('shelter_entrance',shelter,12250)]
  for scene in bpy.data.scenes:
   scene.render.resolution_x=1440;scene.render.resolution_y=2560;scene.render.resolution_percentage=100;scene.render.fps=60;scene.render.fps_base=1.0
- master.render.use_sequencer=True;master.render.image_settings.file_format='PNG';master.render.image_settings.color_mode='RGBA';master.render.image_settings.color_depth='8'
+ master.render.use_sequencer=False;master.render.image_settings.file_format='PNG';master.render.image_settings.color_mode='RGBA';master.render.image_settings.color_depth='8'
  project.parent.mkdir(parents=True,exist_ok=True)
  # Pack generated overlay images and all existing image resources into the separate project copy.
  try:bpy.ops.file.pack_all()
@@ -142,9 +142,9 @@ def main():
  if sha(source)!=source_hash:raise SystemExit('Original master hash changed during copy preparation')
  out.mkdir(parents=True,exist_ok=True);rows=[]
  for name,scene,frame in frames:
-  master.frame_set(frame);bpy.context.view_layer.update()
-  path=out/f'{name}_corrected_f{frame:05d}.png';master.render.filepath=str(path.with_suffix(''))
-  bpy.ops.render.render(write_still=True,scene=master.name)
+  scene.frame_set(frame);bpy.context.window.scene=scene;bpy.context.view_layer.update()
+  path=out/f'{name}_corrected_f{frame:05d}.png';scene.render.filepath=str(path.with_suffix(''))
+  bpy.ops.render.render(write_still=True,scene=scene.name)
   if not path.is_file():raise SystemExit(f'Render missing: {path}')
   with Image.open(path) as im:
    if im.size!=(1440,2560):raise SystemExit(f'Wrong output size {im.size}: {name}')
