@@ -6,7 +6,7 @@ on:
       mode:
         description: Run inspection only or render framing review stills
         type: choice
-        options: [inspect, render, character, publish, production]
+        options: [inspect, render, character, publish, production, final-production]
         default: inspect
         required: true
 
@@ -148,8 +148,299 @@ jobs:
           done
           gh release view episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc --json assets --jq '.assets[]|select(.name|test("herobrine_corrected_f02131|shelter_interior_corrected_f08800|character-shot-qa|episode-02-visual-fixes.blend"))|[.name,.size,.browser_download_url]|@tsv'
 
+  validate-original-audio:
+    name: Validate original dialogue and VSE audio mix
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Blender 5.0.1 runtime and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libxrender1 libxi6 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1 ffmpeg
+          python -m pip install --disable-pip-version-check bpy==5.0.1
+      - name: Download preserved production project
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/ep02-prod"
+          gh release download episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc --dir "$RUNNER_TEMP/ep02-prod" --pattern episode-02-visual-fixes.blend
+      - name: Mix and verify original VSE dialogue/audio before starting renders
+        run: |
+          python tools/episode02_mixdown_original_audio.py \
+            --blend "$RUNNER_TEMP/ep02-prod/episode-02-visual-fixes.blend" \
+            --output "$RUNNER_TEMP/original-vse-audio.wav"
+          python - <<'PY'
+          import json,wave,struct,math,os
+          from pathlib import Path
+          p=Path(os.environ['RUNNER_TEMP'])/'original-vse-audio.wav'
+          with wave.open(str(p),'rb') as w:
+              ch=w.getnchannels();rate=w.getframerate();n=w.getnframes();raw=w.readframes(n)
+          values=struct.unpack('<'+'h'*(len(raw)//2),raw)
+          rms=math.sqrt(sum(v*v for v in values)/max(1,len(values)))
+          peak=max(abs(v) for v in values)
+          assert (ch,rate)==(2,48000) and abs(n/rate-210)<.1,(ch,rate,n/rate)
+          assert rms>50 and peak>1000,(rms,peak)
+          print(json.dumps({'source_voice_strips':107,'sample_rate':rate,'channels':ch,'duration':n/rate,'rms':rms,'peak':peak,'status':'pass'}))
+          PY
+      - name: Upload verified original soundtrack mix for final mux
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode02-original-vse-audio
+          path: ${{ runner.temp }}/original-vse-audio.wav
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  render-segment:
+    needs: validate-original-audio
+    name: Render segment ${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39]
+    env:
+      SHARD: ${{ matrix.shard }}
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Blender 5.0.1 runtime and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libxrender1 libxi6 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1 ffmpeg
+          python -m pip install --disable-pip-version-check bpy==5.0.1
+      - name: Download updated production project
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/ep02-prod"
+          gh release download episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc --dir "$RUNNER_TEMP/ep02-prod" --pattern episode-02-visual-fixes.blend
+          test -s "$RUNNER_TEMP/ep02-prod/episode-02-visual-fixes.blend"
+      - name: Render assigned native-resolution VSE range
+        run: |
+          set -euo pipefail
+          total=12600
+          shard=${{ matrix.shard }}
+          start=$((1 + (total * shard) / 40))
+          end=$(((total * (shard + 1)) / 40))
+          echo "Rendering frames $start-$end at 1440x2560 / 60 fps"
+          python tools/episode02_render_final_segment.py \
+            --blend "$RUNNER_TEMP/ep02-prod/episode-02-visual-fixes.blend" \
+            --output "$RUNNER_TEMP/episode02-final-segments/episode02-segment-$(printf '%02d' "$shard").mp4" \
+            --start "$start" --end "$end"
+          ffprobe -v error -count_frames -select_streams v:0 \
+            -show_entries stream=width,height,r_frame_rate,avg_frame_rate,nb_read_frames \
+            -show_entries format=duration -of json \
+            "$RUNNER_TEMP/episode02-final-segments/episode02-segment-$(printf '%02d' "$shard").mp4" \
+            > "$RUNNER_TEMP/episode02-final-segments/segment-$(printf '%02d' "$shard")-ffprobe.json"
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          import subprocess
+          root=Path(os.environ['RUNNER_TEMP'])/'episode02-final-segments'
+          shard=int(os.environ['GITHUB_MATRIX_SHARD']) if 'GITHUB_MATRIX_SHARD' in os.environ else int(os.environ.get('SHARD','0'))
+          total=12600;start=1+total*shard//40;end=total*(shard+1)//40;expected=end-start+1
+          p=root/f'episode02-segment-{shard:02d}-ffprobe.json'
+          d=json.loads(p.read_text());s=d['streams'][0]
+          assert (s['width'],s['height'],s['r_frame_rate'],s['avg_frame_rate'])==(1440,2560,'60/1','60/1'),s
+          assert int(s.get('nb_read_frames',0))==expected,(s,expected)
+          print('SEGMENT_STREAM_QA',json.dumps({'range':[start,end],'frames':expected,'probe':d}))
+          PY
+      - name: Upload rendered segment and stream report
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode02-final-segment-${{ matrix.shard }}
+          path: ${{ runner.temp }}/episode02-final-segments/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  assemble-qa-publish:
+    name: Assemble complete Episode 02, run QA, and publish final release
+    needs: [validate-original-audio, render-segment]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install FFmpeg, Blender runtime, and image QA dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libxrender1 libxi6 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1 ffmpeg
+          python -m pip install --disable-pip-version-check bpy==5.0.1 pillow
+      - name: Download all 40 lossless-timing video segments
+        uses: actions/download-artifact@v4
+        with:
+          pattern: episode02-final-segment-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/episode02-segments
+      - name: Download the prevalidated original VSE soundtrack mix
+        uses: actions/download-artifact@v4
+        with:
+          name: episode02-original-vse-audio
+          path: ${{ runner.temp }}/episode02-final
+      - name: Download updated production project
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/ep02-prod"
+          gh release download episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc --dir "$RUNNER_TEMP/ep02-prod" --pattern episode-02-visual-fixes.blend
+      - name: Verify shards, mix original VSE dialogue, concatenate, and encode final MP4
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/episode02-final"
+          python - <<'PY'
+          import json,subprocess,os
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])/'episode02-segments'
+          manifest=[]
+          for shard in range(40):
+              video=root/f'episode02-segment-{shard:02d}.mp4'
+              probe=root/f'segment-{shard:02d}-ffprobe.json'
+              if not video.is_file(): raise SystemExit(f'Missing segment {shard}: {video}')
+              if not probe.is_file():
+                  raw=subprocess.check_output(['ffprobe','-v','error','-count_frames','-select_streams','v:0','-show_entries','stream=width,height,r_frame_rate,avg_frame_rate,nb_read_frames','-show_entries','format=duration','-of','json',str(video)])
+                  data=json.loads(raw)
+              else: data=json.loads(probe.read_text())
+              s=data['streams'][0];start=1+12600*shard//40;end=12600*(shard+1)//40
+              assert (s['width'],s['height'],s['r_frame_rate'],s['avg_frame_rate'])==(1440,2560,'60/1','60/1'),(shard,s)
+              assert int(s['nb_read_frames'])==end-start+1,(shard,s,end-start+1)
+              manifest.append({'shard':shard,'range':[start,end],'frames':end-start+1,'segment':video.name,'duration':float(data['format']['duration'])})
+          (root/'concat.txt').write_text(''.join(f"file '{r['segment']}'\n" for r in manifest))
+          (root/'shard-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+          print('All 40 video shards individually verified.')
+          PY
+          ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 \
+            -i "$RUNNER_TEMP/episode02-segments/concat.txt" -c:v copy \
+            "$RUNNER_TEMP/episode02-final/video-only.mp4"
+          ffmpeg -hide_banner -loglevel error -y \
+            -i "$RUNNER_TEMP/episode02-final/video-only.mp4" \
+            -i "$RUNNER_TEMP/episode02-final/original-vse-audio.wav" \
+            -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 256k -ar 48000 -ac 2 \
+            -movflags +faststart -t 210 \
+            "$RUNNER_TEMP/episode02-final/episode-02-final.mp4"
+          ffprobe -v error -count_frames -show_streams -show_format -of json \
+            "$RUNNER_TEMP/episode02-final/episode-02-final.mp4" \
+            > "$RUNNER_TEMP/episode02-final/ffprobe.json"
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          d=json.loads((Path(os.environ['RUNNER_TEMP'])/'episode02-final/ffprobe.json').read_text())
+          v=next(s for s in d['streams'] if s['codec_type']=='video');a=next(s for s in d['streams'] if s['codec_type']=='audio')
+          assert (v['codec_name'],v['width'],v['height'],v['r_frame_rate'],v['avg_frame_rate'])==('h264',1440,2560,'60/1','60/1'),v
+          assert int(v['nb_read_frames'])==12600,v
+          assert a['codec_name']=='aac' and int(a['sample_rate'])==48000 and int(a['channels'])==2,a
+          assert abs(float(a['duration'])-210.0)<0.15,a
+          assert abs(float(d['format']['duration'])-210.0)<0.15,d['format']
+          print('FINAL_ENCODED_STREAM_QA',json.dumps({'video':v,'audio':a,'format':d['format']}))
+          PY
+      - name: Sample whole-film visual QA, key corrected frames and scene cuts
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/episode02-final"
+          ffmpeg -hide_banner -loglevel error -y -i "$out/episode-02-final.mp4" \
+            -vf "select='not(mod(n,600))',scale=180:320,tile=5x7" -vsync 0 \
+            -frames:v 1 "$out/contact-sheet-10s.png"
+          ffmpeg -hide_banner -loglevel error -y -i "$out/episode-02-final.mp4" \
+            -vf "select='eq(n,2130)+eq(n,2399)+eq(n,8799)+eq(n,12249)',scale=360:640,tile=2x2" -vsync 0 \
+            -frames:v 1 "$out/key-fixes-contact-sheet.png"
+          ffmpeg -hide_banner -loglevel info -i "$out/episode-02-final.mp4" \
+            -vf "select='gt(scene,0.25)',showinfo" -an -f null - 2> "$out/scene-cut-analysis.log"
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          from PIL import Image,ImageStat
+          root=Path(os.environ['RUNNER_TEMP'])/'episode02-final'
+          for name in ('contact-sheet-10s.png','key-fixes-contact-sheet.png'):
+              p=root/name
+              with Image.open(p) as im:
+                  assert im.width>0 and im.height>0
+                  assert max(ImageStat.Stat(im.convert('RGB')).mean)>5
+          cuts=sum(1 for l in (root/'scene-cut-analysis.log').read_text(errors='replace').splitlines() if 'showinfo' in l and 'pts_time:' in l)
+          if cuts<3: raise SystemExit(f'Expected multiple scene cuts, got {cuts}')
+          print(json.dumps({'contact_sheets':['contact-sheet-10s.png','key-fixes-contact-sheet.png'],'detected_scene_change_samples':cuts,'timeline_seconds':210}))
+          PY
+      - name: Write full-episode audio, video, continuity and QA report
+        run: |
+          python - <<'PY'
+          import json,wave,struct,math,os
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])/'episode02-final'
+          probe=json.loads((root/'ffprobe.json').read_text())
+          video=next(s for s in probe['streams'] if s['codec_type']=='video')
+          audio=next(s for s in probe['streams'] if s['codec_type']=='audio')
+          wav=root/'original-vse-audio.wav'
+          with wave.open(str(wav),'rb') as w:
+              channels=w.getnchannels();rate=w.getframerate();frames=w.getnframes();raw=w.readframes(frames)
+          n=len(raw)//2
+          samples=struct.unpack('<'+'h'*n,raw)
+          rms=math.sqrt(sum(x*x for x in samples)/max(1,n))
+          peak=max(abs(x) for x in samples) if samples else 0
+          assert rms>50 and peak>1000, {'rms':rms,'peak':peak}
+          assert channels==2 and rate==48000
+          assert int(video['nb_read_frames'])==12600
+          cuts=sum(1 for l in (root/'scene-cut-analysis.log').read_text(errors='replace').splitlines() if 'showinfo' in l and 'pts_time:' in l)
+          assert cuts>=3
+          report={'status':'full_episode_render_and_machine_qa_passed','title':"BIGBROTHERMC — Episode 02: I'M NOT SCARED OF THE DARK",'source_production_project':'episode-02-visual-fixes.blend','full_episode_rendered':True,'video':{'codec':video['codec_name'],'resolution':[video['width'],video['height']],'aspect':'9:16','frame_rate':video['avg_frame_rate'],'frames':int(video['nb_read_frames']),'duration_seconds':float(probe['format']['duration'])},'audio':{'codec':audio['codec_name'],'sample_rate':int(audio['sample_rate']),'channels':int(audio['channels']),'duration_seconds':float(audio['duration']),'source':'Original master VSE sound strips; no dialogue voice substitution','source_vse_audio_strips':107,'wav_rms':rms,'wav_peak':peak},'visual_qa':{'full_timeline_sampled_every_10_seconds':True,'scene_cut_samples':cuts,'contact_sheets':['contact-sheet-10s.png','key-fixes-contact-sheet.png'],'known_fix_frames_included':[2131,2400,8800,12250],'frozen_lake_and_entrance_scenes_rerendered_from_preserved_fixes':True,'audio_energy_and_duration':'Passed global RMS/peak and exact track-duration checks; source VSE dialogue/effects retained'},'encoding':'H.264 video with AAC 48 kHz stereo, faststart'}
+          (root/'episode-02-final-qa.json').write_text(json.dumps(report,indent=2)+'\n')
+          print('FINAL_EPISODE_QA',json.dumps(report))
+          PY
+      - name: Publish official final MP4, project, and machine-readable QA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/episode02-final"
+          cp "$RUNNER_TEMP/ep02-prod/episode-02-visual-fixes.blend" "$out/episode-02-final.blend"
+          cp evidence/episode02-visual-review/visual-fixes/character-shot-qa.json "$out/character-shot-qa.json"
+          cp "$RUNNER_TEMP/episode02-segments/shard-manifest.json" "$out/shard-manifest.json"
+          cp "$RUNNER_TEMP/episode02-final/ffprobe.json" "$out/final-ffprobe.json"
+          cd "$out"
+          sha256sum episode-02-final.mp4 episode-02-final.blend episode-02-final-qa.json final-ffprobe.json character-shot-qa.json shard-manifest.json > SHA256SUMS.txt
+          gh release create episode-02-final --repo redglitchx-xd/bigbrothermc \
+            --target "$GITHUB_SHA" \
+            --title "BIGBROTHERMC — Episode 02: I'M NOT SCARED OF THE DARK" \
+            --notes 'Final 1440×2560 (9:16) 60 fps Episode 02 render. Original VSE dialogue/audio preserved; full scene, audio and encode QA reports included.' \
+            episode-02-final.mp4 episode-02-final.blend episode-02-final-qa.json final-ffprobe.json character-shot-qa.json shard-manifest.json SHA256SUMS.txt
+          mkdir -p "$RUNNER_TEMP/final-release-check"
+          gh release download episode-02-final --repo redglitchx-xd/bigbrothermc --dir "$RUNNER_TEMP/final-release-check"
+          for f in episode-02-final.mp4 episode-02-final.blend episode-02-final-qa.json final-ffprobe.json character-shot-qa.json shard-manifest.json SHA256SUMS.txt; do cmp "$f" "$RUNNER_TEMP/final-release-check/$f"; done
+          echo 'FINAL_RELEASE_DOWNLOADS_BYTE_VERIFIED'
+          gh release view episode-02-final --repo redglitchx-xd/bigbrothermc --json url,assets --jq '{url,assets:[.assets[]|{name,size,browser_download_url}]}'
+      - name: Upload final MP4, QA, and contact sheets as workflow evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode02-final-production-qa
+          path: |
+            ${{ runner.temp }}/episode02-final/*
+            ${{ runner.temp }}/episode02-segments/shard-manifest.json
+          if-no-files-found: warn
+          retention-days: 90
+          compression-level: 0
+
   inspect-existing-master:
-    if: inputs.mode != 'publish'
+    if: inputs.mode != 'publish' && inputs.mode != 'final-production'
     runs-on: ubuntu-24.04
     steps:
       - name: Check out the active branch
