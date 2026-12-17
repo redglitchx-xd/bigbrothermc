@@ -1,0 +1,9 @@
+00:00.287  blend            | Read blend: "/home/runner/work/_temp/ep02-prod/episode-02-visual-fixes.blend"
+Traceback (most recent call last):
+  File "/home/runner/work/bigbrothermc/bigbrothermc/tools/episode02_render_final_segment.py", line 41, in <module>
+    if __name__=='__main__': main()
+                             ^^^^^^
+  File "/home/runner/work/bigbrothermc/bigbrothermc/tools/episode02_render_final_segment.py", line 22, in main
+    if not master.render.use_sequencer: raise RuntimeError('Master VSE compositor disabled')
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Master VSE compositor disabled
