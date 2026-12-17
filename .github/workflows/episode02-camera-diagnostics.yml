@@ -1,0 +1,78 @@
+name: Inspect Episode 02 existing camera and arm rigs
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/**"]
+    paths:
+      - ".github/workflows/episode02-camera-diagnostics.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  inspect-existing-master:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the active branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          token: ${{ github.token }}
+      - name: Set up Python 3.11 for the Blender 5.0.1 wheel
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Blender 5.0.1 Python runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libxrender1 libxi6 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1
+          python -m pip install --disable-pip-version-check bpy==5.0.1
+      - name: Download the existing master project from the published Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/ep02-master"
+          gh release download episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc --dir "$RUNNER_TEMP/ep02-master" --pattern episode-02-master-WIP.blend
+      - name: Inspect existing scene, camera, hand, eye, and animation transforms without rendering or saving
+        run: |
+          python - <<'PY'
+          import bpy, json, os, math
+          from pathlib import Path
+          master=Path(os.environ['RUNNER_TEMP'])/'ep02-master/episode-02-master-WIP.blend'
+          result=bpy.ops.wm.open_mainfile(filepath=str(master),load_ui=False)
+          if 'FINISHED' not in result: raise SystemExit(f'Could not open: {result}')
+          needles=('pov','camera','body','head pivot','arm','forearm','hand','herobrine','white eye','steve')
+          def vec(v): return [round(float(x),5) for x in v]
+          report={'blender':bpy.app.version_string,'master_scenes':[],'scene_samples':[]}
+          for scene in bpy.data.scenes:
+              strips=[]
+              if scene.sequence_editor:
+                  strips=[{'name':s.name,'type':s.type,'start':int(s.frame_final_start),'end':int(s.frame_final_end),'source_scene':s.scene.name if s.type=='SCENE' and s.scene else None} for s in scene.sequence_editor.strips]
+              report['master_scenes'].append({'name':scene.name,'camera':scene.camera.name if scene.camera else None,'range':[int(scene.frame_start),int(scene.frame_end)],'fps':scene.render.fps,'resolution':[scene.render.resolution_x,scene.render.resolution_y],'strips':strips})
+              interesting=[o for o in scene.objects if any(n in o.name.lower() for n in needles) and (o.type in {'CAMERA','EMPTY','ARMATURE'} or any(n in o.name.lower() for n in ('head','body','arm','forearm','hand','eye','herobrine')))]
+              marks=sorted(set([int(scene.frame_start),int((scene.frame_start+scene.frame_end)//2),int(scene.frame_end)]))
+              for frame in marks:
+                  scene.frame_set(frame)
+                  bpy.context.view_layer.update()
+                  objs=[]
+                  for o in interesting:
+                      mw=o.matrix_world
+                      loc,rot,scale=mw.decompose()
+                      objs.append({'name':o.name,'type':o.type,'parent':o.parent.name if o.parent else None,'parent_type':o.parent_type,'hide_render':bool(o.hide_render),'location':vec(loc),'rotation':vec(rot.to_euler()),'scale':vec(scale),'dimensions':vec(o.dimensions),'action':o.animation_data.action.name if o.animation_data and o.animation_data.action else None})
+                  cam=scene.camera
+                  camera={'name':cam.name,'location':vec(cam.matrix_world.translation),'rotation':vec(cam.matrix_world.to_euler())} if cam else None
+                  report['scene_samples'].append({'scene':scene.name,'frame':frame,'camera':camera,'objects':objs})
+          out=Path('evidence/episode02-visual-review/camera-diagnostics.json')
+          out.parent.mkdir(parents=True,exist_ok=True)
+          out.write_text(json.dumps(report,indent=2)+'\n')
+          print('Wrote diagnostics:',out)
+          print(json.dumps({'blender':report['blender'],'scenes':report['master_scenes'],'sample_count':len(report['scene_samples'])},indent=2))
+          PY
+      - name: Commit transform diagnostics to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evidence/episode02-visual-review/camera-diagnostics.json
+          git commit -m "Record existing Episode 02 camera and arm transforms" || exit 0
+          git push origin "${GITHUB_REF_NAME}"
