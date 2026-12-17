@@ -415,7 +415,7 @@
     "end_s": 53.0
   },
   "night": {
-    "door_closed_s": 88.4,
+    "door_closed_s": 99.2,
     "noise_at_entrance_s": 109.0
   }
 }
