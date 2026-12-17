@@ -572,6 +572,19 @@ def uv_faces(key, u, v, w, h, d, over=None):
     return out
 
 
+def plane_tiles(mat_key, o, u, v, nu, nv):
+    """Split a rectangle o + s*u + t*v (s,t in 0..1) into nu x nv one-block quads."""
+    out = []
+    for a in range(nu):
+        for b in range(nv):
+            def p(s, t):
+                return tuple(o[i] + u[i] * s + v[i] * t for i in range(3))
+            s0, s1 = a / nu, (a + 1) / nu
+            t0, t1 = b / nv, (b + 1) / nv
+            out.append((mat_key, [p(s0, t0), p(s1, t0), p(s1, t1), p(s0, t1)], UV_FULL))
+    return out
+
+
 def build_shelter_props():
     cname = "PROPS"
     # beds (wool top, planks base) at the back of the cavity. Bed A X[-1,0], bed B X[1,2], Y[-11,-9]
@@ -591,9 +604,18 @@ def build_shelter_props():
                                                     {(0, -1, 0): ("table_front", (0, 0, 1, 1)),
                                                      (0, 0, 1): ("table_top", (0, 0, 1, 1)),
                                                      "all": ("table_side", (0, 0, 1, 1))}), cname)
-    # floor planks over the cavity
-    floor = mesh_object("cavity_floor", [("planks", [(-1, -11, 0.01), (2, -11, 0.01), (2, -7.98, 0.01), (-1, -7.98, 0.01)],
-                                          UV_FULL)], cname)
+    # Spruce-plank lining of the dug cavity (x -1..2, y -11..-8, z 0..3), one 1-block tile per quad.
+    # Inset by EPS into the cavity so it sits inside the dig cubes until they are removed.
+    lining = []
+    E = 0.01
+    lining += plane_tiles("planks", (-1, -11, E), (3, 0, 0), (0, 3, 0), 3, 3)          # floor
+    lining += plane_tiles("planks", (-1, -11, 3 - E), (3, 0, 0), (0, 3, 0), 3, 3)      # ceiling
+    lining += plane_tiles("planks", (-1 + E, -11, 0), (0, 3, 0), (0, 0, 3), 3, 3)      # west wall
+    lining += plane_tiles("planks", (2 - E, -11, 0), (0, 3, 0), (0, 0, 3), 3, 3)       # east wall
+    lining += plane_tiles("planks", (-1, -11 + E, 0), (3, 0, 0), (0, 0, 3), 3, 3)      # back wall
+    lining += plane_tiles("planks", (-1, -8 - E, 0), (1, 0, 0), (0, 0, 3), 1, 3)       # front wall, west of door
+    lining += plane_tiles("planks", (1, -8 - E, 0), (1, 0, 0), (0, 0, 3), 1, 3)        # front wall, east of door
+    floor = mesh_object("cavity_lining", lining, cname)
     # torch on the floor, middle column
     torch_root = empty("shelter_torch_root", cname, location=(0.5, -10.85, 0.0))
     stick = cube_obj("shelter_torch_stick", cname, (0, 0, 0.42), (0.06, 0.06, 0.42), ["torch"] * 6, parent=torch_root)

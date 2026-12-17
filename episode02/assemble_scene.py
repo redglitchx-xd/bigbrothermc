@@ -194,6 +194,17 @@ def build_lights():
     sh.location = (0.5, -10.85, 1.05)
     put(sh, "LIGHTS")
     lights["shelter"] = sh
+    # warm area light under the ceiling: lights both beds, furnace and crafting table
+    ce_data = bpy.data.lights.new("SHELTER_CEILING_LIGHT", "AREA")
+    ce_data.shape = "RECTANGLE"
+    ce_data.size = 2.4
+    ce_data.size_y = 2.4
+    ce_data.energy = 0.0
+    ce_data.color = (1.0, 0.74, 0.46)
+    ce = bpy.data.objects.new("SHELTER_CEILING_LIGHT", ce_data)
+    ce.location = (0.5, -9.5, 2.9)
+    put(ce, "LIGHTS")
+    lights["ceiling"] = ce
     return lights
 
 
@@ -218,11 +229,12 @@ def animate_lights(L):
         flick = 1 + 0.10 * math.sin(t * 9.1) + 0.06 * math.sin(t * 23.7 + 1.3)
         key(L["fire"].data, "energy", f, 90 * flick)
         key(L["shelter"].data, "energy", f, 22 * (1 + 0.04 * math.sin(t * 13.0)) * (1 if t > 76 else 0.0))
+        key(L["ceiling"].data, "energy", f, 140.0 * (1 if t >= 75.0 else 0.0))
     linearize_light_anims(L)
 
 
 def linearize_light_anims(L):
-    for o in [L["sun"], L["fire"], L["shelter"]]:
+    for o in [L["sun"], L["fire"], L["shelter"], L["ceiling"]]:
         linearize(o.data)
     linearize(bpy.context.scene.world)
 
