@@ -39,14 +39,16 @@ jobs:
           print('REPORT', reports[0], data.get('status'), data.get('blender_version'))
           print('PROJECTS', json.dumps([(p.get('path'),p.get('open_status'),p.get('input_hash_preserved')) for p in data.get('projects',[]) ]))
           print('TOP FILES', [str(p.relative_to(root)) for p in root.rglob('*') if p.is_file()][:80])
-          assert data.get('blender_version','').startswith('5.0.1'), data.get('blender_version')
-          assert len(data.get('projects',[]))==6, 'not all six project inspections are present'
-          assert all(p.get('open_status')=='opened' and p.get('input_hash_preserved') for p in data['projects']), 'a project open/hash validation failed'
           stills=[p for p in root.rglob('*.png') if p.parent.name=='stills']
           frames=[p for p in root.rglob('*.png') if p.parent.name=='motion_frames']
-          print('FOUND PNGS',len(stills),'stills',len(frames),'frames')
-          assert len(stills)==5, f'Expected exactly five rendered stills, found {len(stills)}'
-          assert len(frames)==180, f'Expected 180 previously rendered frames, found {len(frames)}'
+          print('REPORT_STATUS',data.get('status'),'BLENDER',data.get('blender_version'))
+          print('PROJECTS',json.dumps([(p.get('path'),p.get('open_status'),p.get('input_hash_preserved')) for p in data.get('projects',[])]))
+          print('STILLS',*[str(p) for p in stills],sep='\\n')
+          print('MOTION_FRAMES',len(frames),*[p.name for p in frames[:10]],sep='\\n')
+          if not data.get('blender_version','').startswith('5.0.1'): raise SystemExit('unexpected Blender version')
+          if len(data.get('projects',[]))!=6 or not all(p.get('open_status')=='opened' and p.get('input_hash_preserved') for p in data.get('projects',[])): raise SystemExit('project validation/hash check failed')
+          if len(stills)!=5: raise SystemExit(f'Expected five rendered stills, found {len(stills)}')
+          if len(frames)!=180: raise SystemExit(f'Expected 180 previously rendered frames, found {len(frames)}')
           for p in stills+frames:
               if p.stat().st_size<1000: raise SystemExit(f'Unexpectedly small PNG: {p}')
           print(f"Preserved existing outputs: {len(stills)} stills, {len(frames)} motion frames; no rerender.")
