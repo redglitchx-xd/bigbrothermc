@@ -66,18 +66,15 @@ jobs:
         run: |
           set -euo pipefail
           trap 'echo "::error title=Encoder failure location::line $LINENO command ${BASH_COMMAND}"' ERR
-          frames_dir=""
-          while IFS= read -r candidate; do
-            candidate_count=$(find "$candidate" -maxdepth 1 -type f -name 'frame_*.png' | wc -l)
-            if [[ "$candidate_count" -eq 180 ]]; then frames_dir="$candidate"; break; fi
-          done < <(find "$RUNNER_TEMP/episode02-original" -type d -name motion_frames -print)
-          if [[ -z "$frames_dir" ]]; then echo '::error::no motion_frames directory contains exactly 180 numbered PNGs'; find "$RUNNER_TEMP/episode02-original" -type d -name motion_frames -exec sh -c 'printf "%s " "$1"; find "$1" -maxdepth 1 -name "frame_*.png" | wc -l' sh {} \; ; exit 1; fi
-          count=180
-          echo "Found preserved numbered images in $frames_dir"
-          find "$frames_dir" -maxdepth 1 -type f -name 'frame_*.png' -printf '%f\n' | sort | head -5
+          sequence="$RUNNER_TEMP/ep02-normalized-motion"
+          mkdir -p "$sequence"
+          mapfile -t rendered_frames < <(find "$RUNNER_TEMP/episode02-original" -type f -path '*/motion_frames/frame_*.png' | sort -V)
+          count=${#rendered_frames[@]}
           if [[ "$count" -ne 180 ]]; then echo "::error::expected 180 rendered frames, got $count"; exit 1; fi
+          for i in "${!rendered_frames[@]}"; do printf -v target '%s/frame_%04d.png' "$sequence" "$((i+1))"; cp "${rendered_frames[$i]}" "$target"; done
+          echo "Normalized $count existing frame files without rendering."
           if ! ffmpeg -hide_banner -loglevel error -y -framerate 60 -start_number 1 \
-            -i "$frames_dir/frame_%04d.png" -frames:v 180 -an \
+            -i "$sequence/frame_%04d.png" -frames:v 180 -an \
             -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p \
             -movflags +faststart "$RUNNER_TEMP/episode02-master-motion-test-270x480-60fps.mp4" \
             2>"$RUNNER_TEMP/ffmpeg-encode-error.txt"; then
