@@ -1,0 +1,421 @@
+{
+  "title": "I'M NOT SCARED OF THE DARK",
+  "episode": "BIGBROTHERMC Episode 02",
+  "fps": 60,
+  "duration_s": 114.0,
+  "frames": 6840,
+  "resolution": [
+    540,
+    960
+  ],
+  "shots": [
+    {
+      "id": "S1_forest_walk",
+      "start_s": 0,
+      "end_s": 16
+    },
+    {
+      "id": "S2_campfire_lake_approach",
+      "start_s": 16,
+      "end_s": 27
+    },
+    {
+      "id": "S3_strange_reflection",
+      "start_s": 27,
+      "end_s": 42
+    },
+    {
+      "id": "S4_storm_walk_to_hill",
+      "start_s": 42,
+      "end_s": 53
+    },
+    {
+      "id": "S5_shelter_construction",
+      "start_s": 53,
+      "end_s": 75
+    },
+    {
+      "id": "S6_inside_shelter",
+      "start_s": 75,
+      "end_s": 87
+    },
+    {
+      "id": "S7_night_conversation",
+      "start_s": 87,
+      "end_s": 104
+    },
+    {
+      "id": "S8_cliffhanger",
+      "start_s": 104,
+      "end_s": 114
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "D01",
+      "speaker": "HEROBRINE",
+      "start_s": 1.0,
+      "end_s": 9.5,
+      "text": "Look up at the treetops. The snow is picking up, and those clouds are coming in fast. We should head back before this turns into a storm.",
+      "audio": null,
+      "audio_status": "EMPTY - voice pending"
+    },
+    {
+      "id": "D02",
+      "speaker": "STEVE",
+      "start_s": 10.5,
+      "end_s": 14.5,
+      "text": "It's just a little snow, relax. I'm not scared of the dark.",
+      "audio": null,
+      "audio_status": "EMPTY - voice pending"
+    },
+    {
+      "id": "D03",
+      "speaker": "HEROBRINE",
+      "start_s": 17.5,
+      "end_s": 21.0,
+      "text": "Fine. Let's warm up by the fire first. Then you can look at the lake.",
+      "audio": null,
+      "audio_status": "EMPTY - voice pending"
+    },
+    {
+      "id": "D04",
+      "speaker": "STEVE",
+      "start_s": 30.5,
+      "end_s": 34.0,
+      "text": "Herobrine! Come here, quick. Did you see that in the ice?",
+      "audio": null,
+      "audio_status": "EMPTY - voice pending"
+    },
+    {
+      "id": "D05",
+      "speaker": "HEROBRINE",
+      "start_s": 35.5,
+      "end_s": 38.0,
+      "text": "See what? I'm right here, little brother. Take a breath.",
+      "audio": null,
+      "audio_status": "EMPTY - voice pending"
+    },
+    {
+      "id": "D06",
+      "speaker": "STEVE",
+      "start_s": 39.0,
+      "end_s": 42.0,
+      "text": "My reflection didn't move right. Just for a second.",
+      "audio": null,
+      "audio_status": "EMPTY - voice pending"
+    },
+    {
+      "id": "D07",
+      "speaker": "HEROBRINE",
+      "start_s": 43.5,
+      "end_s": 52.0,
+      "text": "It's probably the light on the ice. We can't go back through the forest in this. There's a hill past the trees. We'll dig in, and you stay close to me.",
+      "audio": null,
+      "audio_status": "EMPTY - voice pending"
+    },
+    {
+      "id": "D08",
+      "speaker": "STEVE",
+      "start_s": 90.0,
+      "end_s": 94.5,
+      "text": "I was scared back there. At the lake, I really was.",
+      "audio": null,
+      "audio_status": "EMPTY - voice pending"
+    },
+    {
+      "id": "D09",
+      "speaker": "HEROBRINE",
+      "start_s": 96.0,
+      "end_s": 103.0,
+      "text": "I know. It's okay to be scared. I'm here for you, little brother. Now get some sleep.",
+      "audio": null,
+      "audio_status": "EMPTY - voice pending"
+    },
+    {
+      "id": "D10",
+      "speaker": "STEVE",
+      "start_s": 103.5,
+      "end_s": 105.0,
+      "text": "Night, Herobrine.",
+      "audio": null,
+      "audio_status": "EMPTY - voice pending"
+    }
+  ],
+  "sound_cues": [
+    {
+      "t": 55.0,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        0,
+        -8,
+        1
+      ]
+    },
+    {
+      "t": 55.68,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        0,
+        -8,
+        0
+      ]
+    },
+    {
+      "t": 56.36,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        0,
+        -9,
+        2
+      ]
+    },
+    {
+      "t": 57.04,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        0,
+        -9,
+        1
+      ]
+    },
+    {
+      "t": 57.72,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        0,
+        -9,
+        0
+      ]
+    },
+    {
+      "t": 58.4,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        -1,
+        -9,
+        2
+      ]
+    },
+    {
+      "t": 59.08,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        -1,
+        -9,
+        1
+      ]
+    },
+    {
+      "t": 59.76,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        -1,
+        -9,
+        0
+      ]
+    },
+    {
+      "t": 60.44,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        1,
+        -9,
+        2
+      ]
+    },
+    {
+      "t": 61.12,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        1,
+        -9,
+        1
+      ]
+    },
+    {
+      "t": 61.8,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        1,
+        -9,
+        0
+      ]
+    },
+    {
+      "t": 62.48,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        0,
+        -10,
+        2
+      ]
+    },
+    {
+      "t": 63.16,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        0,
+        -10,
+        1
+      ]
+    },
+    {
+      "t": 63.84,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        0,
+        -10,
+        0
+      ]
+    },
+    {
+      "t": 64.52,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        -1,
+        -10,
+        2
+      ]
+    },
+    {
+      "t": 65.2,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        -1,
+        -10,
+        1
+      ]
+    },
+    {
+      "t": 65.88,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        -1,
+        -10,
+        0
+      ]
+    },
+    {
+      "t": 66.56,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        1,
+        -10,
+        2
+      ]
+    },
+    {
+      "t": 67.24,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        1,
+        -10,
+        1
+      ]
+    },
+    {
+      "t": 67.92,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        1,
+        -10,
+        0
+      ]
+    },
+    {
+      "t": 68.6,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        0,
+        -11,
+        2
+      ]
+    },
+    {
+      "t": 69.28,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        0,
+        -11,
+        1
+      ]
+    },
+    {
+      "t": 69.96,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        0,
+        -11,
+        0
+      ]
+    },
+    {
+      "t": 70.64,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        -1,
+        -11,
+        2
+      ]
+    },
+    {
+      "t": 71.32,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        -1,
+        -11,
+        1
+      ]
+    },
+    {
+      "t": 72.0,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        -1,
+        -11,
+        0
+      ]
+    },
+    {
+      "t": 72.68,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        1,
+        -11,
+        2
+      ]
+    },
+    {
+      "t": 73.36,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        1,
+        -11,
+        1
+      ]
+    },
+    {
+      "t": 74.04,
+      "event": "pickaxe_contact_block_removed",
+      "cell": [
+        1,
+        -11,
+        0
+      ]
+    }
+  ],
+  "corruption_cue": {
+    "start_s": 31.0,
+    "end_s": 33.2,
+    "visibility": "reflection-only (glossy rays)"
+  },
+  "storm": {
+    "start_s": 41.5,
+    "end_s": 53.0
+  },
+  "night": {
+    "door_closed_s": 99.2,
+    "noise_at_entrance_s": 109.0
+  }
+}

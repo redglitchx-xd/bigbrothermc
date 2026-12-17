@@ -1,0 +1,223 @@
+find_node_operation: Failed for (RIGIDBODY_REBUILD, '')
+Read blend: "/home/user/bigbrothermc/episode02/BIGBROTHERMC_Episode_02.blend"
+--------------------------------------------------------------------
+Failed to add relation "Animation -> Rigid Body"
+Could not find op_to: OperationKey(type: TRANSFORM, component name: '', operation code: RIGIDBODY_REBUILD)
+
+Trace:
+
+Depth    Type                     Name
+-----    ----                     ----
+1        Object                   WIND_FIELD
+
+find_node_operation: Failed for (RIGIDBODY_REBUILD, '')
+--------------------------------------------------------------------
+Failed to add relation "Animation -> Rigid Body"
+Could not find op_to: OperationKey(type: TRANSFORM, component name: '', operation code: RIGIDBODY_REBUILD)
+
+Trace:
+
+Depth    Type                     Name
+-----    ----                     ----
+1        Object                   WIND_FIELD
+
+Fra:4561 Mem:52.29M (Peak 52.29M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | ENV_TERRAIN
+Fra:4561 Mem:55.16M (Peak 55.16M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | SNOW_EMITTER
+Fra:4561 Mem:55.16M (Peak 55.16M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | snowflake
+Fra:4561 Mem:55.16M (Peak 55.16M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | herobrine_torch_flame
+Fra:4561 Mem:55.16M (Peak 55.16M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | herobrine_torch_stick
+Fra:4561 Mem:55.16M (Peak 55.16M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | door_upper
+Fra:4561 Mem:55.16M (Peak 55.16M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | door_lower
+Fra:4561 Mem:55.17M (Peak 55.17M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | shelter_torch_flame
+Fra:4561 Mem:55.17M (Peak 55.17M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | shelter_torch_stick
+Fra:4561 Mem:55.17M (Peak 55.17M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cavity_lining
+Fra:4561 Mem:55.19M (Peak 55.19M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | crafting_table
+Fra:4561 Mem:55.19M (Peak 55.19M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | furnace
+Fra:4561 Mem:55.42M (Peak 55.42M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | bed_steve
+Fra:4561 Mem:55.42M (Peak 55.42M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | bed_herobrine
+Fra:4561 Mem:55.43M (Peak 55.43M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | ember_07
+Fra:4561 Mem:55.43M (Peak 55.43M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | ember_06
+Fra:4561 Mem:55.43M (Peak 55.43M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | ember_05
+Fra:4561 Mem:55.43M (Peak 55.43M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | ember_04
+Fra:4561 Mem:55.44M (Peak 55.44M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | ember_03
+Fra:4561 Mem:55.44M (Peak 55.44M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | ember_01
+Fra:4561 Mem:55.44M (Peak 55.44M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | ember_00
+Fra:4561 Mem:55.44M (Peak 55.44M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | campfire_flame_3
+Fra:4561 Mem:55.44M (Peak 55.44M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | campfire_flame_2
+Fra:4561 Mem:55.44M (Peak 55.44M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | campfire_flame_1
+Fra:4561 Mem:55.44M (Peak 55.44M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | campfire_flame_0
+Fra:4561 Mem:55.67M (Peak 55.67M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | campfire_log_1_1
+Fra:4561 Mem:55.90M (Peak 55.90M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | campfire_log_1_0
+Fra:4561 Mem:55.91M (Peak 55.91M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | campfire_log_0_1
+Fra:4561 Mem:55.91M (Peak 55.91M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | campfire_log_0_0
+Fra:4561 Mem:55.91M (Peak 55.91M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | steve_torch_flame
+Fra:4561 Mem:55.91M (Peak 55.91M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | steve_torch_stick
+Fra:4561 Mem:55.91M (Peak 55.91M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | steve_fp_L
+Fra:4561 Mem:55.92M (Peak 55.92M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | steve_fp_R
+Fra:4561 Mem:55.92M (Peak 55.92M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | herobrine_pickaxe
+Fra:4561 Mem:56.00M (Peak 56.00M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | hero_eyes
+Fra:4561 Mem:56.00M (Peak 56.00M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | hero_leg_L_overlay
+Fra:4561 Mem:56.00M (Peak 56.00M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | hero_leg_L
+Fra:4561 Mem:56.00M (Peak 56.00M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | hero_leg_R_overlay
+Fra:4561 Mem:56.01M (Peak 56.01M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | hero_leg_R
+Fra:4561 Mem:56.01M (Peak 56.01M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | hero_arm_L_overlay
+Fra:4561 Mem:56.01M (Peak 56.01M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | hero_arm_L
+Fra:4561 Mem:56.01M (Peak 56.01M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | hero_arm_R_overlay
+Fra:4561 Mem:56.01M (Peak 56.01M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | hero_arm_R
+Fra:4561 Mem:56.02M (Peak 56.02M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | hero_head_overlay
+Fra:4561 Mem:56.02M (Peak 56.02M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | hero_head
+Fra:4561 Mem:56.02M (Peak 56.02M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | hero_body_overlay
+Fra:4561 Mem:56.02M (Peak 56.02M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | hero_body.001
+Fra:4561 Mem:56.03M (Peak 56.03M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | snowman_arm_1
+Fra:4561 Mem:56.03M (Peak 56.03M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | snowman_arm_-1
+Fra:4561 Mem:56.03M (Peak 56.03M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | snowman_base
+Fra:4561 Mem:56.03M (Peak 56.03M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | snowman_middle
+Fra:4561 Mem:56.04M (Peak 56.04M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | snowman_head
+Fra:4561 Mem:56.04M (Peak 56.04M) | Time:00:00.02 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | ENV_TREE_LEAVES
+Fra:4561 Mem:63.09M (Peak 63.90M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | ENV_ICE
+Fra:4561 Mem:63.13M (Peak 63.90M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | ENV_TREE_TRUNKS
+Fra:4561 Mem:65.09M (Peak 65.09M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:4561 Mem:65.09M (Peak 65.09M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Waiting for render to start
+Fra:4561 Mem:65.09M (Peak 65.09M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:4561 Mem:65.09M (Peak 65.09M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Scene
+Fra:4561 Mem:65.09M (Peak 65.09M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Shaders
+Fra:4561 Mem:65.19M (Peak 65.19M) | Time:00:00.05 | Mem:0.02M, Peak:0.02M | Scene, ViewLayer | Updating Procedurals
+Fra:4561 Mem:65.19M (Peak 65.19M) | Time:00:00.05 | Mem:0.02M, Peak:0.02M | Scene, ViewLayer | Updating Background
+Fra:4561 Mem:65.19M (Peak 65.19M) | Time:00:00.05 | Mem:0.02M, Peak:0.02M | Scene, ViewLayer | Updating Camera
+Fra:4561 Mem:65.19M (Peak 65.19M) | Time:00:00.05 | Mem:0.02M, Peak:0.02M | Scene, ViewLayer | Updating Meshes Flags
+Fra:4561 Mem:65.19M (Peak 65.19M) | Time:00:00.05 | Mem:0.02M, Peak:0.02M | Scene, ViewLayer | Updating Objects
+Fra:4561 Mem:65.19M (Peak 65.19M) | Time:00:00.05 | Mem:0.02M, Peak:0.02M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:4561 Mem:65.31M (Peak 65.31M) | Time:00:00.05 | Mem:0.14M, Peak:0.14M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:4561 Mem:65.31M (Peak 65.31M) | Time:00:00.05 | Mem:0.14M, Peak:0.14M | Scene, ViewLayer | Updating Particle Systems
+Fra:4561 Mem:65.31M (Peak 65.31M) | Time:00:00.05 | Mem:0.14M, Peak:0.14M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:4561 Mem:65.31M (Peak 65.31M) | Time:00:00.05 | Mem:0.14M, Peak:0.14M | Scene, ViewLayer | Updating Meshes
+Fra:4561 Mem:66.34M (Peak 66.34M) | Time:00:00.05 | Mem:0.14M, Peak:0.14M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:4561 Mem:69.47M (Peak 69.47M) | Time:00:00.05 | Mem:0.14M, Peak:0.14M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:4561 Mem:69.42M (Peak 69.47M) | Time:00:00.05 | Mem:3.22M, Peak:3.22M | Scene, ViewLayer | Updating Geometry BVH snowflake_mesh 1/1 | Building BVH
+Fra:4561 Mem:69.42M (Peak 69.47M) | Time:00:00.06 | Mem:3.22M, Peak:3.22M | Scene, ViewLayer | Updating Geometry BVH snowflake_mesh 1/1 | Building BVH 0%
+Fra:4561 Mem:69.42M (Peak 69.47M) | Time:00:00.06 | Mem:3.23M, Peak:3.23M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:4561 Mem:69.43M (Peak 69.47M) | Time:00:00.06 | Mem:3.23M, Peak:3.23M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:4561 Mem:69.43M (Peak 69.47M) | Time:00:00.08 | Mem:7.46M, Peak:9.51M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:4561 Mem:69.43M (Peak 69.47M) | Time:00:00.08 | Mem:7.46M, Peak:9.51M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:4561 Mem:74.82M (Peak 74.82M) | Time:00:00.08 | Mem:7.46M, Peak:9.51M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:4561 Mem:74.82M (Peak 74.82M) | Time:00:00.08 | Mem:12.85M, Peak:12.85M | Scene, ViewLayer | Updating Objects Flags
+Fra:4561 Mem:74.82M (Peak 74.82M) | Time:00:00.08 | Mem:12.86M, Peak:12.86M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:4561 Mem:74.82M (Peak 74.82M) | Time:00:00.08 | Mem:12.86M, Peak:12.86M | Scene, ViewLayer | Updating Images
+Fra:4561 Mem:74.82M (Peak 74.82M) | Time:00:00.08 | Mem:12.86M, Peak:12.86M | Scene, ViewLayer | Updating Images | Loading dirt.png
+Fra:4561 Mem:74.82M (Peak 74.82M) | Time:00:00.08 | Mem:12.86M, Peak:12.86M | Scene, ViewLayer | Updating Images | Loading spruce_door_top.png
+Fra:4561 Mem:74.84M (Peak 74.84M) | Time:00:00.08 | Mem:12.86M, Peak:12.86M | Scene, ViewLayer | Updating Images | Loading winter_ground.png
+Fra:4561 Mem:74.84M (Peak 74.84M) | Time:00:00.08 | Mem:12.86M, Peak:12.86M | Scene, ViewLayer | Updating Images | Loading spruce_door_bottom.png
+Fra:4561 Mem:74.84M (Peak 74.84M) | Time:00:00.08 | Mem:12.86M, Peak:12.86M | Scene, ViewLayer | Updating Images | Loading grass_block_snow.png
+Fra:4561 Mem:74.84M (Peak 74.84M) | Time:00:00.08 | Mem:12.86M, Peak:12.86M | Scene, ViewLayer | Updating Images | Loading crafting_table_top.png
+Fra:4561 Mem:74.84M (Peak 74.84M) | Time:00:00.08 | Mem:12.86M, Peak:12.86M | Scene, ViewLayer | Updating Images | Loading crafting_table_front.png
+Fra:4561 Mem:74.84M (Peak 74.84M) | Time:00:00.08 | Mem:12.86M, Peak:12.86M | Scene, ViewLayer | Updating Images | Loading dirt_path_top.png
+Fra:4561 Mem:74.85M (Peak 74.85M) | Time:00:00.08 | Mem:12.87M, Peak:12.87M | Scene, ViewLayer | Updating Images | Loading crafting_table_side.png
+Fra:4561 Mem:74.85M (Peak 74.85M) | Time:00:00.08 | Mem:12.87M, Peak:12.87M | Scene, ViewLayer | Updating Images | Loading dirt_path_side.png
+Fra:4561 Mem:74.85M (Peak 74.85M) | Time:00:00.08 | Mem:12.87M, Peak:12.87M | Scene, ViewLayer | Updating Images | Loading furnace_top.png
+Fra:4561 Mem:74.85M (Peak 74.85M) | Time:00:00.08 | Mem:12.87M, Peak:12.87M | Scene, ViewLayer | Updating Images | Loading ice.png
+Fra:4561 Mem:74.85M (Peak 74.85M) | Time:00:00.08 | Mem:12.87M, Peak:12.87M | Scene, ViewLayer | Updating Images | Loading furnace_front_on.png
+Fra:4561 Mem:74.85M (Peak 74.85M) | Time:00:00.08 | Mem:12.87M, Peak:12.87M | Scene, ViewLayer | Updating Images | Loading spruce_log.png
+Fra:4561 Mem:74.85M (Peak 74.85M) | Time:00:00.08 | Mem:12.87M, Peak:12.87M | Scene, ViewLayer | Updating Images | Loading furnace_side.png
+Fra:4561 Mem:74.85M (Peak 74.85M) | Time:00:00.08 | Mem:12.87M, Peak:12.87M | Scene, ViewLayer | Updating Images | Loading spruce_leaves.png
+Fra:4561 Mem:74.85M (Peak 74.85M) | Time:00:00.08 | Mem:12.87M, Peak:12.87M | Scene, ViewLayer | Updating Images | Loading white_wool.png
+Fra:4561 Mem:74.85M (Peak 74.85M) | Time:00:00.08 | Mem:12.87M, Peak:12.87M | Scene, ViewLayer | Updating Images | Loading snow_golem.png
+Fra:4561 Mem:74.87M (Peak 74.87M) | Time:00:00.08 | Mem:12.88M, Peak:12.88M | Scene, ViewLayer | Updating Images | Loading spruce_planks.png
+Fra:4561 Mem:74.87M (Peak 74.87M) | Time:00:00.08 | Mem:12.88M, Peak:12.88M | Scene, ViewLayer | Updating Images | Loading campfire_fire.png
+Fra:4561 Mem:74.88M (Peak 74.88M) | Time:00:00.08 | Mem:12.89M, Peak:12.89M | Scene, ViewLayer | Updating Images | Loading herobrine.png
+Fra:4561 Mem:74.89M (Peak 74.89M) | Time:00:00.08 | Mem:12.90M, Peak:12.90M | Scene, ViewLayer | Updating Images | Loading campfire_log_lit.png
+Fra:4561 Mem:74.90M (Peak 74.90M) | Time:00:00.08 | Mem:12.90M, Peak:12.90M | Scene, ViewLayer | Updating Images | Loading campfire_log.png
+Fra:4561 Mem:74.90M (Peak 74.90M) | Time:00:00.08 | Mem:12.92M, Peak:12.92M | Scene, ViewLayer | Updating Images | Loading iron_pickaxe.png
+Fra:4561 Mem:74.90M (Peak 74.90M) | Time:00:00.08 | Mem:12.92M, Peak:12.92M | Scene, ViewLayer | Updating Images | Loading torch.png
+Fra:4561 Mem:74.90M (Peak 74.90M) | Time:00:00.08 | Mem:12.92M, Peak:12.92M | Scene, ViewLayer | Updating Images | Loading Steve.png
+Fra:4561 Mem:74.92M (Peak 74.92M) | Time:00:00.08 | Mem:12.94M, Peak:12.94M | Scene, ViewLayer | Updating Camera Volume
+Fra:4561 Mem:74.92M (Peak 74.92M) | Time:00:00.08 | Mem:12.94M, Peak:12.94M | Scene, ViewLayer | Updating Lookup Tables
+Fra:4561 Mem:74.92M (Peak 74.92M) | Time:00:00.08 | Mem:13.02M, Peak:13.02M | Scene, ViewLayer | Updating Lights
+Fra:4561 Mem:74.92M (Peak 74.92M) | Time:00:00.08 | Mem:13.02M, Peak:13.02M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:4561 Mem:74.95M (Peak 74.95M) | Time:00:00.08 | Mem:13.05M, Peak:13.05M | Scene, ViewLayer | Updating Integrator
+Fra:4561 Mem:74.95M (Peak 74.95M) | Time:00:00.08 | Mem:13.05M, Peak:13.05M | Scene, ViewLayer | Updating Film
+Fra:4561 Mem:74.95M (Peak 74.95M) | Time:00:00.08 | Mem:12.97M, Peak:13.05M | Scene, ViewLayer | Updating Lookup Tables
+Fra:4561 Mem:74.95M (Peak 74.95M) | Time:00:00.08 | Mem:13.05M, Peak:13.05M | Scene, ViewLayer | Updating Baking
+Fra:4561 Mem:74.95M (Peak 74.95M) | Time:00:00.08 | Mem:13.05M, Peak:13.05M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:4561 Mem:74.96M (Peak 74.96M) | Time:00:00.08 | Mem:13.05M, Peak:13.05M | Scene, ViewLayer | Sample 0/4
+Fra:4561 Mem:82.88M (Peak 82.88M) | Time:00:01.63 | Remaining:00:04.63 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Sample 1/4
+Fra:4561 Mem:90.79M (Peak 106.61M) | Time:00:06.48 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Sample 4/4
+Fra:4561 Mem:90.79M (Peak 106.61M) | Time:00:06.48 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Finished
+Saved: '/home/user/bigbrothermc/episode02/renders/diag/f04561.png'
+Time: 00:06.63 (Saving: 00:00.15)
+
+frame 4561 sec 6.6
+Fra:5521 Mem:82.92M (Peak 82.92M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | hero_body.001
+Fra:5521 Mem:82.92M (Peak 82.92M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | hero_body_overlay
+Fra:5521 Mem:82.92M (Peak 82.92M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | hero_head
+Fra:5521 Mem:82.92M (Peak 82.92M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | hero_head_overlay
+Fra:5521 Mem:82.92M (Peak 82.92M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | hero_arm_R
+Fra:5521 Mem:82.92M (Peak 82.92M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | hero_arm_R_overlay
+Fra:5521 Mem:82.92M (Peak 82.92M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | hero_arm_L
+Fra:5521 Mem:82.92M (Peak 82.92M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | hero_arm_L_overlay
+Fra:5521 Mem:82.92M (Peak 82.92M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | hero_leg_R
+Fra:5521 Mem:82.92M (Peak 82.92M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | hero_leg_R_overlay
+Fra:5521 Mem:82.91M (Peak 82.92M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | hero_leg_L
+Fra:5521 Mem:82.91M (Peak 82.92M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | hero_leg_L_overlay
+Fra:5521 Mem:82.91M (Peak 82.92M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | hero_eyes
+Fra:5521 Mem:82.92M (Peak 82.92M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | herobrine_pickaxe
+Fra:5521 Mem:82.93M (Peak 82.93M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | steve_fp_R
+Fra:5521 Mem:82.94M (Peak 82.94M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | steve_fp_L
+Fra:5521 Mem:82.94M (Peak 82.94M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | steve_torch_stick
+Fra:5521 Mem:82.94M (Peak 82.94M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | steve_torch_flame
+Fra:5521 Mem:82.94M (Peak 82.94M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | campfire_flame_0
+Fra:5521 Mem:82.94M (Peak 82.94M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | campfire_flame_1
+Fra:5521 Mem:82.95M (Peak 82.95M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | campfire_flame_2
+Fra:5521 Mem:82.95M (Peak 82.95M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | campfire_flame_3
+Fra:5521 Mem:82.96M (Peak 82.96M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | ember_00
+Fra:5521 Mem:82.96M (Peak 82.96M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | ember_01
+Fra:5521 Mem:82.97M (Peak 82.97M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | ember_02
+Fra:5521 Mem:82.99M (Peak 82.99M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | ember_03
+Fra:5521 Mem:82.99M (Peak 82.99M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | ember_04
+Fra:5521 Mem:83.00M (Peak 83.00M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | ember_05
+Fra:5521 Mem:83.00M (Peak 83.00M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | ember_06
+Fra:5521 Mem:83.01M (Peak 83.01M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | ember_07
+Fra:5521 Mem:83.01M (Peak 83.01M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | door_lower
+Fra:5521 Mem:83.01M (Peak 83.01M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | door_upper
+Fra:5521 Mem:83.01M (Peak 83.01M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | herobrine_torch_stick
+Fra:5521 Mem:83.01M (Peak 83.01M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | herobrine_torch_flame
+Fra:5521 Mem:83.01M (Peak 83.01M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Synchronizing object | SNOW_EMITTER
+Fra:5521 Mem:82.91M (Peak 83.01M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Initializing
+Fra:5521 Mem:82.91M (Peak 83.01M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Waiting for render to start
+Fra:5521 Mem:82.91M (Peak 83.01M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Updating Scene
+Fra:5521 Mem:82.91M (Peak 83.01M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Updating Shaders
+Fra:5521 Mem:82.91M (Peak 83.01M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Updating Background
+Fra:5521 Mem:82.91M (Peak 83.01M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Updating Camera
+Fra:5521 Mem:82.91M (Peak 83.01M) | Time:00:00.00 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Updating Meshes Flags
+Fra:5521 Mem:82.90M (Peak 83.01M) | Time:00:00.00 | Mem:16.74M, Peak:20.98M | Scene, ViewLayer | Updating Objects
+Fra:5521 Mem:82.78M (Peak 83.01M) | Time:00:00.00 | Mem:16.62M, Peak:20.98M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:5521 Mem:82.90M (Peak 83.01M) | Time:00:00.00 | Mem:16.74M, Peak:20.98M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:5521 Mem:82.90M (Peak 83.01M) | Time:00:00.00 | Mem:16.74M, Peak:20.98M | Scene, ViewLayer | Updating Particle Systems
+Fra:5521 Mem:82.90M (Peak 83.01M) | Time:00:00.00 | Mem:16.74M, Peak:20.98M | Scene, ViewLayer | Updating Meshes
+Fra:5521 Mem:74.43M (Peak 83.01M) | Time:00:00.00 | Mem:8.26M, Peak:20.98M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:5521 Mem:77.56M (Peak 83.01M) | Time:00:00.00 | Mem:8.27M, Peak:20.98M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:5521 Mem:77.52M (Peak 83.01M) | Time:00:00.00 | Mem:11.35M, Peak:20.98M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:5521 Mem:77.52M (Peak 83.01M) | Time:00:00.00 | Mem:11.35M, Peak:20.98M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:5521 Mem:77.52M (Peak 83.01M) | Time:00:00.00 | Mem:13.52M, Peak:20.98M | Scene, ViewLayer | Updating Scene BVH | Building BVH 0%
+Fra:5521 Mem:77.52M (Peak 83.01M) | Time:00:00.02 | Mem:15.58M, Peak:20.98M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:5521 Mem:77.52M (Peak 83.01M) | Time:00:00.02 | Mem:15.58M, Peak:20.98M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:5521 Mem:82.92M (Peak 83.01M) | Time:00:00.02 | Mem:15.58M, Peak:20.98M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:5521 Mem:82.92M (Peak 83.01M) | Time:00:00.02 | Mem:20.97M, Peak:20.98M | Scene, ViewLayer | Updating Objects Flags
+Fra:5521 Mem:82.92M (Peak 83.01M) | Time:00:00.02 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:5521 Mem:82.92M (Peak 83.01M) | Time:00:00.02 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Updating Images
+Fra:5521 Mem:82.92M (Peak 83.01M) | Time:00:00.02 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Updating Camera Volume
+Fra:5521 Mem:82.92M (Peak 83.01M) | Time:00:00.02 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Updating Lookup Tables
+Fra:5521 Mem:82.92M (Peak 83.01M) | Time:00:00.02 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Updating Lights
+Fra:5521 Mem:82.89M (Peak 83.01M) | Time:00:00.02 | Mem:20.95M, Peak:20.98M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:5521 Mem:82.92M (Peak 83.01M) | Time:00:00.02 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Updating Integrator
+Fra:5521 Mem:82.92M (Peak 83.01M) | Time:00:00.02 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Updating Film
+Fra:5521 Mem:82.92M (Peak 83.01M) | Time:00:00.02 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Updating Lookup Tables
+Fra:5521 Mem:82.92M (Peak 83.01M) | Time:00:00.02 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Updating Baking
+Fra:5521 Mem:82.92M (Peak 83.01M) | Time:00:00.02 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:5521 Mem:82.92M (Peak 83.01M) | Time:00:00.02 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Sample 0/4
+Fra:5521 Mem:82.92M (Peak 83.01M) | Time:00:01.71 | Remaining:00:05.05 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Sample 1/4
+Fra:5521 Mem:90.83M (Peak 106.65M) | Time:00:06.66 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Sample 4/4
+Fra:5521 Mem:90.83M (Peak 106.65M) | Time:00:06.66 | Mem:20.98M, Peak:20.98M | Scene, ViewLayer | Finished
+Saved: '/home/user/bigbrothermc/episode02/renders/diag/f05521.png'
+Time: 00:06.73 (Saving: 00:00.06)
+
+frame 5521 sec 6.7
