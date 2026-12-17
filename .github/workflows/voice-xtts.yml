@@ -26,16 +26,16 @@ jobs:
       - name: Generate dialogue with reference voices
         env:
           COQUI_TOS_AGREED: "1"
-        run: python episode02/voice/xtts_dialogue.py
-      - name: Upload outputs
-        uses: actions/upload-artifact@v4
-        with:
-          name: xtts-dialogue
-          path: episode02/voice/xtts_out
-      - name: Commit outputs to branch
+        run: |
+          mkdir -p episode02/voice/xtts_out
+          set -o pipefail
+          python episode02/voice/xtts_dialogue.py 2>&1 | tee episode02/voice/xtts_out/run.log
+      - name: Commit outputs and logs to branch
+        if: always()
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add episode02/voice/xtts_out
-          git commit -m "Episode 02: XTTS reference-conditioned dialogue outputs [skip ci]" || echo "nothing to commit"
+          mkdir -p episode02/voice/xtts_out
+          git add -f episode02/voice/xtts_out
+          git commit -m "Episode 02: XTTS run outputs and log [skip ci]" || echo "nothing to commit"
           git push
