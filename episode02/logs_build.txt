@@ -1,0 +1,15 @@
+find_node_operation: Failed for (RIGIDBODY_REBUILD, '')
+--------------------------------------------------------------------
+Failed to add relation "Animation -> Rigid Body"
+Could not find op_to: OperationKey(type: TRANSFORM, component name: '', operation code: RIGIDBODY_REBUILD)
+
+Trace:
+
+Depth    Type                     Name
+-----    ----                     ----
+1        Object                   WIND_FIELD
+
+Info: Total files 27 | Changed 27 | Failed 0
+Warning: Cannot set relative paths with an unsaved blend file
+Info: Saved "BIGBROTHERMC_Episode_02.blend"
+SAVED /home/user/bigbrothermc/episode02/BIGBROTHERMC_Episode_02.blend
