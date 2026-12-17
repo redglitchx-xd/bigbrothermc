@@ -77,11 +77,18 @@ jobs:
           print(f'FFMPEG_INPUT_FRAMES={len(frames)}')
           print(manifest.read_text()[:1000])
           PY
-          ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 \
-            -r 60 -i "$RUNNER_TEMP/episode02-original/motion-frames.ffconcat" \
-            -frames:v 180 -an -c:v libx264 -preset veryfast -crf 20 \
-            -pix_fmt yuv420p -movflags +faststart \
-            "$RUNNER_TEMP/episode02-master-motion-test-270x480-60fps.mp4"
+          frames_dir=$(find "$RUNNER_TEMP/episode02-original" -type d -name motion_frames -print -quit)
+          test -n "$frames_dir"
+          printf 'Using preserved frames from: %s\\n' "$frames_dir"
+          ls "$frames_dir"/frame_*.png | head -5
+          if ! ffmpeg -hide_banner -loglevel error -y -framerate 60 -start_number 1 \
+            -i "$frames_dir/frame_%04d.png" -frames:v 180 -an \
+            -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p \
+            -movflags +faststart "$RUNNER_TEMP/episode02-master-motion-test-270x480-60fps.mp4" \
+            2>"$RUNNER_TEMP/ffmpeg-encode-error.txt"; then
+            cat "$RUNNER_TEMP/ffmpeg-encode-error.txt" >&2
+            exit 1
+          fi
           ffprobe -v error -count_frames -select_streams v:0 \
             -show_entries stream=width,height,r_frame_rate,avg_frame_rate,nb_frames,nb_read_frames \
             -show_entries format=duration -of json \
@@ -233,6 +240,5 @@ jobs:
             "$RUNNER_TEMP/episode02-release-assets"/projects/BIGBROTHERMC_EP02/previews/scene-06-08/*.blend \
             "$RUNNER_TEMP/episode02-release-assets"/projects/BIGBROTHERMC_EP02/previews/walk-test/*.blend \
             --title "Episode 02 validation and review outputs" \
-            --notes "Existing six Blender project files were opened and inspected; five stills and the master motion frames are from the completed review render. No scene was rerendered for packaging. MP4 is a frame-derived 60 fps review encode." \
-            --latest=false
+            --notes "Existing six Blender project files were opened and inspected; five stills and the master motion frames are from the completed review render. No scene was rerendered for packaging. MP4 is a frame-derived 60 fps review encode."
           gh release view "$tag" --json url,assets --jq '{url,assets:[.assets[]|{name,size,url,browser_download_url}]}'
