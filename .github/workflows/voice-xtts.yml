@@ -1,0 +1,35 @@
+name: voice-xtts-dialogue
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install XTTS v2 runtime (CPU)
+        run: |
+          python -m pip install --upgrade pip
+          pip install --extra-index-url https://download.pytorch.org/whl/cpu torch==2.4.1 torchaudio==2.4.1
+          pip install coqui-tts numpy
+      - name: Generate dialogue with reference voices
+        env:
+          COQUI_TOS_AGREED: "1"
+        run: python episode02/voice/xtts_dialogue.py
+      - name: Upload outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: xtts-dialogue
+          path: episode02/voice/xtts_out
+      - name: Commit outputs to branch
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add episode02/voice/xtts_out
+          git commit -m "Episode 02: XTTS reference-conditioned dialogue outputs" || echo "nothing to commit"
+          git push

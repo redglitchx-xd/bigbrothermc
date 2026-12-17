@@ -1,0 +1,52 @@
+[
+  {
+    "id": "D01",
+    "speaker": "HEROBRINE",
+    "text": "Look up at the treetops. The snow is picking up, and those clouds are coming in fast. We should head back before this turns into a storm."
+  },
+  {
+    "id": "D02",
+    "speaker": "STEVE",
+    "text": "It's just a little snow, relax. I'm not scared of the dark."
+  },
+  {
+    "id": "D03",
+    "speaker": "HEROBRINE",
+    "text": "Fine. Let's warm up by the fire first. Then you can look at the lake."
+  },
+  {
+    "id": "D04",
+    "speaker": "STEVE",
+    "text": "Herobrine! Come here, quick. Did you see that in the ice?"
+  },
+  {
+    "id": "D05",
+    "speaker": "HEROBRINE",
+    "text": "See what? I'm right here, little brother. Take a breath."
+  },
+  {
+    "id": "D06",
+    "speaker": "STEVE",
+    "text": "My reflection didn't move right. Just for a second."
+  },
+  {
+    "id": "D07",
+    "speaker": "HEROBRINE",
+    "text": "It's probably the light on the ice. We can't go back through the forest in this. There's a hill past the trees. We'll dig in, and you stay close to me."
+  },
+  {
+    "id": "D08",
+    "speaker": "STEVE",
+    "text": "I was scared back there. At the lake, I really was."
+  },
+  {
+    "id": "D09",
+    "speaker": "HEROBRINE",
+    "text": "I know. It's okay to be scared. I'm here for you, little brother. Now get some sleep."
+  },
+  {
+    "id": "D10",
+    "speaker": "STEVE",
+    "text": "Night, Herobrine."
+  }
+]
