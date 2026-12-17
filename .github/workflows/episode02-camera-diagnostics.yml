@@ -6,7 +6,7 @@ on:
       mode:
         description: Run inspection only or render framing review stills
         type: choice
-        options: [inspect, render, character, publish, production, final-production]
+        options: [inspect, render, character, publish, production, final-production, render-debug]
         default: inspect
         required: true
 
@@ -149,6 +149,7 @@ jobs:
           gh release view episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc --json assets --jq '.assets[]|select(.name|test("herobrine_corrected_f02131|shelter_interior_corrected_f08800|character-shot-qa|episode-02-visual-fixes.blend"))|[.name,.size,.browser_download_url]|@tsv'
 
   validate-original-audio:
+    if: inputs.mode == 'final-production' || inputs.mode == 'render-debug'
     name: Validate original dialogue and VSE audio mix
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -198,6 +199,7 @@ jobs:
           compression-level: 0
 
   render-segment:
+    if: inputs.mode == 'final-production' || (inputs.mode == 'render-debug' && matrix.shard == 0)
     needs: validate-original-audio
     name: Render segment ${{ matrix.shard }}
     runs-on: ubuntu-24.04
@@ -239,10 +241,11 @@ jobs:
           start=$((1 + (total * shard) / 40))
           end=$(((total * (shard + 1)) / 40))
           echo "Rendering frames $start-$end at 1440x2560 / 60 fps"
+          mkdir -p "$RUNNER_TEMP/episode02-final-segments"
           python tools/episode02_render_final_segment.py \
             --blend "$RUNNER_TEMP/ep02-prod/episode-02-visual-fixes.blend" \
             --output "$RUNNER_TEMP/episode02-final-segments/episode02-segment-$(printf '%02d' "$shard").mp4" \
-            --start "$start" --end "$end"
+            --start "$start" --end "$end" 2>&1 | tee "$RUNNER_TEMP/episode02-final-segments/segment.log"
           ffprobe -v error -count_frames -select_streams v:0 \
             -show_entries stream=width,height,r_frame_rate,avg_frame_rate,nb_read_frames \
             -show_entries format=duration -of json \
@@ -261,7 +264,8 @@ jobs:
           assert int(s.get('nb_read_frames',0))==expected,(s,expected)
           print('SEGMENT_STREAM_QA',json.dumps({'range':[start,end],'frames':expected,'probe':d}))
           PY
-      - name: Upload rendered segment and stream report
+      - name: Upload render log and any segment output
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: episode02-final-segment-${{ matrix.shard }}
@@ -269,8 +273,19 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
+      - name: Save debug shard render log to branch for diagnosis
+        if: failure() && inputs.mode == 'render-debug' && matrix.shard == 0
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p evidence/episode02-final-production/debug
+          cp "$RUNNER_TEMP/episode02-final-segments/segment.log" evidence/episode02-final-production/debug/segment.log
+          git add evidence/episode02-final-production/debug/segment.log
+          git commit -m "Save final render debug log" || true
+          git push origin "${GITHUB_REF_NAME}"
 
   assemble-qa-publish:
+    if: inputs.mode == 'final-production'
     name: Assemble complete Episode 02, run QA, and publish final release
     needs: [validate-original-audio, render-segment]
     runs-on: ubuntu-24.04
@@ -440,7 +455,7 @@ jobs:
           compression-level: 0
 
   inspect-existing-master:
-    if: inputs.mode != 'publish' && inputs.mode != 'final-production'
+    if: inputs.mode != 'publish' && inputs.mode != 'final-production' && inputs.mode != 'render-debug'
     runs-on: ubuntu-24.04
     steps:
       - name: Check out the active branch
