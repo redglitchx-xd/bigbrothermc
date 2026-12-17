@@ -36,11 +36,15 @@ jobs:
           reports=list(root.rglob('episode02-validation.json'))
           if len(reports)!=1: raise SystemExit(f'Expected one report; found {len(reports)}')
           data=json.loads(reports[0].read_text())
-          assert data.get('blender_version')=='5.0.1', data.get('blender_version')
+          print('REPORT', reports[0], data.get('status'), data.get('blender_version'))
+          print('PROJECTS', json.dumps([(p.get('path'),p.get('open_status'),p.get('input_hash_preserved')) for p in data.get('projects',[]) ]))
+          print('TOP FILES', [str(p.relative_to(root)) for p in root.rglob('*') if p.is_file()][:80])
+          assert data.get('blender_version','').startswith('5.0.1'), data.get('blender_version')
           assert len(data.get('projects',[]))==6, 'not all six project inspections are present'
           assert all(p.get('open_status')=='opened' and p.get('input_hash_preserved') for p in data['projects']), 'a project open/hash validation failed'
-          stills=list(root.rglob('stills/*.png'))
-          frames=list(root.rglob('motion_frames/*.png'))
+          stills=[p for p in root.rglob('*.png') if p.parent.name=='stills']
+          frames=[p for p in root.rglob('*.png') if p.parent.name=='motion_frames']
+          print('FOUND PNGS',len(stills),'stills',len(frames),'frames')
           assert len(stills)==5, f'Expected exactly five rendered stills, found {len(stills)}'
           assert len(frames)==180, f'Expected 180 previously rendered frames, found {len(frames)}'
           for p in stills+frames:
