@@ -69,10 +69,18 @@ jobs:
           print('Wrote diagnostics:',out)
           print(json.dumps({'blender':report['blender'],'scenes':report['master_scenes'],'sample_count':len(report['scene_samples'])},indent=2))
           PY
-      - name: Commit transform diagnostics to this branch
+      - name: Upload camera diagnostics as an Actions artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode02-camera-transform-diagnostics
+          path: evidence/episode02-visual-review/camera-diagnostics.json
+          if-no-files-found: error
+          retention-days: 90
+      - name: Publish transform diagnostics alongside existing review assets
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add evidence/episode02-visual-review/camera-diagnostics.json
-          git commit -m "Record existing Episode 02 camera and arm transforms" || exit 0
-          git push origin "${GITHUB_REF_NAME}"
+          gh release upload episode02-validation-50128574008 \
+            evidence/episode02-visual-review/camera-diagnostics.json --clobber
+          gh api repos/redglitchx-xd/bigbrothermc/releases/tags/episode02-validation-50128574008 \
+            --jq '.assets[]|select(.name=="camera-diagnostics.json")|.browser_download_url'
