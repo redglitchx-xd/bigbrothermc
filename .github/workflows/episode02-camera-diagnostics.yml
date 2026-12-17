@@ -51,10 +51,10 @@ jobs:
         run: |
           mkdir -p evidence/episode02-visual-review/visual-fixes work/final-project
           set -o pipefail
-          python tools/episode02_finalize_character_shots.py \\
-            --blend "$RUNNER_TEMP/ep02-prod/episode-02-visual-fixes.blend" \\
-            --output work/final-project/episode-02-visual-fixes.blend \\
-            --outdir evidence/episode02-visual-review/visual-fixes \\
+          python tools/episode02_finalize_character_shots.py \
+            --blend "$RUNNER_TEMP/ep02-prod/episode-02-visual-fixes.blend" \
+            --output work/final-project/episode-02-visual-fixes.blend \
+            --outdir evidence/episode02-visual-review/visual-fixes \
             2>&1 | tee evidence/episode02-visual-review/visual-fixes/character-render.log
           python - <<'PY'
           import json
