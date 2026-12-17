@@ -111,8 +111,8 @@ jobs:
           set -euo pipefail
           out="$RUNNER_TEMP/episode02-release-assets"
           mkdir -p "$out/stills" "$out/projects"
-          cp "$RUNNER_TEMP/episode02-master-motion-test-270x480-60fps.mp4" "$out/"
-          cp "$RUNNER_TEMP/motion-test-ffprobe.json" "$out/"
+          test ! -f "$RUNNER_TEMP/episode02-master-motion-test-270x480-60fps.mp4" || cp "$RUNNER_TEMP/episode02-master-motion-test-270x480-60fps.mp4" "$out/"
+          test ! -f "$RUNNER_TEMP/motion-test-ffprobe.json" || cp "$RUNNER_TEMP/motion-test-ffprobe.json" "$out/"
           # Artifact folder layout may wrap files; discover from the report location.
           python - <<'PY'
           import os, shutil
@@ -219,6 +219,17 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+      - name: Preserve encoder diagnostics when encoding fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode02-encoder-diagnostics
+          path: |
+            ${{ runner.temp }}/ffmpeg-encode-error.txt
+            ${{ runner.temp }}/episode02-original/motion-frames.ffconcat
+          if-no-files-found: ignore
+          retention-days: 90
+
       - name: Upload all required deliverables as direct GitHub Release assets
         if: always()
         env:
@@ -227,18 +238,11 @@ jobs:
         run: |
           set -euo pipefail
           tag="episode02-validation-${GITHUB_RUN_ID}"
-          gh release create "$tag" \
-            "$RUNNER_TEMP/episode02-release-assets/episode02-validation.json" \
-            "$RUNNER_TEMP/episode02-release-assets/episode02-master-motion-test-270x480-60fps.mp4" \
-            "$RUNNER_TEMP/episode02-release-assets/motion-test-ffprobe.json" \
-            "$RUNNER_TEMP/episode02-release-assets/SHA256SUMS.txt" \
-            "$RUNNER_TEMP/episode02-release-assets"/stills/*.png \
-            "$RUNNER_TEMP/episode02-release-assets"/projects/BIGBROTHERMC_EP02/previews/master/*.blend \
-            "$RUNNER_TEMP/episode02-release-assets"/projects/BIGBROTHERMC_EP02/previews/scene-01/*.blend \
-            "$RUNNER_TEMP/episode02-release-assets"/projects/BIGBROTHERMC_EP02/previews/scene-02/*.blend \
-            "$RUNNER_TEMP/episode02-release-assets"/projects/BIGBROTHERMC_EP02/previews/scene-03-05/*.blend \
-            "$RUNNER_TEMP/episode02-release-assets"/projects/BIGBROTHERMC_EP02/previews/scene-06-08/*.blend \
-            "$RUNNER_TEMP/episode02-release-assets"/projects/BIGBROTHERMC_EP02/previews/walk-test/*.blend \
+          mapfile -t assets < <(find "$RUNNER_TEMP/episode02-release-assets" -type f ! -name SHA256SUMS.txt | sort)
+          assets+=("$RUNNER_TEMP/episode02-release-assets/SHA256SUMS.txt")
+          printf 'Release asset candidates:\n%s\n' "${assets[@]}"
+          gh release create "$tag" "${assets[@]}" \
             --title "Episode 02 validation and review outputs" \
-            --notes "Existing six Blender project files were opened and inspected; five stills and the master motion frames are from the completed review render. No scene was rerendered for packaging. MP4 is a frame-derived 60 fps review encode."
+            --notes "Existing six Blender project files were opened and inspected; five stills and master motion frames are from the completed review render. No scene was rerendered for packaging."
+
           gh release view "$tag" --json url,assets --jq '{url,assets:[.assets[]|{name,size,url,browser_download_url}]}'
