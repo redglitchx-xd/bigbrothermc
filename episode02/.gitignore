@@ -2,3 +2,6 @@
 *.blend1
 episode02/renders/low/
 *.mp4
+*.wav
+episode02/review/
+episode02/captions/*.png
