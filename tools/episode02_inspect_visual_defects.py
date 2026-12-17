@@ -21,6 +21,16 @@ def action_data(ob):
     if fc.data_path in ('location','rotation_euler','scale'):
      curves.append({'path':fc.data_path,'index':fc.array_index,'keys':[[round(float(k.co.x),2),round(float(k.co.y),4)] for k in fc.keyframe_points]})
   except Exception: pass
+  try:
+   slot=ad.action_slot
+   for layer in act.layers:
+    for ast in layer.strips:
+     bag=ast.channelbag(slot) if slot else None
+     if bag:
+      for fc in bag.fcurves:
+       if fc.data_path in ('location','rotation_euler','scale'):
+        curves.append({'path':fc.data_path,'index':fc.array_index,'keys':[[round(float(k.co.x),2),round(float(k.co.y),4)] for k in fc.keyframe_points]})
+  except Exception: pass
   out.append({'name':act.name,'range':[round(float(x),2) for x in act.frame_range],'curves':curves})
  return out
 report={'blender':bpy.app.version_string,'source':src.name,'scenes':[],'images':[]}
