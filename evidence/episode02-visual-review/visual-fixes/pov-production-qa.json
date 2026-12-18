@@ -1,10 +1,10 @@
 {
   "status": "pov_visibility_persisted",
   "source_production_copy": "episode-02-visual-fixes.blend",
-  "source_sha256": "c76f8df0b213a03d7e15b6c8c11804462f2b824e6dd8e54a7057118aa086f0c8",
+  "source_sha256": "24e308a663b997d040fbc03312a2a0c57b534a14740ba8c009a64d2026dff293",
   "source_unchanged": true,
   "production_project": "episode-02-visual-fixes.blend",
-  "production_project_sha256": "24e308a663b997d040fbc03312a2a0c57b534a14740ba8c009a64d2026dff293",
+  "production_project_sha256": "f45fb49450c733dfa0630d721c44498d497c982d25b06c383ac6e000f2dab929",
   "scene": "06-08 - Shelter night and ending WIP",
   "frame": 8800,
   "camera": "Steve POV.003",
