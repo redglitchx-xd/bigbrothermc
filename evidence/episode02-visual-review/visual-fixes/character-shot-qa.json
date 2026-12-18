@@ -4,7 +4,7 @@
   "source_sha256": "8763b2ac5acaf0f2bde20bdfde23044926752c2e285d62e584ef5cb96104a56f",
   "source_unchanged": true,
   "production_project": "episode-02-visual-fixes.blend",
-  "production_project_sha256": "c76f8df0b213a03d7e15b6c8c11804462f2b824e6dd8e54a7057118aa086f0c8",
+  "production_project_sha256": "24e308a663b997d040fbc03312a2a0c57b534a14740ba8c009a64d2026dff293",
   "resolution": [
     1440,
     2560
@@ -113,5 +113,8 @@
       1440,
       2560
     ]
-  }
+  },
+  "master_vse_enabled": true,
+  "master_scene_strips": 4,
+  "master_original_sound_strips": 107
 }
