@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   persist-production-pov:
-    if: inputs.mode == 'production' || inputs.mode == 'final-production' || inputs.mode == 'render-debug'
+    if: inputs.mode == 'production' || inputs.mode == 'final-production'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -152,7 +152,7 @@ jobs:
           gh release view episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc --json assets --jq '.assets[]|select(.name|test("herobrine_corrected_f02131|shelter_interior_corrected_f08800|character-shot-qa|episode-02-visual-fixes.blend"))|[.name,.size,.browser_download_url]|@tsv'
 
   validate-original-audio:
-    if: inputs.mode == 'final-production' || inputs.mode == 'render-debug'
+    if: inputs.mode == 'final-production'
     name: Validate original dialogue and VSE audio mix
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -202,7 +202,7 @@ jobs:
           compression-level: 0
 
   render-segment:
-    if: inputs.mode == 'final-production' || inputs.mode == 'render-debug'
+    if: always() && (inputs.mode == 'render-debug' || (inputs.mode == 'final-production' && needs.validate-original-audio.result == 'success'))
     needs: validate-original-audio
     name: Render segment ${{ matrix.shard }}
     runs-on: ubuntu-24.04
@@ -237,18 +237,25 @@ jobs:
           gh release download episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc --dir "$RUNNER_TEMP/ep02-prod" --pattern episode-02-visual-fixes.blend
           test -s "$RUNNER_TEMP/ep02-prod/episode-02-visual-fixes.blend"
       - name: Render assigned native-resolution VSE range
+        env:
+          PRODUCTION_MODE: ${{ inputs.mode }}
         run: |
           set -euo pipefail
-          total=12600
           shard=${{ matrix.shard }}
-          start=$((1 + (total * shard) / 40))
-          end=$(((total * (shard + 1)) / 40))
+          if [[ "${{ inputs.mode }}" == "render-debug" ]]; then
+            total=12600; start=1; end=12
+          else
+            total=12600
+            start=$((1 + (total * shard) / 40))
+            end=$(((total * (shard + 1)) / 40))
+          fi
           echo "Rendering frames $start-$end at 1440x2560 / 60 fps"
           mkdir -p "$RUNNER_TEMP/episode02-final-segments"
           python tools/episode02_render_final_segment.py \
             --blend "$RUNNER_TEMP/ep02-prod/episode-02-visual-fixes.blend" \
             --output "$RUNNER_TEMP/episode02-final-segments/episode02-segment-$(printf '%02d' "$shard").mp4" \
             --start "$start" --end "$end" 2>&1 | tee "$RUNNER_TEMP/episode02-final-segments/segment.log"
+          ffmpeg -hide_banner -loglevel error -y -i "$RUNNER_TEMP/episode02-final-segments/episode02-segment-$(printf '%02d' "$shard").mp4" -vf "fps=1,scale=360:-1,tile=3x4" -frames:v 1 "$RUNNER_TEMP/episode02-final-segments/debug-contact-sheet.png"
           ffprobe -v error -count_frames -select_streams v:0 \
             -show_entries stream=width,height,r_frame_rate,avg_frame_rate,nb_read_frames \
             -show_entries format=duration -of json \
@@ -260,7 +267,9 @@ jobs:
           import subprocess
           root=Path(os.environ['RUNNER_TEMP'])/'episode02-final-segments'
           shard=int(os.environ['GITHUB_MATRIX_SHARD']) if 'GITHUB_MATRIX_SHARD' in os.environ else int(os.environ.get('SHARD','0'))
-          total=12600;start=1+total*shard//40;end=total*(shard+1)//40;expected=end-start+1
+          if os.environ.get('PRODUCTION_MODE') == 'render-debug': total=12;start=1;end=12
+          else: total=12600;start=1+total*shard//40;end=total*(shard+1)//40
+          expected=end-start+1
           p=root/f'episode02-segment-{shard:02d}-ffprobe.json'
           d=json.loads(p.read_text());s=d['streams'][0]
           assert (s['width'],s['height'],s['r_frame_rate'],s['avg_frame_rate'])==(1440,2560,'60/1','60/1'),s
