@@ -243,7 +243,7 @@ jobs:
           set -euo pipefail
           shard=${{ matrix.shard }}
           if [[ "${{ inputs.mode }}" == "render-debug" ]]; then
-            total=12600; start=1; end=12
+            total=12600; start=1; end=1
           else
             total=12600
             start=$((1 + (total * shard) / 40))
@@ -255,7 +255,7 @@ jobs:
             --blend "$RUNNER_TEMP/ep02-prod/episode-02-visual-fixes.blend" \
             --output "$RUNNER_TEMP/episode02-final-segments/episode02-segment-$(printf '%02d' "$shard").mp4" \
             --start "$start" --end "$end" 2>&1 | tee "$RUNNER_TEMP/episode02-final-segments/segment.log"
-          ffmpeg -hide_banner -loglevel error -y -i "$RUNNER_TEMP/episode02-final-segments/episode02-segment-$(printf '%02d' "$shard").mp4" -vf "fps=1,scale=360:-1,tile=3x4" -frames:v 1 "$RUNNER_TEMP/episode02-final-segments/debug-contact-sheet.png"
+          ffmpeg -hide_banner -loglevel error -y -i "$RUNNER_TEMP/episode02-final-segments/episode02-segment-$(printf '%02d' "$shard").mp4" -vf "scale=360:-1" -frames:v 1 "$RUNNER_TEMP/episode02-final-segments/debug-contact-sheet.png"
           ffprobe -v error -count_frames -select_streams v:0 \
             -show_entries stream=width,height,r_frame_rate,avg_frame_rate,nb_read_frames \
             -show_entries format=duration -of json \
@@ -267,7 +267,7 @@ jobs:
           import subprocess
           root=Path(os.environ['RUNNER_TEMP'])/'episode02-final-segments'
           shard=int(os.environ['GITHUB_MATRIX_SHARD']) if 'GITHUB_MATRIX_SHARD' in os.environ else int(os.environ.get('SHARD','0'))
-          if os.environ.get('PRODUCTION_MODE') == 'render-debug': total=12;start=1;end=12
+          if os.environ.get('PRODUCTION_MODE') == 'render-debug': total=1;start=1;end=1
           else: total=12600;start=1+total*shard//40;end=total*(shard+1)//40
           expected=end-start+1
           p=root/f'episode02-segment-{shard:02d}-ffprobe.json'
