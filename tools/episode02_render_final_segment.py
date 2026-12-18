@@ -37,7 +37,8 @@ def main():
  missing=[str(p) for p in frames if not p.is_file() or p.stat().st_size<10_000]
  if missing: raise RuntimeError(f'Missing/empty rendered PNG frames: {missing[:8]} (missing={len(missing)})')
  subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-framerate','60','-start_number',str(a.start),'-i',str(out.parent/'frame_%04d.png'),'-frames:v',str(a.end-a.start+1),'-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p','-r','60','-an','-movflags','+faststart',str(out)],check=True)
- if not out.is_file() or out.stat().st_size<100_000: raise RuntimeError('Segment MP4 missing or too small')
+ minimum_size=1_000 if a.end==a.start else 100_000
+ if not out.is_file() or out.stat().st_size<minimum_size: raise RuntimeError(f'Segment MP4 missing or too small: required={minimum_size}, actual={out.stat().st_size if out.exists() else 0}')
  probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-count_frames','-select_streams','v:0','-show_entries','stream=width,height,r_frame_rate,avg_frame_rate,nb_read_frames','-show_entries','format=duration','-of','json',str(out)]))
  s=probe['streams'][0]
  if (s['width'],s['height'],s['r_frame_rate'],s['avg_frame_rate'],int(s['nb_read_frames']))!=(1440,2560,'60/1','60/1',a.end-a.start+1): raise RuntimeError(f'Encoded shard verification failed: {probe}')
