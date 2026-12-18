@@ -421,7 +421,7 @@ jobs:
           compression-level: 0
 
   continue-full-production-after-debug:
-    if: inputs.mode == 'render-debug' && needs.render-segment.result == 'success'
+    if: always() && inputs.mode == 'render-debug' && needs.render-segment.result == 'success'
     needs: render-segment
     name: Dispatch complete Episode 02 production after verified debug shard
     runs-on: ubuntu-24.04
