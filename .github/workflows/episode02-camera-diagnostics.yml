@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   persist-production-pov:
-    if: inputs.mode == 'production'
+    if: inputs.mode == 'production' || inputs.mode == 'final-production' || inputs.mode == 'render-debug'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
