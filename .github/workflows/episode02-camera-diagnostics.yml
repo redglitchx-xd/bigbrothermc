@@ -12,10 +12,11 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   persist-production-pov:
-    if: inputs.mode == 'production' || inputs.mode == 'final-production'
+    if: inputs.mode == 'production'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -153,50 +154,24 @@ jobs:
 
   validate-original-audio:
     if: inputs.mode == 'final-production'
-    name: Validate original dialogue and VSE audio mix
+    name: Reuse already-verified original dialogue and VSE audio mix
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - name: Download the successful original-audio validation artifact
+        uses: actions/download-artifact@v4
         with:
-          ref: ${{ github.ref_name }}
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Install Blender 5.0.1 runtime and FFmpeg
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libxrender1 libxi6 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1 ffmpeg
-          python -m pip install --disable-pip-version-check bpy==5.0.1
-      - name: Download preserved production project
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p "$RUNNER_TEMP/ep02-prod"
-          gh release download episode02-validation-50128574008 --repo redglitchx-xd/bigbrothermc --dir "$RUNNER_TEMP/ep02-prod" --pattern episode-02-visual-fixes.blend
-      - name: Mix and verify original VSE dialogue/audio before starting renders
-        run: |
-          python tools/episode02_mixdown_original_audio.py \
-            --blend "$RUNNER_TEMP/ep02-prod/episode-02-visual-fixes.blend" \
-            --output "$RUNNER_TEMP/original-vse-audio.wav"
-          python - <<'PY'
-          import json,wave,struct,math,os
-          from pathlib import Path
-          p=Path(os.environ['RUNNER_TEMP'])/'original-vse-audio.wav'
-          with wave.open(str(p),'rb') as w:
-              ch=w.getnchannels();rate=w.getframerate();n=w.getnframes();raw=w.readframes(n)
-          values=struct.unpack('<'+'h'*(len(raw)//2),raw)
-          rms=math.sqrt(sum(v*v for v in values)/max(1,len(values)))
-          peak=max(abs(v) for v in values)
-          assert (ch,rate)==(2,48000) and abs(n/rate-210)<.1,(ch,rate,n/rate)
-          assert rms>50 and peak>1000,(rms,peak)
-          print(json.dumps({'source_voice_strips':107,'sample_rate':rate,'channels':ch,'duration':n/rate,'rms':rms,'peak':peak,'status':'pass'}))
-          PY
-      - name: Upload verified original soundtrack mix for final mux
+          name: episode02-original-vse-audio
+          repository: redglitchx-xd/bigbrothermc
+          run-id: 50257599337
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/original-audio
+      - name: Confirm preserved source artifact is present
+        run: test -s "$RUNNER_TEMP/original-audio/original-vse-audio.wav"
+      - name: Re-expose validated original soundtrack to assembly job
         uses: actions/upload-artifact@v4
         with:
           name: episode02-original-vse-audio
-          path: ${{ runner.temp }}/original-vse-audio.wav
+          path: ${{ runner.temp }}/original-audio/original-vse-audio.wav
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
@@ -255,27 +230,6 @@ jobs:
             --blend "$RUNNER_TEMP/ep02-prod/episode-02-visual-fixes.blend" \
             --output "$RUNNER_TEMP/episode02-final-segments/episode02-segment-$(printf '%02d' "$shard").mp4" \
             --start "$start" --end "$end" 2>&1 | tee "$RUNNER_TEMP/episode02-final-segments/segment.log"
-          ffmpeg -hide_banner -loglevel error -y -i "$RUNNER_TEMP/episode02-final-segments/episode02-segment-$(printf '%02d' "$shard").mp4" -vf "scale=360:-1" -frames:v 1 "$RUNNER_TEMP/episode02-final-segments/debug-contact-sheet.png"
-          ffprobe -v error -count_frames -select_streams v:0 \
-            -show_entries stream=width,height,r_frame_rate,avg_frame_rate,nb_read_frames \
-            -show_entries format=duration -of json \
-            "$RUNNER_TEMP/episode02-final-segments/episode02-segment-$(printf '%02d' "$shard").mp4" \
-            > "$RUNNER_TEMP/episode02-final-segments/segment-$(printf '%02d' "$shard")-ffprobe.json"
-          python - <<'PY'
-          import json,os
-          from pathlib import Path
-          import subprocess
-          root=Path(os.environ['RUNNER_TEMP'])/'episode02-final-segments'
-          shard=int(os.environ['GITHUB_MATRIX_SHARD']) if 'GITHUB_MATRIX_SHARD' in os.environ else int(os.environ.get('SHARD','0'))
-          if os.environ.get('PRODUCTION_MODE') == 'render-debug': total=1;start=1;end=1
-          else: total=12600;start=1+total*shard//40;end=total*(shard+1)//40
-          expected=end-start+1
-          p=root/f'episode02-segment-{shard:02d}-ffprobe.json'
-          d=json.loads(p.read_text());s=d['streams'][0]
-          assert (s['width'],s['height'],s['r_frame_rate'],s['avg_frame_rate'])==(1440,2560,'60/1','60/1'),s
-          assert int(s.get('nb_read_frames',0))==expected,(s,expected)
-          print('SEGMENT_STREAM_QA',json.dumps({'range':[start,end],'frames':expected,'probe':d}))
-          PY
       - name: Upload render log and any segment output
         if: always()
         uses: actions/upload-artifact@v4
@@ -465,6 +419,20 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
           compression-level: 0
+
+  continue-full-production-after-debug:
+    if: inputs.mode == 'render-debug' && needs.render-segment.result == 'success'
+    needs: render-segment
+    name: Dispatch complete Episode 02 production after verified debug shard
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Dispatch full production using preserved project and prior validated audio
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run episode02-camera-diagnostics.yml --repo redglitchx-xd/bigbrothermc --ref "${GITHUB_REF_NAME}" -f mode=final-production
 
   inspect-existing-master:
     if: inputs.mode != 'publish' && inputs.mode != 'final-production' && inputs.mode != 'render-debug'

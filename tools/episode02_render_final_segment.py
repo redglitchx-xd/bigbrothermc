@@ -42,7 +42,8 @@ def main():
  probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-count_frames','-select_streams','v:0','-show_entries','stream=width,height,r_frame_rate,avg_frame_rate,nb_read_frames','-show_entries','format=duration','-of','json',str(out)]))
  s=probe['streams'][0]
  if (s['width'],s['height'],s['r_frame_rate'],s['avg_frame_rate'],int(s['nb_read_frames']))!=(1440,2560,'60/1','60/1',a.end-a.start+1): raise RuntimeError(f'Encoded shard verification failed: {probe}')
- for p in frames: p.unlink()
+ if len(frames)>1:
+  for p in frames: p.unlink()
  report={'range':[a.start,a.end],'frames':a.end-a.start+1,'fps':60,'resolution':[1440,2560],'source_project':source.name,'source_sha256':source_hash,'segment':out.name,'segment_sha256':sha(out),'size_bytes':out.stat().st_size,'scene_strips':len(scene_strips),'sound_strips_preserved':len(audio_strips),'rendered_png_frames':len(frames),'encoded_probe':probe,'rendered_by':'Blender 5.0.1 VSE and FFmpeg libx264'}
  out.with_suffix('.json').write_text(json.dumps(report,indent=2)+'\n')
  print('FINAL_SEGMENT_COMPLETE',json.dumps(report),flush=True)
