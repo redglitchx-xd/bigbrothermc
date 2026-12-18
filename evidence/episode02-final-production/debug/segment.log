@@ -1,9 +1,9 @@
-00:00.287  blend            | Read blend: "/home/runner/work/_temp/ep02-prod/episode-02-visual-fixes.blend"
+00:00.306  blend            | Read blend: "/home/runner/work/_temp/ep02-prod/episode-02-visual-fixes.blend"
 Traceback (most recent call last):
   File "/home/runner/work/bigbrothermc/bigbrothermc/tools/episode02_render_final_segment.py", line 41, in <module>
     if __name__=='__main__': main()
                              ^^^^^^
-  File "/home/runner/work/bigbrothermc/bigbrothermc/tools/episode02_render_final_segment.py", line 22, in main
-    if not master.render.use_sequencer: raise RuntimeError('Master VSE compositor disabled')
-                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-RuntimeError: Master VSE compositor disabled
+  File "/home/runner/work/bigbrothermc/bigbrothermc/tools/episode02_render_final_segment.py", line 30, in main
+    master.render.image_settings.file_format='FFMPEG'
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: bpy_struct: item.attr = val: enum "FFMPEG" not found in ('JPEG', 'OPEN_EXR', 'PNG', 'WEBP', 'BMP', 'CINEON', 'DPX', 'IRIS', 'JPEG2000', 'HDR', 'TARGA', 'TARGA_RAW', 'TIFF')
