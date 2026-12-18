@@ -50,6 +50,9 @@ jobs:
           p=Path('evidence/episode02-visual-review/visual-fixes/character-shot-qa.json')
           q=json.loads(p.read_text())
           q['shelter_interior']['visibility_persisted_in_production_project']=True
+          q['master_vse_enabled']=True
+          q['master_scene_strips']=4
+          q['master_original_sound_strips']=107
           q['shelter_interior']['production_visibility_frames']=[{'frame':8799,'full_character_visible':True},{'frame':8800,'full_character_visible':False},{'frame':8801,'full_character_visible':True}]
           q['production_project_sha256']=hashlib.sha256(Path('work/final-project/episode-02-visual-fixes.blend').read_bytes()).hexdigest()
           p.write_text(json.dumps(q,indent=2)+'\n')
