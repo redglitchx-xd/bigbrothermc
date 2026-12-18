@@ -1,9 +1,11 @@
-00:00.306  blend            | Read blend: "/home/runner/work/_temp/ep02-prod/episode-02-visual-fixes.blend"
+00:00.275  blend            | Read blend: "/home/runner/work/_temp/ep02-prod/episode-02-visual-fixes.blend"
+FINAL_SEGMENT_START {"range": [1, 1], "fps": 60, "resolution": [1440, 2560], "scene_strips": 4, "sound_strips": 107, "source_sha256": "e445d7a3b0f2a477ccfef83c2fd20f92ceba6bff31f4fd229ec80af08e73b049", "path": "/home/runner/work/_temp/episode02-final-segments/episode02-segment-00.mp4"}
+00:45.460  render           | Saved: '/home/runner/work/_temp/episode02-final-segments/frame_0001.png'
 Traceback (most recent call last):
-  File "/home/runner/work/bigbrothermc/bigbrothermc/tools/episode02_render_final_segment.py", line 41, in <module>
+  File "/home/runner/work/bigbrothermc/bigbrothermc/tools/episode02_render_final_segment.py", line 48, in <module>
     if __name__=='__main__': main()
                              ^^^^^^
-  File "/home/runner/work/bigbrothermc/bigbrothermc/tools/episode02_render_final_segment.py", line 30, in main
-    master.render.image_settings.file_format='FFMPEG'
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-TypeError: bpy_struct: item.attr = val: enum "FFMPEG" not found in ('JPEG', 'OPEN_EXR', 'PNG', 'WEBP', 'BMP', 'CINEON', 'DPX', 'IRIS', 'JPEG2000', 'HDR', 'TARGA', 'TARGA_RAW', 'TIFF')
+  File "/home/runner/work/bigbrothermc/bigbrothermc/tools/episode02_render_final_segment.py", line 40, in main
+    if not out.is_file() or out.stat().st_size<100_000: raise RuntimeError('Segment MP4 missing or too small')
+                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Segment MP4 missing or too small
