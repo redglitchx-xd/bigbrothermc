@@ -15,11 +15,12 @@ on:
         required: false
         type: string
       mode:
-        description: Smoke renders six representative frames; full renders and packages the complete episode.
+        description: Preview renders the complete episode as a 540x960 MP4; smoke renders test frames; full renders and packages the master.
         required: true
         type: choice
         default: smoke
         options:
+          - preview
           - smoke
           - full
 
@@ -46,10 +47,15 @@ jobs:
           EVENT_TAG: ${{ github.event.release.tag_name }}
           INPUT_TAG: ${{ inputs.release_tag }}
           INPUT_MODE: ${{ inputs.mode }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           if [[ "$EVENT_NAME" == "release" ]]; then
             tag="$EVENT_TAG"
             mode="full"
+          elif [[ "$EVENT_NAME" == "push" ]]; then
+            tag=""
+            mode="smoke"
+            if [[ "$COMMIT_MESSAGE" == *"[episode2-preview]"* ]]; then mode="preview"; fi
           else
             tag="$INPUT_TAG"
             mode="${INPUT_MODE:-smoke}"
@@ -118,6 +124,7 @@ jobs:
             2>&1 | tee build/episode2/build.log
 
       - name: Render six full-resolution test frames and six silent motion clips
+        if: steps.meta.outputs.render_mode != 'preview'
         id: render_tests
         env:
           MODE: ${{ steps.meta.outputs.render_mode }}
@@ -217,6 +224,150 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
           compression-level: 1
+
+  render_preview_chunks:
+    needs: prepare
+    if: needs.prepare.result == 'success' && needs.prepare.outputs.render_mode == 'preview'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        include:
+          - id: '01'
+            start: 1
+            end: 1800
+          - id: '02'
+            start: 1801
+            end: 3600
+          - id: '03'
+            start: 3601
+            end: 5400
+          - id: '04'
+            start: 5401
+            end: 7200
+          - id: '05'
+            start: 7201
+            end: 9000
+          - id: '06'
+            start: 9001
+            end: 10800
+          - id: '07'
+            start: 10801
+            end: 12600
+    steps:
+      - name: Check out the selected Episode 2 source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.release_tag || github.sha }}
+          persist-credentials: false
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: episode2_blender/requirements.txt
+
+      - name: Install Blender runtime libraries and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ffmpeg libdbus-1-3 libegl1 libfontconfig1 libgl1 libglib2.0-0 libgomp1 \
+            libice6 libsm6 libx11-6 libxext6 libxfixes3 libxi6 libxkbcommon0 \
+            libxrandr2 libxrender1 libxtst6 libxxf86vm1 libxcb1 libxcb-render0 \
+            libxcb-shape0 libxcb-xfixes0
+          mkdir -p build/episode2 build/preview
+
+      - name: Install pinned Python render dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r episode2_blender/requirements.txt
+
+      - name: Download the packed Blender scene
+        uses: actions/download-artifact@v4
+        with:
+          name: episode2-preparation
+          path: build/episode2
+
+      - name: Render 540x960 silent preview chunk ${{ matrix.id }}
+        run: |
+          set -o pipefail
+          python episode2_blender/render_chunk.py \
+            --blend build/episode2/episode-02-silent.blend \
+            --start ${{ matrix.start }} --end ${{ matrix.end }} \
+            --output build/preview/episode-02-review-chunk-${{ matrix.id }}.mp4 \
+            --samples 2 --resolution-percentage 50 \
+            2>&1 | tee build/preview/chunk-${{ matrix.id }}.log
+
+      - name: Preserve review chunk and log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode2-review-chunk-${{ matrix.id }}
+          path: build/preview/
+          if-no-files-found: warn
+          retention-days: 14
+          compression-level: 0
+
+  assemble_preview:
+    needs: [prepare, render_preview_chunks]
+    if: needs.prepare.outputs.render_mode == 'preview' && needs.render_preview_chunks.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out the selected Episode 2 source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.release_tag || github.sha }}
+          persist-credentials: false
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          mkdir -p build/preview
+
+      - name: Download all seven preview chunks
+        uses: actions/download-artifact@v4
+        with:
+          pattern: episode2-review-chunk-*
+          path: build/preview
+          merge-multiple: true
+
+      - name: Assemble and verify the complete silent review MP4
+        run: |
+          set -euo pipefail
+          : > build/preview/chunks.txt
+          for i in 1 2 3 4 5 6 7; do
+            printf -v id '%02d' "$i"
+            file="$PWD/build/preview/episode-02-review-chunk-${id}.mp4"
+            test -s "$file"
+            printf "file '%s'\n" "$file" >> build/preview/chunks.txt
+          done
+          ffmpeg -hide_banner -y -f concat -safe 0 -i build/preview/chunks.txt \
+            -c copy -movflags +faststart build/preview/episode-02-review-preview.mp4
+          python episode2_blender/verify_preview.py \
+            --mp4 build/preview/episode-02-review-preview.mp4 \
+            --report build/preview/preview-validation.json
+          {
+            echo '### Episode 2 review preview'
+            echo '- Complete 210-second silent H.264 MP4 with draft captions.'
+            echo '- 540x960 at native 60 fps; review proxy, not the final 1080x1920 master.'
+            echo '- Dialogue/captions remain unapproved and require user review.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Provide the MP4 review preview (no still-image package)
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode2-review-preview
+          path: |
+            build/preview/episode-02-review-preview.mp4
+            build/preview/preview-validation.json
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
 
   render_chunks:
     needs: prepare

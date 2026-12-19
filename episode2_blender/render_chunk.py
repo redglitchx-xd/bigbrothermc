@@ -24,7 +24,7 @@ def run_ffmpeg(command, context: str):
         raise SystemExit(f"{context} failed:\n{exc.stderr[-3000:]}") from exc
 
 
-def verify_chunk(ffprobe: str, path: Path, expected_frames: int):
+def verify_chunk(ffprobe: str, path: Path, expected_frames: int, width: int, height: int):
     result = subprocess.run(
         [ffprobe,"-v","error","-count_frames","-show_streams","-show_format","-of","json",str(path)],
         check=True,capture_output=True,text=True,
@@ -38,7 +38,7 @@ def verify_chunk(ffprobe: str, path: Path, expected_frames: int):
     frames = int(video.get("nb_read_frames",-1))
     errors = []
     if video.get("codec_name")!="h264": errors.append(f"codec={video.get('codec_name')}")
-    if (video.get("width"),video.get("height"))!=(WIDTH,HEIGHT): errors.append(f"dimensions={video.get('width')}x{video.get('height')}")
+    if (video.get("width"),video.get("height"))!=(width,height): errors.append(f"dimensions={video.get('width')}x{video.get('height')}, expected={width}x{height}")
     if video.get("pix_fmt")!="yuv420p": errors.append(f"pixel_format={video.get('pix_fmt')}")
     if video.get("avg_frame_rate")!="60/1": errors.append(f"frame_rate={video.get('avg_frame_rate')}")
     if frames!=expected_frames: errors.append(f"decoded_frames={frames}, expected={expected_frames}")
@@ -66,6 +66,8 @@ def main():
     parser.add_argument("--end", type=int, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--samples", type=int, default=8)
+    parser.add_argument("--resolution-percentage", type=int, default=100,
+                        help="Blender output scale; 50 creates a 540x960 review proxy instead of 1080x1920.")
     parser.add_argument("--segment-frames", type=int, default=SEGMENT_FRAMES)
     parser.add_argument("--ffmpeg", default="ffmpeg")
     parser.add_argument("--ffprobe", default="ffprobe")
@@ -77,12 +79,18 @@ def main():
         raise SystemExit(f"Invalid frame range; expected 1 <= start <= end <= {TOTAL_FRAMES}")
     if args.segment_frames < 1:
         raise SystemExit("--segment-frames must be a positive integer")
+    if not 1 <= args.resolution_percentage <= 100:
+        raise SystemExit("--resolution-percentage must be between 1 and 100")
+    output_width = WIDTH * args.resolution_percentage // 100
+    output_height = HEIGHT * args.resolution_percentage // 100
+    if output_width < 2 or output_height < 2:
+        raise SystemExit("Requested resolution scale is too small")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.open_mainfile(filepath=str(args.blend.resolve()))
     scene = bpy.context.scene
     scene.render.resolution_x = WIDTH
     scene.render.resolution_y = HEIGHT
-    scene.render.resolution_percentage = 100
+    scene.render.resolution_percentage = args.resolution_percentage
     scene.render.fps = FPS
     scene.render.fps_base = 1.0
     scene.render.engine = "CYCLES"
@@ -178,11 +186,11 @@ def main():
     expected_frames = args.end-args.start+1
     if not output.is_file() or output.stat().st_size<100_000:
         raise SystemExit(f"Render did not produce a plausible MP4: {output}")
-    decoded_frames = verify_chunk(args.ffprobe,output,expected_frames)
+    decoded_frames = verify_chunk(args.ffprobe,output,expected_frames,output_width,output_height)
     elapsed = time.monotonic()-started
     print(
         f"Chunk complete: {output} ({output.stat().st_size} bytes; frames={decoded_frames}; "
-        f"render_and_encode_seconds={elapsed:.3f}; silent H.264)",
+        f"resolution={output_width}x{output_height}; render_and_encode_seconds={elapsed:.3f}; silent H.264)",
         flush=True,
     )
 

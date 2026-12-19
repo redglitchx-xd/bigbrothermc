@@ -84,6 +84,7 @@ def package_members(mp4: Path, blend: Path, test_renders: Path | None, test_repo
         (PROJECT / "render_chunk.py", "episode2_blender/render_chunk.py"),
         (PROJECT / "benchmark_render.py", "episode2_blender/benchmark_render.py"),
         (PROJECT / "verify_episode.py", "episode2_blender/verify_episode.py"),
+        (PROJECT / "verify_preview.py", "episode2_blender/verify_preview.py"),
         (PROJECT / "preflight.py", "episode2_blender/preflight.py"),
         (PROJECT / "audit_render_tests.py", "episode2_blender/audit_render_tests.py"),
         (PROJECT / "requirements.txt", "episode2_blender/requirements.txt"),
