@@ -1,0 +1,28 @@
+{
+  "project": "BIGBROTHERMC Episode 02 silent Blender picture master",
+  "asset_source": "Episode 1 assets already present in the repository at textures/",
+  "packing": "The build script packs loaded image textures into the .blend. The release ZIP also retains the exact source textures and their relative folder layout so the project can be rebuilt.",
+  "assets": [
+    {"path": "textures/Steve.png", "use": "Steve's camera-parented first-person arms and hands; classic skin atlas."},
+    {"path": "textures/herobrine.png", "use": "Herobrine's Episode 1 classic skin atlas; eye planes are separately matched to Episode 1's white eye treatment."},
+    {"path": "textures/snow_golem.png", "use": "Minecraft snowman skin atlas."},
+    {"path": "textures/snow.png", "use": "Episode 1 snow texture for the ground and shelter face."},
+    {"path": "textures/winter_ground.png", "use": "Episode 1 winter ground texture."},
+    {"path": "textures/grass_block_snow.png", "use": "Snow-topped voxel foliage and roof texture."},
+    {"path": "textures/spruce_leaves.png", "use": "Spruce crown texture."},
+    {"path": "textures/spruce_log.png", "use": "Spruce trunks and campfire logs."},
+    {"path": "textures/campfire_log.png", "use": "Campfire log surface."},
+    {"path": "textures/stone.png", "use": "Shelter foundation, interior stone and furnace block."},
+    {"path": "textures/spruce_planks.png", "use": "Shelter walls, door, and crafting table."},
+    {"path": "textures/oak_log.png", "use": "Dark wood and bed frames."},
+    {"path": "textures/ice.png", "use": "Frozen lake surface with a restrained Cycles reflection material."},
+    {"path": "textures/water_still.png", "use": "Water layer beneath the frozen lake."},
+    {"path": "textures/flame.png", "use": "Campfire flame sprite."},
+    {"path": "textures/torch.png", "use": "Visible shelter torch."},
+    {"path": "textures/ascii.png", "use": "Episode 1 8×8 pixel glyph atlas for captions and the opening title."}
+  ],
+  "omissions": [
+    "No audio files, voice recordings or music are included in the Episode 02 build or ZIP.",
+    "The output is a new Episode 02 project; it does not overwrite Episode 1 files or any historical Episode 02 version."
+  ]
+}

@@ -1,5 +1,10 @@
 node_modules/
 *.mp4
+__pycache__/
+*.py[cod]
+*.blend1
+/build/
+/episode2_blender/build/
 ready.json
 twilight.json
 remaster.json

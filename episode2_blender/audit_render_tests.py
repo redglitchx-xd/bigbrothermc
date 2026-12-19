@@ -1,0 +1,100 @@
+"""Technical checks for six representative Blender test frames."""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from statistics import mean, pstdev
+
+from PIL import Image, ImageDraw
+
+EXPECTED = {
+    "forest": 720,
+    "lake-reflection": 3300,
+    "storm": 5200,
+    "shelter-build": 6600,
+    "interior-conversation": 11100,
+    "cliffhanger": 12450,
+}
+
+
+def inspect(path: Path):
+    with Image.open(path) as source:
+        image = source.convert("RGB")
+        width, height = image.size
+        sample = image.resize((180, 320), Image.Resampling.BILINEAR)
+        values = []
+        black = 0
+        for r, g, b in sample.getdata():
+            luminance = .2126*r + .7152*g + .0722*b
+            values.append(luminance)
+            if max(r,g,b) <= 3:
+                black += 1
+        return {
+            "resolution": [width,height],
+            "mean_luminance_0_255": round(mean(values), 3),
+            "luminance_stddev": round(pstdev(values), 3),
+            "near_black_fraction": round(black/len(values), 5),
+            "file_bytes": path.stat().st_size,
+        }
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--frames", type=Path, required=True)
+    parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument("--contact-sheet", type=Path)
+    args = parser.parse_args()
+    errors = []
+    metrics = {}
+    images = []
+    for name, frame in EXPECTED.items():
+        path = args.frames / f"{name}.png"
+        if not path.is_file():
+            errors.append(f"Missing representative render: {path.name}")
+            continue
+        result = inspect(path)
+        metrics[name] = {"frame": frame, **result}
+        if result["resolution"] != [1080,1920]:
+            errors.append(f"{path.name} is {result['resolution']}, expected 1080x1920.")
+        if result["file_bytes"] < 25_000:
+            errors.append(f"{path.name} is implausibly small ({result['file_bytes']} bytes).")
+        if result["luminance_stddev"] < 3.0:
+            errors.append(f"{path.name} has almost no image contrast; possible blank render.")
+        if result["near_black_fraction"] > .98:
+            errors.append(f"{path.name} is almost entirely black.")
+        images.append((name, Image.open(path).convert("RGB")))
+
+    if args.contact_sheet and images:
+        thumb_w, thumb_h = 270, 480
+        margin, label_h = 18, 32
+        sheet = Image.new("RGB", (2*thumb_w+3*margin, 3*(thumb_h+label_h)+4*margin), (24,28,34))
+        draw = ImageDraw.Draw(sheet)
+        for index, (name, image) in enumerate(images):
+            col, row = index%2, index//2
+            x, y = margin+col*(thumb_w+margin), margin+row*(thumb_h+label_h+margin)
+            thumb = image.resize((thumb_w,thumb_h), Image.Resampling.LANCZOS)
+            sheet.paste(thumb,(x,y))
+            draw.text((x,y+thumb_h+7),f"{name} · frame {EXPECTED[name]}",fill=(240,242,246))
+            image.close()
+        args.contact_sheet.parent.mkdir(parents=True,exist_ok=True)
+        sheet.save(args.contact_sheet)
+
+    report = {
+        "status": "FAIL" if errors else "PASS_IMAGE_FILE_CHECKS",
+        "expected_test_frames": len(EXPECTED),
+        "frames": metrics,
+        "errors": errors,
+        "visual_review": "NOT_PERFORMED_BY_AUTOMATED_METRICS; inspect the contact sheet and actual PNGs before describing a render as visually approved.",
+        "dialogue_status": "DRAFT_UNAPPROVED",
+        "audio_status": "NO_AUDIO_IN_TEST_FRAMES_OR_PICTURE_MASTER",
+    }
+    args.report.parent.mkdir(parents=True,exist_ok=True)
+    args.report.write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
+    print(json.dumps(report,indent=2))
+    if errors:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()
