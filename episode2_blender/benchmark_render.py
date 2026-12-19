@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import shutil
 import statistics
 import subprocess
 import time
@@ -50,6 +51,7 @@ def main():
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--samples", type=int, default=8)
+    parser.add_argument("--ffmpeg", default="ffmpeg")
     parser.add_argument("--ffprobe", default="ffprobe")
     parser.add_argument("--enforce-gate", action="store_true")
     args = parser.parse_args()
@@ -104,52 +106,81 @@ def main():
     preview_samples = max(2,min(args.samples,4))
     scene.cycles.samples = preview_samples
     scene.render.resolution_percentage = 50
-    scene.render.image_settings.file_format = "FFMPEG"
+    # Render to lossless PNGs in Blender, then encode with the system FFmpeg.
+    # The PyPI bpy wheel can lack Blender's bundled FFmpeg muxer even when its
+    # Cycles renderer works; an external CLI makes the smoke test reproducible.
+    scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGB"
-    scene.render.ffmpeg.format = "MPEG4"
-    scene.render.ffmpeg.codec = "H264"
-    scene.render.ffmpeg.constant_rate_factor = "HIGH"
-    scene.render.ffmpeg.ffmpeg_preset = "GOOD"
-    scene.render.ffmpeg.gopsize = FPS
-    try:
-        scene.render.ffmpeg.audio_codec = "NONE"
-    except Exception:
-        pass
     scene.render.use_file_extension = True
     clip_records = []
     for name,(start_frame,end_frame) in TEST_CLIPS.items():
         path = clip_dir / f"{name}.mp4"
+        sequence_dir = clip_dir / f"{name}-frames"
+        shutil.rmtree(sequence_dir,ignore_errors=True)
+        sequence_dir.mkdir(parents=True,exist_ok=True)
         scene.frame_start = start_frame
         scene.frame_end = end_frame
-        scene.render.filepath = str(path.with_suffix(""))
-        started = time.monotonic()
-        bpy.ops.render.render(animation=True)
-        elapsed = time.monotonic()-started
-        if not path.is_file() or path.stat().st_size < 10_000:
-            raise SystemExit(f"Representative motion clip missing or too small: {path}")
-        _,videos,audios = probe_clip(args.ffprobe,path)
-        if len(videos)!=1 or audios:
-            raise SystemExit(f"Test clip must contain exactly one silent video stream: {path}")
-        video = videos[0]
-        frames = int(video.get("nb_read_frames",-1))
-        if (video.get("width"),video.get("height")) != (540,960):
-            raise SystemExit(f"Test clip has unexpected dimensions: {path} ({video.get('width')}x{video.get('height')})")
-        if video.get("avg_frame_rate") != "60/1" or frames != 60:
-            raise SystemExit(f"Test clip must be 60 frames at native 60 fps: {path} ({frames} frames, {video.get('avg_frame_rate')})")
-        record = {
-            "name": name,
-            "start_frame": start_frame,
-            "end_frame": end_frame,
-            "frames": frames,
-            "resolution": [video.get("width"),video.get("height")],
-            "frame_rate": video.get("avg_frame_rate"),
-            "audio_streams": len(audios),
-            "render_seconds": round(elapsed,3),
-            "size_bytes": path.stat().st_size,
-            "path": str(path),
-        }
-        clip_records.append(record)
-        print(f"TEST_CLIP {name} frames={start_frame}-{end_frame} seconds={elapsed:.3f} path={path}",flush=True)
+        scene.render.filepath = str(sequence_dir / "frame_####")
+        render_started = time.monotonic()
+        try:
+            bpy.ops.render.render(animation=True)
+            render_elapsed = time.monotonic()-render_started
+            image_files = sorted(sequence_dir.glob("frame_*.png"))
+            try:
+                rendered_numbers = [int(file.stem.rsplit("_",1)[1]) for file in image_files]
+            except (IndexError,ValueError):
+                rendered_numbers = []
+            expected_numbers = list(range(start_frame,end_frame+1))
+            if rendered_numbers != expected_numbers:
+                raise SystemExit(
+                    f"Representative PNG sequence {name} is incomplete: "
+                    f"expected {len(expected_numbers)} frames {start_frame}-{end_frame}, "
+                    f"found {len(rendered_numbers)} ({image_files[:2]})"
+                )
+            digits = len(image_files[0].stem.rsplit("_",1)[1])
+            input_pattern = sequence_dir / f"frame_%0{digits}d.png"
+            encode_started = time.monotonic()
+            try:
+                subprocess.run(
+                    [args.ffmpeg,"-hide_banner","-loglevel","error","-y",
+                     "-framerate",str(FPS),"-start_number",str(start_frame),
+                     "-i",str(input_pattern),"-frames:v",str(len(expected_numbers)),
+                     "-c:v","libx264","-preset","fast","-crf","18",
+                     "-pix_fmt","yuv420p","-r",str(FPS),"-an","-movflags","+faststart",str(path)],
+                    check=True,capture_output=True,text=True,
+                )
+            except subprocess.CalledProcessError as exc:
+                raise SystemExit(f"FFmpeg encoding failed for {name}: {exc.stderr[-2500:]}") from exc
+            encode_elapsed = time.monotonic()-encode_started
+            if not path.is_file() or path.stat().st_size < 1_000:
+                raise SystemExit(f"Representative motion clip missing or invalid after FFmpeg encoding: {path}")
+            _,videos,audios = probe_clip(args.ffprobe,path)
+            if len(videos)!=1 or audios:
+                raise SystemExit(f"Test clip must contain exactly one silent video stream: {path}")
+            video = videos[0]
+            frames = int(video.get("nb_read_frames",-1))
+            if (video.get("width"),video.get("height")) != (540,960):
+                raise SystemExit(f"Test clip has unexpected dimensions: {path} ({video.get('width')}x{video.get('height')})")
+            if video.get("avg_frame_rate") != "60/1" or frames != len(expected_numbers):
+                raise SystemExit(f"Test clip must be {len(expected_numbers)} frames at native 60 fps: {path} ({frames} frames, {video.get('avg_frame_rate')})")
+            record = {
+                "name": name,
+                "start_frame": start_frame,
+                "end_frame": end_frame,
+                "frames": frames,
+                "resolution": [video.get("width"),video.get("height")],
+                "frame_rate": video.get("avg_frame_rate"),
+                "audio_streams": len(audios),
+                "render_seconds": round(render_elapsed,3),
+                "encode_seconds": round(encode_elapsed,3),
+                "total_seconds": round(render_elapsed+encode_elapsed,3),
+                "size_bytes": path.stat().st_size,
+                "path": str(path),
+            }
+            clip_records.append(record)
+            print(f"TEST_CLIP {name} frames={start_frame}-{end_frame} render_seconds={render_elapsed:.3f} encode_seconds={encode_elapsed:.3f} path={path}",flush=True)
+        finally:
+            shutil.rmtree(sequence_dir,ignore_errors=True)
 
     times = [record["render_seconds"] for record in records]
     mean_s = statistics.mean(times)

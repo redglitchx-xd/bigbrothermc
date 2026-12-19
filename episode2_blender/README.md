@@ -14,7 +14,7 @@ This is a new Episode 02 Blender production kept separate from the repository's 
 
 The Blender builder uses real meshes, classic skin UVs, packed Episode 1 texture atlases, Cycles CPU materials, lights, camera animation and keyframes. It packs loaded images into the `.blend`; `asset-manifest.json` identifies the source textures and their usage. The scene is organized into named collections. `preflight.py` runs dependency-free timing, cue, storyboard and texture checks before Blender starts.
 
-On Python 3.11 with the shared Blender runtime libraries installed:
+On Python 3.11 with the shared Blender runtime libraries, system `ffmpeg`/`ffprobe`, and their H.264 encoder installed:
 
 ```sh
 python -m pip install -r episode2_blender/requirements.txt
