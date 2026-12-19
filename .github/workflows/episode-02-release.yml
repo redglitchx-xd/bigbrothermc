@@ -1,6 +1,11 @@
 name: Episode 02 silent render and release package
 
 on:
+  push:
+    paths:
+      - '.github/workflows/episode-02-release.yml'
+      - 'episode2_blender/**'
+      - '.gitignore'
   release:
     types: [published]
   workflow_dispatch:
@@ -27,7 +32,7 @@ concurrency:
 
 jobs:
   prepare:
-    if: (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'episode-02-silent-')) || github.event_name == 'workflow_dispatch'
+    if: (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'episode-02-silent-')) || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     outputs:
