@@ -461,6 +461,24 @@ def create_campfire(mats):
     return firelight
 
 
+def create_voxel_santa_hat(parent, name, location, mats):
+    """A compact pixel-block Santa cap, matching Episode 1's winter detail."""
+    hat = empty(f"{name} Santa hat", parent=parent, location=location)
+    cube_mesh(f"{name} Santa hat white brim", (.70,.70,.12),
+              material=mats["santa_trim"], parent=hat)
+    cube_mesh(f"{name} Santa hat red base", (.58,.58,.17),
+              material=mats["santa_red"], parent=hat, location=(0,0,.12))
+    cube_mesh(f"{name} Santa hat red fold 1", (.43,.43,.15),
+              material=mats["santa_red"], parent=hat, location=(.055,0,.265),
+              rotation=(0,.10,-.06))
+    cube_mesh(f"{name} Santa hat red fold 2", (.29,.29,.13),
+              material=mats["santa_red"], parent=hat, location=(.13,-.015,.395),
+              rotation=(0,.14,-.08))
+    cube_mesh(f"{name} Santa hat pom-pom", (.17,.17,.16),
+              material=mats["santa_trim"], parent=hat, location=(.205,-.025,.49))
+    return hat
+
+
 def create_snowman(mats):
     root = empty("Snowman root", location=(3.4,17.8,0))
     skin = mats["snow_golem_skin"]
@@ -468,9 +486,10 @@ def create_snowman(mats):
     add_skin_part(root, skin, (0,36), (12,12,12), (0,0,.375), name="Snowman base")
     add_skin_part(root, skin, (0,16), (10,10,10), (0,0,1.05), name="Snowman torso")
     add_skin_part(root, skin, (0,0), (8,8,8), (0,0,1.68), name="Snowman head", outer_origin=(32,0))
-    carrot = cube_mesh("Snowman carrot nose", (.10,.30,.10), material=mats["carrot"], parent=root, location=(0,-.30,1.70))
+    cube_mesh("Snowman carrot nose", (.10,.30,.10), material=mats["carrot"], parent=root, location=(0,-.30,1.70))
     for side in (-1,1):
         cube_mesh(f"Snowman twig arm {side}", (.70,.08,.08), material=mats["bark"], parent=root, location=(.65*side,0,1.12), rotation=(0,0,.18*side))
+    create_voxel_santa_hat(root, "Snowman", (0,0,2.15), mats)
     return root
 
 
@@ -510,9 +529,9 @@ def create_storm(mats):
 
     # A light, steady snowfall is present from the walk through the lake beat.
     # Each flake moves diagonally with the same prevailing wind direction.
-    for i in range(52):
+    for i in range(128):
         x, y, z = rng.uniform(-9,9), rng.uniform(-4,28), rng.uniform(2,8)
-        size = rng.uniform(.018,.045)
+        size = rng.uniform(.025,.060)
         flake = cube_mesh(
             f"Light snow particle {i:03d}", (size,size,size),
             material=mats["flake"], location=(x,y,z),
@@ -528,9 +547,9 @@ def create_storm(mats):
     # The storm ramps up over the lake/forest transition. Particles are kept
     # outside the planned shelter volume (front wall at y=32) so no snow can
     # drift through the closed interior during the later shots.
-    for i in range(132):
+    for i in range(210):
         x, y, z = rng.uniform(-9,9), rng.uniform(19,30.9), rng.uniform(1,8)
-        size = rng.uniform(.022,.062)
+        size = rng.uniform(.028,.075)
         start = rng.randint(3900,4550)
         end = 8650
         flake = cube_mesh(
@@ -642,7 +661,7 @@ def create_shelter(mats):
         animate_visibility(leaf, 8610, FRAME_END)
         leaves.append((hinge, side))
     for hinge, side in leaves:
-        for frame, angle in ((8610,0.0),(9000,side*.95),(10500,side*.95),(10501,0.0),(12600,0.0)):
+        for frame, angle in ((8610,0.0),(8780,side*.95),(10500,side*.95),(10501,0.0),(12600,0.0)):
             hinge.rotation_euler.z = angle
             hinge.keyframe_insert(data_path="rotation_euler", frame=frame)
         smooth_animation(hinge)
@@ -655,11 +674,16 @@ def create_shelter(mats):
     install("Crafting table block", (.85,.85,.9), (1.95,36.8,.48), mats["planks"], 33)
     torch = cube_mesh("Interior wall torch", (.10,.12,.42), material=mats["torch"], location=(-1.8,34.5,1.8))
     animate_visibility(torch, 8720, FRAME_END)
-    torch_light = add_area_light("Shelter warm practical", (-1.65,34.5,2.0), (0,35.2,1.0), 32, (1.0,.55,.25), .5, light_type="POINT")
+    torch_light = add_area_light("Shelter warm practical", (-1.65,34.5,2.0), (0,35.2,1.0), 90, (1.0,.55,.25), .8, light_type="POINT")
     torch_light.data.energy = 0
-    for frame, energy in ((8700,0),(8720,32),(10500,28),(12000,24),(12600,20)):
+    for frame, energy in ((8700,0),(8720,90),(10500,82),(12000,72),(12600,64)):
         torch_light.data.energy = energy
         torch_light.data.keyframe_insert(data_path="energy", frame=frame)
+    # A broad soft bounce keeps faces, beds and the voxel room readable while
+    # retaining the small warm torch as the visible practical source.
+    shelter_fill = add_area_light("Shelter warm ceiling bounce", (0,35.0,2.70), (0,35.0,.15), 150,
+                                  (1.0,.73,.50), 3.4)
+    visibility_spans(shelter_fill, [(8720,FRAME_END)])
     # A voxel hillside rises behind and around the built room while leaving its
     # opening and roof line readable from the continuous POV camera.
     for x in (-4,-3,3,4):
@@ -825,6 +849,7 @@ def build_character(name: str, skin_filename: str, location, *, herobrine=False,
             # Episode 1 eye planes are two-by-one skin pixels; keep that exact
             # footprint and a restrained neutral-white emissive treatment.
             cube_mesh("Herobrine established white eye", (.125,.008,.0625), material=eye_mat, parent=head, location=(side*.125,-.253,.21875))
+        create_voxel_santa_hat(head, name, (0,0,.5), mats or {})
     lantern_root = empty(name+" lantern grip", parent=limbs["arms"][0], location=(0,-.04,-.70))
     cube_mesh(name+" lantern dark frame", (.20,.18,.25), material=(mats or {}).get("lantern_frame"), parent=lantern_root, location=(0,0,0))
     cube_mesh(name+" lantern warm core", (.105,.055,.15), material=(mats or {}).get("lantern_glow"), parent=lantern_root, location=(0,-.095,.01))
@@ -848,22 +873,29 @@ def add_camera_and_lights(scene, mats):
         owner.objects.unlink(camera)
     link_object(camera)
     camera.data.name = "Steve POV 9x16 camera"
-    camera.data.lens = 42
+    # Match Episode 1's 84-degree vertical POV field of view: on a portrait
+    # frame Blender uses the 36 mm sensor edge vertically, so 20 mm is the
+    # corresponding wide phone-camera lens.
+    camera.data.lens = 20
     camera.data.sensor_width = 36
+    camera.data.sensor_fit = "VERTICAL"
     camera.data.clip_start = .05
     camera.data.clip_end = 140
     scene.camera = camera
-    # Blue winter ambient plus a soft warm key, calibrated to the Episode 1
-    # hemisphere/directional balance rather than a grey/black test render.
+    # Episode 1 balances a warm low sun with bright winter-sky fill. The old
+    # Episode 2 all-area setup fell off before the shelter and read too blue;
+    # a broad warm sun now carries the look consistently along the whole route.
     scene.world.use_nodes = True
     background = scene.world.node_tree.nodes.get("Background")
-    background.inputs["Color"].default_value = (.07,.11,.20,1)
-    background.inputs["Strength"].default_value = .42
-    add_area_light("Cold winter key", (-8,8,13), (0,18,0), 650, (.55,.70,1.0), 11)
-    add_area_light("Blue snow bounce", (9,22,9), (0,22,0), 280, (.50,.68,1.0), 9)
-    # A soft warm rim from the clearing ties the campfire and lantern to the
-    # cool blue palette used in the Episode 1 winter project.
-    add_area_light("Warm clearing bounce", (-2,13,5), (0,18,0), 75, (1.0,.58,.30), 6)
+    background.inputs["Color"].default_value = (.30,.39,.56,1)
+    background.inputs["Strength"].default_value = .72
+    sun = add_area_light("Warm winter sun", (-12,4,19), (0,25,0), 3.4,
+                         (1.0,.73,.52), 0, light_type="SUN")
+    sun.data.angle = math.radians(16)
+    add_area_light("Soft cool winter key", (-8,8,13), (0,18,0), 340, (.62,.75,1.0), 13)
+    add_area_light("Blue snow bounce", (9,22,9), (0,22,0), 190, (.62,.75,1.0), 11)
+    # Warm clearing bounce ties the campfire and lantern to the sunset key.
+    add_area_light("Warm clearing bounce", (-2,13,5), (0,18,0), 170, (1.0,.64,.40), 7)
     return camera
 
 
@@ -1131,7 +1163,8 @@ def configure_render(scene, samples=8):
     scene.view_settings.gamma = 1.0
     scene.render.use_file_extension = True
     scene.camera.data.type = "PERSP"
-    scene.camera.data.lens = 42
+    scene.camera.data.lens = 20
+    scene.camera.data.sensor_fit = "VERTICAL"
 
 
 def build_episode(output_path: Path, samples=8):
@@ -1150,9 +1183,9 @@ def build_episode(output_path: Path, samples=8):
     # Episode 1 source textures: exact project skins and original pack textures.
     mats = {
         "snow": image_material("Minecraft snow block", "powder.png", roughness=.95, tint=(.87,.92,1,1)),
-        "snow_ground": image_material("Episode 1 winter ground", "winter_ground.png", roughness=.94, tint=(.78,.85,1,1)),
+        "snow_ground": image_material("Episode 1 winter ground", "winter_ground.png", roughness=.94, tint=(.88,.91,.98,1)),
         "roof_snow": image_material("Snow-covered spruce planks", "grass_block_snow.png", roughness=.92),
-        "spruce": image_material("Episode 1 spruce foliage", "spruce_leaves.png", roughness=.92, alpha=True, tint=(.55,.72,.78,1)),
+        "spruce": image_material("Episode 1 spruce foliage", "spruce_leaves.png", roughness=.92, alpha=True, tint=(.54,.70,.62,1)),
         "bark": image_material("Episode 1 spruce bark", "spruce_log.png", roughness=.92),
         "log": image_material("Campfire spruce log", "campfire_log.png", roughness=.92),
         "stone": image_material("Shelter stone", "stone.png", roughness=.9),
@@ -1162,11 +1195,13 @@ def build_episode(output_path: Path, samples=8):
         "water": image_material("Water beneath frozen lake", "water_still.png", roughness=.18, tint=(.42,.63,.91,1)),
         "flame": image_material("Pixel flame sprite", "flame.png", roughness=.5, alpha=True, emission=1.7),
         "snow_golem_skin": image_material("Minecraft snow golem atlas", "snow_golem.png", roughness=.9, alpha=True, coordinates="UV"),
+        "santa_red": solid_material("Episode 1 Santa hat red wool", (.72,.028,.055), roughness=.94),
+        "santa_trim": solid_material("Episode 1 Santa hat snow-white wool", (.92,.96,1.0), roughness=.96),
         "lantern_frame": solid_material("Lantern iron frame", (.11,.16,.19), roughness=.55),
         "lantern_glow": solid_material("Warm lantern glass", (1,.49,.16), roughness=.25, emission=2.5),
         "carrot": solid_material("Pixel carrot", (.95,.31,.035), roughness=.75),
         "corruption": solid_material("Subtle desaturated blue-gray lake reflection distortion", (.13,.34,.43), roughness=.34, emission=.08, alpha=.48),
-        "flake": solid_material("Snow particle", (.83,.93,1), roughness=.45, emission=.28),
+        "flake": solid_material("Snow particle", (.91,.97,1), roughness=.45, emission=.36),
         "bed_blue": solid_material("Blue wool bed", (.07,.20,.64), roughness=.9),
         "bed_red": solid_material("Red wool bed", (.62,.045,.045), roughness=.9),
         "torch": image_material("Minecraft torch texture", "torch.png", roughness=.6, emission=.55),

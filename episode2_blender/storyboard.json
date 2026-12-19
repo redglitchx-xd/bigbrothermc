@@ -15,11 +15,11 @@
     "video": "H.264 / yuv420p",
     "audio": "none; silent picture master for the user to mix"
   },
-  "camera": "Continuous Steve first-person POV. No complete third-person Steve in ordinary shots; camera-parented hands appear only when useful.",
+  "camera": "Continuous Steve first-person POV with the same wide portrait field of view as Episode 1. No complete third-person Steve in ordinary shots; camera-parented hands appear only when useful.",
   "continuity": {
-    "hero": "Herobrine uses the Episode 1 64x64 skin atlas, block proportions and neutral-white eye planes. His normal white eye glow is never the lake-corruption cue.",
+    "hero": "Herobrine uses the Episode 1 64x64 skin atlas, block proportions, neutral-white eye planes and matching voxel Santa cap. His normal white eye glow is never the lake-corruption cue.",
     "lake_cue": "A brief, restrained blue-gray pixel distortion fixed to the actual ice surface, timed to Steve's lake look. The icy material is reflective in Cycles; reflection and readability still require inspection in a rendered POV test.",
-    "snowman": "Static Minecraft-style environmental detail on the near edge of the same lake.",
+    "snowman": "Static Minecraft-style environmental detail with a voxel Santa cap on the near edge of the same lake.",
     "audio": "No sound or music is included in the MP4; the user will add audio. Dialogue captions remain draft until approved and matched to the final mix."
   },
   "scenes": [
@@ -31,7 +31,7 @@
       "start_seconds": 0,
       "end_seconds": 25,
       "duration_seconds": 25,
-      "setting": "A readable blue-hour spruce path with soft, steady snowfall and a cool winter palette.",
+      "setting": "A bright, readable winter spruce path with warm low sunlight, cool snow bounce and soft, steady snowfall, matching Episode 1's winter grade.",
       "camera": "Steve follows at walking pace with a subtle head bob; Herobrine stays ahead and glances back once.",
       "beats": ["Establish the winter forest and the brothers' route.", "Herobrine notices the approaching weather and recommends heading back.", "Steve answers with playful confidence and insists he is not afraid of the dark."],
       "draft_caption_cues": [1, 2, 3, 4],
@@ -140,6 +140,6 @@
     "The attached master prompt specifies eight story scenes and 60 fps, but does not prescribe 210 seconds. Runtime is therefore a working editorial choice, not an approved final duration.",
     "Dialogue and captions are unapproved drafts. Verify the wording, speaker assignments and timings against the user's final audio before posting.",
     "All audio is intentionally omitted. The final MP4 must contain burned-in captions and no audio stream; a sidecar SRT is included.",
-    "The Blender scene uses the repository's Episode 1 texture atlases and cool/warm lighting references. Real rendered appearance, reflection stability and animation quality still require frame inspection."
+    "Episode 1 reference corrections in the Blender source: warm sun with brighter sky fill, a wide portrait POV, more visible snowfall, Santa caps on Herobrine and the snowman, a readable warm shelter interior, and an earlier door opening. This is a source-level visual pass; rendered appearance, reflection stability and animation quality still require frame inspection."
   ]
 }
