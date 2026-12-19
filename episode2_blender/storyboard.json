@@ -3,7 +3,7 @@
   "episode": 2,
   "title": "I'M NOT SCARED OF THE DARK",
   "runtime_seconds": 210,
-  "runtime_status": "Working editorial plan, not a duration mandated by the master prompt. The 3:30 cut leaves room for all eight story beats and quiet pauses; revise the complete storyboard and caption timings together before calling the dialogue final.",
+  "runtime_status": "Provisional editorial timing derived from the complete eight-scene outline and 31 draft caption windows, not an assumed duration from the prompt. The scene plan totals 25+25+25+25+45+30+25+10 = 210 seconds; the draft caption windows occupy 53.866 seconds and the remaining 156.134 seconds are reserved for movement, shelter action, reactions and suspense holds. Re-time the complete cut when dialogue is approved and matched to final audio.",
   "fps": 60,
   "resolution": [1080, 1920],
   "frame_count": 12600,

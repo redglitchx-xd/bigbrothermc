@@ -17,6 +17,25 @@ EXPECTED = {
     "cliffhanger": 12450,
 }
 
+# Extremely conservative per-shot lower bounds: the cliffhanger may be dim,
+# but an exterior shelter-construction shot must not collapse into black.
+MIN_MEAN_LUMINANCE = {
+    "forest": 12.0,
+    "lake-reflection": 8.0,
+    "storm": 8.0,
+    "shelter-build": 10.0,
+    "interior-conversation": 6.0,
+    "cliffhanger": 4.0,
+}
+MAX_NEAR_BLACK_FRACTION = {
+    "forest": .96,
+    "lake-reflection": .96,
+    "storm": .96,
+    "shelter-build": .70,
+    "interior-conversation": .96,
+    "cliffhanger": .98,
+}
+
 
 def inspect(path: Path):
     with Image.open(path) as source:
@@ -54,7 +73,24 @@ def main():
             errors.append(f"Missing representative render: {path.name}")
             continue
         result = inspect(path)
-        metrics[name] = {"frame": frame, **result}
+        minimum_luminance = MIN_MEAN_LUMINANCE[name]
+        maximum_near_black = MAX_NEAR_BLACK_FRACTION[name]
+        metrics[name] = {
+            "frame": frame,
+            **result,
+            "minimum_mean_luminance": minimum_luminance,
+            "maximum_near_black_fraction": maximum_near_black,
+        }
+        if result["mean_luminance_0_255"] < minimum_luminance:
+            errors.append(
+                f"{path.name} appears underexposed: mean luminance "
+                f"{result['mean_luminance_0_255']} is below the {minimum_luminance} shot threshold."
+            )
+        if result["near_black_fraction"] > maximum_near_black:
+            errors.append(
+                f"{path.name} contains too many near-black pixels: "
+                f"{result['near_black_fraction']:.1%} exceeds the {maximum_near_black:.0%} shot threshold."
+            )
         if result["resolution"] != [1080,1920]:
             errors.append(f"{path.name} is {result['resolution']}, expected 1080x1920.")
         if result["file_bytes"] < 25_000:

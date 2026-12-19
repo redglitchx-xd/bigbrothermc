@@ -7,8 +7,8 @@ This is a new Episode 02 Blender production kept separate from the repository's 
 - **Picture:** intended as a silent, 1080×1920, native 60 fps H.264 MP4 with English captions burned in, plus a sidecar `captions.srt`.
 - **Audio:** deliberately absent. The user will add audio later; no voices, music or effects are synthesized here.
 - **Dialogue/captions:** `captions.srt` and `dialogue-cues.csv` are **unapproved drafts**, not a transcript. Review `CAPTIONS_DRAFT.md`; retime and approve against the final audio before posting.
-- **Runtime:** the storyboard's 210 seconds / 12,600 frames is a working editorial choice, not a duration specified in the master prompt. The master calls for all eight scenes and says to choose runtime from the complete story. Revise the complete timing consistently if the dialogue/storyboard changes.
-- **Render status:** this checkout currently has source scripts, not a generated `.blend`, rendered test frames, MP4, or ZIP. Static checks do not prove that Blender can import the scene or that the shots look correct. The sandbox's `bpy` wheel could not import because required system X11/OpenGL libraries are absent; no render is claimed.
+- **Runtime:** the current 210 seconds / 12,600 frames is a provisional editorial timing derived from all eight storyboard scenes (25+25+25+25+45+30+25+10 seconds), not an assumed duration from the master prompt. The 31 unapproved caption windows total 53.866 seconds; 156.134 seconds remain for movement, building, reactions and suspense holds. `preflight.py` reports those totals. Re-time the complete cut against the approved dialogue and final audio before calling the runtime final.
+- **Render status:** the local checkout keeps generated files out of Git. The last known CI smoke run (`50498763783`) built a packed `.blend`, six 1080×1920 stills and six verified silent one-second motion clips; it did not run the full render or create a delivery ZIP. Reviewing its contact sheet exposed a near-black shelter-build still (frame 6600: mean luminance 3.99/255, 87.4% near-black). The snow-block material and automated exposure checks have now been corrected in source, but that correction is **not yet smoke-rendered or visually verified**. The sandbox's local `bpy` wheel cannot import without X11/OpenGL libraries; CI supplied them for the successful smoke run.
 
 ## Reproducible build
 
@@ -36,7 +36,7 @@ python episode2_blender/audit_render_tests.py \
   --contact-sheet build/episode2/test-renders/contact-sheet.png
 ```
 
-The benchmark records the actual six still render times. A projection is only an estimate; the CI full-render gate refuses a release render if its measured projection exceeds the available runner budget. The image metric checks detect missing/blank outputs, but **they do not replace visual review** of the actual frames, lake reflection, animation, caption legibility or continuity.
+The benchmark records the actual six still render times. A projection is only an estimate; the CI full-render gate refuses a release render if its measured projection exceeds the available runner budget. The image audit checks file integrity, conservative per-shot luminance and near-black thresholds, but **it does not replace visual review** of the actual frames, lake reflection, animation, caption legibility or continuity.
 
 `render_chunk.py` renders an inclusive frame range from the saved `.blend` to a silent H.264 MP4 fragment. The Actions workflow renders seven contiguous 1,800-frame chunks in parallel, reassembles them, checks frame count/rate/size/audio and near-black intervals, then makes and CRC-checks the delivery ZIP. A failed render or verification does not upload the ZIP. Logs and representative frames are retained as workflow artifacts even if a later stage fails.
 

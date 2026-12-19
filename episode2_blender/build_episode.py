@@ -1149,7 +1149,7 @@ def build_episode(output_path: Path, samples=8):
 
     # Episode 1 source textures: exact project skins and original pack textures.
     mats = {
-        "snow": image_material("Episode 1 pixel snow", "snow.png", roughness=.95, tint=(.87,.92,1,1)),
+        "snow": image_material("Minecraft snow block", "powder.png", roughness=.95, tint=(.87,.92,1,1)),
         "snow_ground": image_material("Episode 1 winter ground", "winter_ground.png", roughness=.94, tint=(.78,.85,1,1)),
         "roof_snow": image_material("Snow-covered spruce planks", "grass_block_snow.png", roughness=.92),
         "spruce": image_material("Episode 1 spruce foliage", "spruce_leaves.png", roughness=.92, alpha=True, tint=(.55,.72,.78,1)),

@@ -66,7 +66,12 @@ def check() -> dict:
     if next_frame != frame_count + 1:
         errors.append(f"Scene ranges stop at {next_frame-1}; expected {frame_count}.")
 
+    scene_duration_sum = sum(float(scene.get("duration_seconds", 0)) for scene in scenes)
+    if abs(scene_duration_sum - runtime) > 1e-8:
+        errors.append(f"Scene durations total {scene_duration_sum:g}s; storyboard runtime is {runtime:g}s.")
+
     cues = parse_srt(PROJECT / "captions.srt")
+    caption_window_seconds = sum(cue["end"] - cue["start"] for cue in cues)
     with (PROJECT / "dialogue-cues.csv").open(encoding="utf-8", newline="") as handle:
         rows = list(csv.DictReader(handle))
     if len(cues) != len(rows):
@@ -121,6 +126,10 @@ def check() -> dict:
     return {
         "status": "FAIL" if errors else "PASS_STATIC_PREFLIGHT",
         "runtime_seconds": runtime,
+        "scene_duration_sum_seconds": scene_duration_sum,
+        "draft_caption_window_seconds": round(caption_window_seconds, 3),
+        "remaining_story_time_for_action_and_pauses_seconds": round(runtime - caption_window_seconds, 3),
+        "runtime_basis": storyboard.get("runtime_status", "Not documented"),
         "fps": fps,
         "frame_count": frame_count,
         "scene_count": len(scenes),

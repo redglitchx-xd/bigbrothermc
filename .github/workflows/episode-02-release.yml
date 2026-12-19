@@ -180,21 +180,22 @@ jobs:
               if not path.is_file():
                   continue
               with Image.open(path) as source:
-                  thumb = source.convert("RGB").resize((180, 320), Image.Resampling.LANCZOS)
+                  thumb = source.convert("RGB").resize((240, 427), Image.Resampling.LANCZOS)
               tiles.append((name, frame, thumb))
           if tiles:
               margin, label_h = 12, 24
-              sheet = Image.new("RGB", (2*180+3*margin, 3*(320+label_h)+4*margin), (24,28,34))
+              thumb_w, thumb_h = 240, 427
+              sheet = Image.new("RGB", (2*thumb_w+3*margin, 3*(thumb_h+label_h)+4*margin), (24,28,34))
               draw = ImageDraw.Draw(sheet)
               for index, (name, frame, thumb) in enumerate(tiles):
-                  x = margin + (index%2)*(180+margin)
-                  y = margin + (index//2)*(320+label_h+margin)
+                  x = margin + (index%2)*(thumb_w+margin)
+                  y = margin + (index//2)*(thumb_h+label_h+margin)
                   sheet.paste(thumb, (x,y))
-                  draw.text((x,y+324), f"{name} · {frame}", fill=(240,242,246))
+                  draw.text((x,y+thumb_h+4), f"{name} · {frame}", fill=(240,242,246))
               output = io.BytesIO()
-              sheet.save(output, format="JPEG", quality=32, optimize=True)
+              sheet.save(output, format="JPEG", quality=38, optimize=True)
               encoded = base64.b64encode(output.getvalue()).decode("ascii")
-              if len(encoded) <= 45000:
+              if len(encoded) <= 90000:
                   chunk_size = 3000
                   chunks = [encoded[i:i+chunk_size] for i in range(0, len(encoded), chunk_size)]
                   for index, chunk in enumerate(chunks, start=1):
