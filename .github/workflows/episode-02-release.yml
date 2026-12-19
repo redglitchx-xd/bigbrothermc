@@ -135,6 +135,54 @@ jobs:
             --contact-sheet build/episode2/test-renders/contact-sheet.png \
             2>&1 | tee build/episode2/test-render-audit.log
 
+      - name: Surface smoke diagnostics in check annotations
+        if: failure()
+        run: |
+          python - <<'PY'
+          import base64
+          import io
+          from pathlib import Path
+          from PIL import Image, ImageDraw
+
+          for path in (Path("build/episode2/benchmark.log"), Path("build/episode2/test-render-audit.log")):
+              if path.is_file():
+                  tail = "\n".join(path.read_text(errors="replace").splitlines()[-35:])[-9000:]
+                  escaped = tail.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+                  print(f"::error title=Episode 2 diagnostic {path.name}::{escaped}")
+
+          expected = [
+              ("forest", 720), ("lake-reflection", 3300), ("storm", 5200),
+              ("shelter-build", 6600), ("interior-conversation", 11100), ("cliffhanger", 12450),
+          ]
+          tiles = []
+          for name, frame in expected:
+              path = Path("build/episode2/test-renders") / f"{name}.png"
+              if not path.is_file():
+                  continue
+              with Image.open(path) as source:
+                  thumb = source.convert("RGB").resize((120, 213), Image.Resampling.LANCZOS)
+              tiles.append((name, frame, thumb))
+          if tiles:
+              margin, label_h = 12, 24
+              sheet = Image.new("RGB", (2*120+3*margin, 3*(213+label_h)+4*margin), (24,28,34))
+              draw = ImageDraw.Draw(sheet)
+              for index, (name, frame, thumb) in enumerate(tiles):
+                  x = margin + (index%2)*(120+margin)
+                  y = margin + (index//2)*(213+label_h+margin)
+                  sheet.paste(thumb, (x,y))
+                  draw.text((x,y+216), f"{name} · {frame}", fill=(240,242,246))
+              output = io.BytesIO()
+              sheet.save(output, format="JPEG", quality=32, optimize=True)
+              encoded = base64.b64encode(output.getvalue()).decode("ascii")
+              if len(encoded) <= 45000:
+                  print(f"::warning file=.github/workflows/episode-02-release.yml,line=1,title=EP02_CONTACT_SHEET_BASE64::{encoded}")
+                  with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+                      summary.write("### Episode 2 smoke contact sheet (base64 JPEG)\n\n")
+                      summary.write("\n\n```text\n" + encoded + "\n```\n")
+              else:
+                  print(f"::warning title=Episode 2 preview::{len(encoded)}-byte preview exceeded the annotation size guard")
+          PY
+
       - name: Preserve preparation outputs, test frames and logs
         if: always()
         uses: actions/upload-artifact@v4
