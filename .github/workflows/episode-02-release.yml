@@ -118,6 +118,7 @@ jobs:
             2>&1 | tee build/episode2/build.log
 
       - name: Render six full-resolution test frames and six silent motion clips
+        id: render_tests
         env:
           MODE: ${{ steps.meta.outputs.render_mode }}
         run: |
@@ -136,19 +137,28 @@ jobs:
             2>&1 | tee build/episode2/test-render-audit.log
 
       - name: Surface smoke diagnostics in check annotations
-        if: failure()
+        if: always()
+        env:
+          TEST_OUTCOME: ${{ steps.render_tests.outcome }}
         run: |
           python - <<'PY'
           import base64
           import io
+          import os
           from pathlib import Path
-          from PIL import Image, ImageDraw
 
-          for path in (Path("build/episode2/benchmark.log"), Path("build/episode2/test-render-audit.log")):
-              if path.is_file():
-                  tail = "\n".join(path.read_text(errors="replace").splitlines()[-35:])[-9000:]
-                  escaped = tail.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-                  print(f"::error title=Episode 2 diagnostic {path.name}::{escaped}")
+          if os.environ.get("TEST_OUTCOME") == "failure":
+              for path in (Path("build/episode2/benchmark.log"), Path("build/episode2/test-render-audit.log")):
+                  if path.is_file():
+                      tail = path.read_text(errors="replace")[-2800:]
+                      escaped = tail.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+                      print(f"::error title=Episode 2 diagnostic {path.name}::{escaped}")
+
+          try:
+              from PIL import Image, ImageDraw
+          except ImportError:
+              print("::warning title=Episode 2 preview::Pillow was unavailable; no contact sheet annotation was created")
+              raise SystemExit(0)
 
           expected = [
               ("forest", 720), ("lake-reflection", 3300), ("storm", 5200),
@@ -175,7 +185,11 @@ jobs:
               sheet.save(output, format="JPEG", quality=32, optimize=True)
               encoded = base64.b64encode(output.getvalue()).decode("ascii")
               if len(encoded) <= 45000:
-                  print(f"::warning file=.github/workflows/episode-02-release.yml,line=1,title=EP02_CONTACT_SHEET_BASE64::{encoded}")
+                  chunk_size = 3000
+                  chunks = [encoded[i:i+chunk_size] for i in range(0, len(encoded), chunk_size)]
+                  for index, chunk in enumerate(chunks, start=1):
+                      title = f"EP02_CONTACT_SHEET_PART_{index:02d}_OF_{len(chunks):02d}"
+                      print(f"::warning file=.github/workflows/episode-02-release.yml,line=1,title={title}::{chunk}")
                   with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
                       summary.write("### Episode 2 smoke contact sheet (base64 JPEG)\n\n")
                       summary.write("\n\n```text\n" + encoded + "\n```\n")
