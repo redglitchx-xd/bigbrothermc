@@ -1,4 +1,4 @@
-"""Render representative full-resolution stills and short silent motion clips."""
+"""Render representative full-resolution stills and optional silent motion clips."""
 from __future__ import annotations
 
 import argparse
@@ -12,12 +12,18 @@ from pathlib import Path
 
 import bpy
 
+# Include the exact beats called out in the rejected preview so review frames
+# test the corrected forest composition, doorway, hat and bedtime blocking.
 TEST_FRAMES = {
     "forest": 720,
+    "forest-transition": 2581,
     "lake-reflection": 3300,
     "storm": 5200,
     "shelter-build": 6600,
+    "doorway-reaction": 8041,
+    "santa-hat": 9361,
     "interior-conversation": 11100,
+    "bed-rest": 11341,
     "cliffhanger": 12450,
 }
 TEST_CLIPS = {
@@ -53,6 +59,7 @@ def main():
     parser.add_argument("--samples", type=int, default=8)
     parser.add_argument("--ffmpeg", default="ffmpeg")
     parser.add_argument("--ffprobe", default="ffprobe")
+    parser.add_argument("--frames-only", action="store_true", help="Render review stills without the six motion-test clips")
     parser.add_argument("--enforce-gate", action="store_true")
     args = parser.parse_args()
     if not args.blend.is_file():
@@ -113,7 +120,8 @@ def main():
     scene.render.image_settings.color_mode = "RGB"
     scene.render.use_file_extension = True
     clip_records = []
-    for name,(start_frame,end_frame) in TEST_CLIPS.items():
+    clip_items = () if args.frames_only else TEST_CLIPS.items()
+    for name,(start_frame,end_frame) in clip_items:
         path = clip_dir / f"{name}.mp4"
         sequence_dir = clip_dir / f"{name}-frames"
         shutil.rmtree(sequence_dir,ignore_errors=True)
@@ -196,21 +204,29 @@ def main():
         "resolution": [WIDTH,HEIGHT],
         "fps": FPS,
         "frames": records,
+        "render_mode": "FRAMES_ONLY_REVIEW" if args.frames_only else "SMOKE_OR_FULL",
         "motion_test_clips": clip_records,
-        "motion_test_clip_settings": {"resolution": [540,960], "fps": FPS, "duration_seconds_each": 1, "samples": preview_samples, "audio_streams": 0},
+        "motion_test_clip_settings": (
+            None if args.frames_only else
+            {"resolution": [540,960], "fps": FPS, "duration_seconds_each": 1, "samples": preview_samples, "audio_streams": 0}
+        ),
         "mean_seconds_per_test_frame": round(mean_s,3),
         "p95_seconds_per_test_frame": round(p95_s,3),
         "estimated_total_cpu_hours": round(projected_cpu_hours,2),
         "estimated_wall_hours_at_seven_parallel_30s_chunks": round(projected_wall_hours,2),
-        "estimation_basis": "Actual render times for six full-resolution frames from this scene. Wall estimate assumes seven simultaneous GitHub-hosted CPU jobs; runner contention, frame complexity variance, package transfer and encoding can increase it.",
+        "estimation_basis": f"Actual render times for {len(records)} full-resolution frames from this scene. Wall estimate assumes seven simultaneous GitHub-hosted CPU jobs; runner contention, frame complexity variance, package transfer and encoding can increase it.",
         "full_render_gate_hours": 4.5,
         "full_render_gate_status": (
             "NOT_ENFORCED_SMOKE" if not args.enforce_gate else
             "PASS" if projected_wall_hours <= 4.5 else "BLOCKED_BUDGET"
         ),
-        "visual_review": "NOT_PERFORMED_BY_AUTOMATED_BENCHMARK; inspect the full-resolution PNGs, contact sheet and six motion clips.",
+        "visual_review": "NOT_PERFORMED_BY_AUTOMATED_BENCHMARK; inspect the full-resolution PNGs, contact sheet and any rendered motion clips.",
         "dialogue_status": "DRAFT_UNAPPROVED",
-        "audio_status": "SIX_TEST_CLIPS_VERIFIED_SILENT; final MP4 is separately verified to contain no audio stream.",
+        "audio_status": (
+            "NO_AUDIO_IN_STILL_FRAMES; motion clips were intentionally skipped in frames-only review."
+            if args.frames_only else
+            "SIX_TEST_CLIPS_VERIFIED_SILENT; final MP4 is separately verified to contain no audio stream."
+        ),
     }
     args.report.write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(report,indent=2),flush=True)

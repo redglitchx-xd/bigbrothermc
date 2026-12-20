@@ -15,11 +15,12 @@ on:
         required: false
         type: string
       mode:
-        description: Preview renders the complete episode as a 540x960 MP4; smoke renders test frames; full renders and packages the master.
+        description: Review renders targeted stills only; preview renders the complete episode; smoke adds motion tests; full renders and packages the master.
         required: true
         type: choice
         default: smoke
         options:
+          - review
           - preview
           - smoke
           - full
@@ -55,6 +56,7 @@ jobs:
           elif [[ "$EVENT_NAME" == "push" ]]; then
             tag=""
             mode="smoke"
+            if [[ "$COMMIT_MESSAGE" == *"[episode2-review]"* ]]; then mode="review"; fi
             if [[ "$COMMIT_MESSAGE" == *"[episode2-preview]"* ]]; then mode="preview"; fi
           else
             tag="$INPUT_TAG"
@@ -123,20 +125,22 @@ jobs:
             --output build/episode2/episode-02-silent.blend --samples 8 \
             2>&1 | tee build/episode2/build.log
 
-      - name: Render six full-resolution test frames and six silent motion clips
+      - name: Render representative full-resolution test frames and optional silent motion clips
         if: steps.meta.outputs.render_mode != 'preview'
         id: render_tests
         env:
           MODE: ${{ steps.meta.outputs.render_mode }}
         run: |
           set -o pipefail
-          gate=""
-          if [[ "$MODE" == "full" ]]; then gate="--enforce-gate"; fi
+          extra_args=()
+          if [[ "$MODE" == "full" ]]; then extra_args+=(--enforce-gate); fi
+          if [[ "$MODE" == "review" ]]; then extra_args+=(--frames-only); fi
           python episode2_blender/benchmark_render.py \
             --blend build/episode2/episode-02-silent.blend \
             --output-dir build/episode2/test-renders \
             --report build/episode2/render-benchmark.json \
-            --samples 8 --ffmpeg ffmpeg --ffprobe ffprobe $gate 2>&1 | tee build/episode2/benchmark.log
+            --samples 8 --ffmpeg ffmpeg --ffprobe ffprobe "${extra_args[@]}" \
+            2>&1 | tee build/episode2/benchmark.log
           python episode2_blender/audit_render_tests.py \
             --frames build/episode2/test-renders \
             --report build/episode2/render-test-report.json \
@@ -168,18 +172,27 @@ jobs:
               print("::warning title=Episode 2 preview::Pillow was unavailable; no contact sheet annotation was created")
               raise SystemExit(0)
 
-          for report_name in ("render-benchmark.json", "render-test-report.json"):
-              report_path = Path("build/episode2") / report_name
-              if report_path.is_file():
-                  compact = json.dumps(json.loads(report_path.read_text(encoding="utf-8")),separators=(",",":"))
-                  chunks = [compact[i:i+3000] for i in range(0,len(compact),3000)]
-                  for index, chunk in enumerate(chunks,start=1):
-                      title = f"EP02_{report_name.upper().replace('-', '_').replace('.', '_')}_{index:02d}_OF_{len(chunks):02d}"
-                      print(f"::notice file=.github/workflows/episode-02-release.yml,line=1,title={title}::{chunk}")
+          benchmark_path = Path("build/episode2/render-benchmark.json")
+          audit_path = Path("build/episode2/render-test-report.json")
+          benchmark = json.loads(benchmark_path.read_text(encoding="utf-8")) if benchmark_path.is_file() else {}
+          audit = json.loads(audit_path.read_text(encoding="utf-8")) if audit_path.is_file() else {}
+          summary = {
+              "render_mode": benchmark.get("render_mode", "unknown"),
+              "frame_audit": audit.get("status", "not available"),
+              "frames": list(audit.get("frames", {})),
+              "motion_clips": len(benchmark.get("motion_test_clips", [])),
+              "estimated_wall_hours_at_seven_parallel_30s_chunks": benchmark.get("estimated_wall_hours_at_seven_parallel_30s_chunks"),
+              "visual_review": "Human review is still required; automated metrics are not approval.",
+              "dialogue_status": "DRAFT_UNAPPROVED",
+          }
+          compact = json.dumps(summary, separators=(",", ":"))
+          print(f"::notice file=.github/workflows/episode-02-release.yml,line=1,title=EP02_RENDER_SUMMARY::{compact}")
 
           expected = [
-              ("forest", 720), ("lake-reflection", 3300), ("storm", 5200),
-              ("shelter-build", 6600), ("interior-conversation", 11100), ("cliffhanger", 12450),
+              ("forest", 720), ("forest-transition", 2581), ("lake-reflection", 3300),
+              ("storm", 5200), ("shelter-build", 6600), ("doorway-reaction", 8041),
+              ("santa-hat", 9361), ("interior-conversation", 11100),
+              ("bed-rest", 11341), ("cliffhanger", 12450),
           ]
           tiles = []
           for name, frame in expected:
@@ -187,32 +200,38 @@ jobs:
               if not path.is_file():
                   continue
               with Image.open(path) as source:
-                  thumb = source.convert("RGB").resize((240, 427), Image.Resampling.LANCZOS)
+                  thumb = source.convert("RGB").resize((180, 320), Image.Resampling.LANCZOS)
               tiles.append((name, frame, thumb))
           if tiles:
-              margin, label_h = 12, 24
-              thumb_w, thumb_h = 240, 427
-              sheet = Image.new("RGB", (2*thumb_w+3*margin, 3*(thumb_h+label_h)+4*margin), (24,28,34))
+              margin, label_h = 8, 20
+              thumb_w, thumb_h = 180, 320
+              columns = 2
+              rows = (len(tiles) + columns - 1) // columns
+              sheet = Image.new(
+                  "RGB",
+                  (columns*thumb_w+(columns+1)*margin, rows*(thumb_h+label_h)+(rows+1)*margin),
+                  (24,28,34),
+              )
               draw = ImageDraw.Draw(sheet)
               for index, (name, frame, thumb) in enumerate(tiles):
-                  x = margin + (index%2)*(thumb_w+margin)
-                  y = margin + (index//2)*(thumb_h+label_h+margin)
+                  x = margin + (index%columns)*(thumb_w+margin)
+                  y = margin + (index//columns)*(thumb_h+label_h+margin)
                   sheet.paste(thumb, (x,y))
-                  draw.text((x,y+thumb_h+4), f"{name} · {frame}", fill=(240,242,246))
+                  draw.text((x,y+thumb_h+3), f"{name} · {frame}", fill=(240,242,246))
               output = io.BytesIO()
-              sheet.save(output, format="JPEG", quality=38, optimize=True)
+              sheet.save(output, format="JPEG", quality=34, optimize=True)
               encoded = base64.b64encode(output.getvalue()).decode("ascii")
-              if len(encoded) <= 90000:
-                  chunk_size = 3000
+              if len(encoded) <= 64000:
+                  chunk_size = 8000
                   chunks = [encoded[i:i+chunk_size] for i in range(0, len(encoded), chunk_size)]
                   for index, chunk in enumerate(chunks, start=1):
                       title = f"EP02_CONTACT_SHEET_PART_{index:02d}_OF_{len(chunks):02d}"
                       print(f"::notice file=.github/workflows/episode-02-release.yml,line=1,title={title}::{chunk}")
-                  with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
-                      summary.write("### Episode 2 smoke contact sheet (base64 JPEG)\n\n")
-                      summary.write("\n\n```text\n" + encoded + "\n```\n")
+                  with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary_file:
+                      summary_file.write("### Episode 2 visual-review contact sheet (base64 JPEG)\n\n")
+                      summary_file.write("\n\n```text\n" + encoded + "\n```\n")
               else:
-                  print(f"::warning title=Episode 2 preview::{len(encoded)}-byte preview exceeded the annotation size guard")
+                  print(f"::warning title=Episode 2 preview::{len(encoded)}-character contact sheet exceeded the 64,000-character annotation guard")
           PY
 
       - name: Preserve preparation outputs, test frames and logs

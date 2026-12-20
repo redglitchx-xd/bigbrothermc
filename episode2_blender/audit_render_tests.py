@@ -1,4 +1,4 @@
-"""Technical checks for six representative Blender test frames."""
+"""Technical checks for representative Episode 2 visual-review frames."""
 from __future__ import annotations
 
 import argparse
@@ -10,10 +10,14 @@ from PIL import Image, ImageDraw
 
 EXPECTED = {
     "forest": 720,
+    "forest-transition": 2581,
     "lake-reflection": 3300,
     "storm": 5200,
     "shelter-build": 6600,
+    "doorway-reaction": 8041,
+    "santa-hat": 9361,
     "interior-conversation": 11100,
+    "bed-rest": 11341,
     "cliffhanger": 12450,
 }
 
@@ -21,18 +25,26 @@ EXPECTED = {
 # but an exterior shelter-construction shot must not collapse into black.
 MIN_MEAN_LUMINANCE = {
     "forest": 12.0,
+    "forest-transition": 12.0,
     "lake-reflection": 8.0,
     "storm": 8.0,
     "shelter-build": 10.0,
+    "doorway-reaction": 6.0,
+    "santa-hat": 6.0,
     "interior-conversation": 6.0,
+    "bed-rest": 6.0,
     "cliffhanger": 4.0,
 }
 MAX_NEAR_BLACK_FRACTION = {
     "forest": .96,
+    "forest-transition": .96,
     "lake-reflection": .96,
     "storm": .96,
     "shelter-build": .70,
+    "doorway-reaction": .96,
+    "santa-hat": .96,
     "interior-conversation": .96,
+    "bed-rest": .96,
     "cliffhanger": .98,
 }
 
