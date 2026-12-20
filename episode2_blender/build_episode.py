@@ -1098,14 +1098,14 @@ def add_camera_path(camera):
         (10500, (0.0,32.8,1.62), (1.25,35.8,.85)),
         (10501, (0.0,32.8,1.62), (1.25,35.0,.85)),
         # Steve settles onto his own mattress and looks across at Herobrine;
-        # the pulled-back, raised bedside angle keeps the whole face-up pose,
-        # pillow and mattress edges inside the portrait frame.
-        (10560, (-.05,32.5,1.80), (1.25,35.2,.55)),
-        (10650, (-.10,32.2,1.80), (1.25,35.2,.55)),
-        (10900, (-.10,32.2,1.80), (1.25,35.2,.55)),
-        (11990, (-.10,32.2,1.80), (1.25,35.2,.55)),
-        (12000, (-.10,32.2,1.80), (1.25,35.2,.55)),
-        (12001, (-.10,32.2,1.80), (1.25,35.2,.55)),
+        # the elevated side-of-bed view keeps the full face-up pose, pillow,
+        # mattress edges and both bed outlines readable in portrait.
+        (10560, (-.35,32.5,2.00), (1.25,35.2,.55)),
+        (10650, (-1.80,32.5,2.20), (1.25,35.2,.55)),
+        (10900, (-1.80,32.5,2.20), (1.25,35.2,.55)),
+        (11990, (-1.80,32.5,2.20), (1.25,35.2,.55)),
+        (12000, (-1.80,32.5,2.20), (1.25,35.2,.55)),
+        (12001, (-1.80,32.5,2.20), (1.25,35.2,.55)),
         # On the outside sound, Steve turns to the door and rises, settling
         # several blocks back so neither the doorway nor Herobrine is cropped.
         (12020, (-.50,34.6,1.30), (0,31.9,1.5)),
@@ -1364,7 +1364,7 @@ def configure_render(scene, samples=8):
     scene.camera.data.sensor_fit = "VERTICAL"
 
 
-def assert_character_framed(scene, camera, root, frame, *, margin=.02, extra_objects=(), allow_crop=False):
+def assert_character_framed(scene, camera, root, frame, *, margin=.02, extra_objects=()):
     """Fail the scene build if Herobrine or named props leave the portrait."""
     from bpy_extras.object_utils import world_to_camera_view
 
@@ -1386,9 +1386,9 @@ def assert_character_framed(scene, camera, root, frame, *, margin=.02, extra_obj
         min(x for x,_ in points), min(y for _,y in points),
         max(x for x,_ in points), max(y for _,y in points),
     )
-    if not allow_crop and (bounds[0] < margin or bounds[1] < margin or bounds[2] > 1-margin or bounds[3] > 1-margin):
+    if bounds[0] < margin or bounds[1] < margin or bounds[2] > 1-margin or bounds[3] > 1-margin:
         raise RuntimeError(
-            f"Herobrine is cropped at frame {frame}: normalized camera bounds "
+            f"Herobrine or a named prop is cropped at frame {frame}: normalized camera bounds "
             f"x=[{bounds[0]:.3f},{bounds[2]:.3f}], y=[{bounds[1]:.3f},{bounds[3]:.3f}]"
         )
 
@@ -1469,9 +1469,9 @@ def build_episode(output_path: Path, samples=8):
     ))
     if any(obj is None for obj in bed_props):
         raise RuntimeError("Herobrine's bed, mattress or pillow is missing")
-    # This repose is intentionally a close, left-cropped bedside composition;
-    # keep the canopy in view but do not force the sleeping figure into a wide shot.
-    assert_character_framed(scene,camera,hero["root"],11341,extra_objects=bed_props,allow_crop=True)
+    # Audit the character and complete bed assembly together: the old doorway
+    # angle cut the right mattress edge, so the new side view must clear margins.
+    assert_character_framed(scene,camera,hero["root"],11341,extra_objects=bed_props)
     # Reset before packing/saving so the saved project opens on its first frame.
     scene.frame_set(1)
     # The fire and interior sources flicker subtly without pulsing exposure.

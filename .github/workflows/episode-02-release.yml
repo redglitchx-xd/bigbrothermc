@@ -209,22 +209,14 @@ jobs:
               if not path.is_file():
                   continue
               with Image.open(path) as source:
-                  thumb = source.convert("RGB").resize((140, 249), Image.Resampling.LANCZOS)
+                  thumb = source.convert("RGB").resize((200, 355), Image.Resampling.LANCZOS)
               tiles.append((name, frame, thumb))
           if tiles:
-              # GitHub truncates annotation messages at 4 KiB and limits the
-              # number of notices on a check, so keep the full sheet within
-              # eight 4,000-character chunks plus the one-line render summary.
+              # The all-ten overview was too small for a useful pose/framing
+              # review. Keep the five changed shots together at larger scale,
+              # and provide a second sheet for the five continuity checks.
               margin, label_h = 8, 18
-              thumb_w, thumb_h = 140, 249
-              columns = 3
-              rows = (len(tiles) + columns - 1) // columns
-              sheet = Image.new(
-                  "RGB",
-                  (columns*thumb_w+(columns+1)*margin, rows*(thumb_h+label_h)+(rows+1)*margin),
-                  (24,28,34),
-              )
-              draw = ImageDraw.Draw(sheet)
+              thumb_w, thumb_h = 200, 355
               labels = {
                   "forest": "0:12 forest", "forest-transition": "0:43",
                   "lake-reflection": "0:55 lake", "storm": "1:27 storm",
@@ -232,29 +224,46 @@ jobs:
                   "santa-hat": "2:36 hat", "interior-conversation": "3:05 night",
                   "bed-rest": "3:09 bed", "cliffhanger": "3:28 end",
               }
-              for index, (name, frame, thumb) in enumerate(tiles):
-                  x = margin + (index%columns)*(thumb_w+margin)
-                  y = margin + (index//columns)*(thumb_h+label_h+margin)
-                  sheet.paste(thumb, (x,y))
-                  draw.text((x,y+thumb_h+3), f"{labels.get(name,name)} · {frame}", fill=(240,242,246))
-              encoded = ""
-              for quality in (28,22,16):
-                  output = io.BytesIO()
-                  sheet.save(output, format="JPEG", quality=quality, optimize=True)
-                  encoded = base64.b64encode(output.getvalue()).decode("ascii")
+              tile_by_name = {name: (frame, thumb) for name, frame, thumb in tiles}
+              review_groups = {
+                  "FOCUS": ("forest-transition", "shelter-build", "doorway-reaction", "santa-hat", "bed-rest"),
+                  "CONTEXT": ("forest", "lake-reflection", "storm", "interior-conversation", "cliffhanger"),
+              }
+              for group_name, names in review_groups.items():
+                  group_tiles = [(name, *tile_by_name[name]) for name in names if name in tile_by_name]
+                  if not group_tiles:
+                      continue
+                  columns = 3
+                  rows = (len(group_tiles) + columns - 1) // columns
+                  sheet = Image.new(
+                      "RGB",
+                      (columns*thumb_w+(columns+1)*margin, rows*(thumb_h+label_h)+(rows+1)*margin),
+                      (24,28,34),
+                  )
+                  draw = ImageDraw.Draw(sheet)
+                  for index, (name, frame, thumb) in enumerate(group_tiles):
+                      x = margin + (index%columns)*(thumb_w+margin)
+                      y = margin + (index//columns)*(thumb_h+label_h+margin)
+                      sheet.paste(thumb, (x,y))
+                      draw.text((x,y+thumb_h+3), f"{labels.get(name,name)} · {frame}", fill=(240,242,246))
+                  encoded = ""
+                  for quality in (28,22,16,12):
+                      output = io.BytesIO()
+                      sheet.save(output, format="JPEG", quality=quality, optimize=True)
+                      encoded = base64.b64encode(output.getvalue()).decode("ascii")
+                      if len(encoded) <= 32000:
+                          break
                   if len(encoded) <= 32000:
-                      break
-              if len(encoded) <= 32000:
-                  chunk_size = 4000
-                  chunks = [encoded[i:i+chunk_size] for i in range(0, len(encoded), chunk_size)]
-                  for index, chunk in enumerate(chunks, start=1):
-                      title = f"EP02_CONTACT_SHEET_PART_{index:02d}_OF_{len(chunks):02d}"
-                      print(f"::notice file=.github/workflows/episode-02-release.yml,line=1,title={title}::{chunk}")
-                  with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary_file:
-                      summary_file.write("### Episode 2 visual-review contact sheet (base64 JPEG)\n\n")
-                      summary_file.write("\n\n```text\n" + encoded + "\n```\n")
-              else:
-                  print(f"::warning title=Episode 2 preview::{len(encoded)}-character contact sheet exceeded the 32,000-character annotation guard")
+                      chunk_size = 4000
+                      chunks = [encoded[i:i+chunk_size] for i in range(0, len(encoded), chunk_size)]
+                      for index, chunk in enumerate(chunks, start=1):
+                          title = f"EP02_{group_name}_SHEET_PART_{index:02d}_OF_{len(chunks):02d}"
+                          print(f"::notice file=.github/workflows/episode-02-release.yml,line=1,title={title}::{chunk}")
+                      with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary_file:
+                          summary_file.write(f"### Episode 2 {group_name.lower()} visual-review sheet (base64 JPEG)\n\n")
+                          summary_file.write("\n\n```text\n" + encoded + "\n```\n")
+                  else:
+                      print(f"::warning title=Episode 2 preview::{group_name} sheet exceeded the 32,000-character annotation guard ({len(encoded)} characters)")
           PY
 
       - name: Preserve preparation outputs, test frames and logs
