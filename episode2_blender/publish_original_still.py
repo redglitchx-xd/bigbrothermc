@@ -20,13 +20,18 @@ FRAMES = {
     "cliffhanger": 12450,
 }
 CHUNK_SIZE = 4000
+MAX_PARTS_PER_STEP = 8
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--name", choices=tuple(FRAMES), required=True)
     parser.add_argument("--frames-dir", type=Path, default=Path("build/episode2/test-renders"))
+    parser.add_argument("--part-start", type=int, default=1, help="1-based first annotation chunk to publish")
+    parser.add_argument("--part-count", type=int, default=MAX_PARTS_PER_STEP, help="Maximum chunks in this step")
     args = parser.parse_args()
+    if args.part_start < 1 or not 1 <= args.part_count <= MAX_PARTS_PER_STEP:
+        parser.error(f"--part-start must be positive and --part-count must be between 1 and {MAX_PARTS_PER_STEP}")
 
     try:
         from PIL import Image
@@ -60,17 +65,23 @@ def main() -> int:
         return 0
 
     chunks = [encoded[index:index + CHUNK_SIZE] for index in range(0, len(encoded), CHUNK_SIZE)]
-    for index, chunk in enumerate(chunks, start=1):
-        title = f"EP02_ORIGINAL_{args.name.upper().replace('-', '_')}_PART_{index:02d}_OF_{len(chunks):02d}"
+    first = args.part_start - 1
+    selected = chunks[first:first + args.part_count]
+    if not selected:
+        return 0
+
+    for offset, chunk in enumerate(selected, start=args.part_start):
+        title = f"EP02_ORIGINAL_{args.name.upper().replace('-', '_')}_PART_{offset:02d}_OF_{len(chunks):02d}"
         print(
             "::notice file=.github/workflows/episode-02-release.yml,line=1,"
             f"title={title}::{chunk}"
         )
 
-    print(
-        f"::notice title=Episode 2 original still::{args.name} frame {FRAMES[args.name]} "
-        f"({dimensions[0]}x{dimensions[1]} px, JPEG quality {quality_used}, {len(chunks)} parts)"
-    )
+    if first + len(selected) == len(chunks):
+        print(
+            f"::notice title=Episode 2 original still::{args.name} frame {FRAMES[args.name]} "
+            f"({dimensions[0]}x{dimensions[1]} px, JPEG quality {quality_used}, {len(chunks)} parts)"
+        )
     return 0
 
 
