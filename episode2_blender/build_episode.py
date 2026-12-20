@@ -23,6 +23,11 @@ OUTPUT_DIR = Path(os.environ.get("EP02_OUTPUT_DIR", str(PROJECT / "build")))
 FPS = 60
 FRAME_END = 12600
 WIDTH, HEIGHT = 1080, 1920
+CAPTION_POSITIONS = {
+    # The draft storm line crosses the character's legs at frame 5200; use the
+    # open sky above the subject for that cue without changing its wording.
+    "We build a little shelter, just until the storm passes.": "top",
+}
 
 COLLECTIONS = {}
 COLLECTION_ORDER = (
@@ -836,7 +841,7 @@ def create_shelter(mats):
     return parts, door_root
 
 
-def make_caption_png(text: str, path: Path, *, title=False):
+def make_caption_png(text: str, path: Path, *, title=False, position="bottom"):
     atlas = Image.open(TEXTURES / "ascii.png").convert("RGBA")
     def glyph(ch):
         code = ord(ch)
@@ -891,9 +896,14 @@ def make_caption_png(text: str, path: Path, *, title=False):
     fg.putalpha(mask)
     panel.alpha_composite(fg)
     x = (WIDTH-box_w)//2
-    # Keep dialogue cards in the lower safe area instead of over the actor's
-    # torso; reserve the upper area for the opening title only.
-    y = 130 if title else 1540
+    # Keep dialogue cards in a clear screen-safe area instead of over the
+    # subject. One storm cue uses the open sky; the opening title stays higher.
+    if title:
+        y = 130
+    elif position == "top":
+        y = 190
+    else:
+        y = 1540
     overlay.alpha_composite(panel,(x,y))
     overlay.save(path)
 
@@ -935,7 +945,7 @@ def attach_captions(camera, scene):
     cue_dir.mkdir(parents=True, exist_ok=True)
     for number, start_s, end_s, text in cues:
         image_path = cue_dir / f"caption-{number:02d}.png"
-        make_caption_png(text, image_path)
+        make_caption_png(text, image_path, position=CAPTION_POSITIONS.get(text, "bottom"))
         image = bpy.data.images.load(str(image_path), check_existing=True)
         image.pack()
         mat = create_caption_material(image, f"Caption {number:02d} material")
@@ -1106,13 +1116,15 @@ def add_camera_path(camera):
         (11990, (-1.80,32.5,2.20), (1.38,35.2,.55)),
         (12000, (-1.80,32.5,2.20), (1.38,35.2,.55)),
         (12001, (-1.80,32.5,2.20), (1.38,35.2,.55)),
-        # On the outside sound, Steve turns to the door and rises, settling
-        # several blocks back so neither the doorway nor Herobrine is cropped.
+        # On the outside sound, Steve turns toward the shut front door and
+        # settles at the back of the room. The extra distance keeps the final
+        # cliffhanger legible: show the doorway and Herobrine instead of a wall
+        # close-up with only a cropped shoulder.
         (12020, (-.50,34.6,1.30), (0,31.9,1.5)),
-        (12060, (.45,34.0,1.62), (0,31.9,1.5)),
-        (12120, (.45,34.0,1.62), (0,31.9,1.5)),
-        (12360, (.45,34.0,1.62), (0,31.9,1.5)),
-        (12600, (.45,34.0,1.62), (0,31.9,1.5)),
+        (12060, (.50,35.8,1.62), (.50,31.8,1.35)),
+        (12120, (.50,35.8,1.62), (.50,31.8,1.35)),
+        (12360, (.50,35.8,1.62), (.50,31.8,1.35)),
+        (12600, (.50,35.8,1.62), (.50,31.8,1.35)),
     ]
     for frame, location, target in shots:
         rig.location = location
@@ -1462,7 +1474,7 @@ def build_episode(output_path: Path, samples=8):
                 f"hide_render={title_card.hide_render}"
             )
     # Protect the exact problem beats from another accidental edge crop.
-    for frame in (2581,8041,9361):
+    for frame in (2581,8041,9361,12450):
         assert_character_framed(scene,camera,hero["root"],frame)
     bed_props = tuple(bpy.data.objects.get(name) for name in (
         "Minecraft bed frame 2", "Minecraft bed mattress 2", "Minecraft bed pillow 2",
