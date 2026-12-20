@@ -30,7 +30,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--clip", choices=tuple(CLIPS), required=True)
     parser.add_argument("--ffmpeg", default="ffmpeg")
+    parser.add_argument("--part-start", type=int, default=1)
+    parser.add_argument("--part-count", type=int, default=8)
     args = parser.parse_args()
+    if args.part_start < 1:
+        parser.error("--part-start must be at least 1")
+    if not 1 <= args.part_count <= 8:
+        parser.error("--part-count must be between 1 and 8")
 
     try:
         from PIL import Image, ImageDraw
@@ -128,7 +134,9 @@ def main() -> int:
         for index in range(0, len(encoded), ANNOTATION_CHUNK_SIZE)
     ]
     clip_tag = name.upper().replace("-", "_")
-    for index, chunk in enumerate(chunks, start=1):
+    part_end = min(len(chunks), args.part_start + args.part_count - 1)
+    for index in range(args.part_start, part_end + 1):
+        chunk = chunks[index - 1]
         title = f"EP02_MOTION_{clip_tag}_SEQUENCE_PART_{index:02d}_OF_{len(chunks):02d}"
         print(
             f"::notice file=.github/workflows/episode-02-release.yml,line=1,"
@@ -136,7 +144,7 @@ def main() -> int:
         )
 
     summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
-    if summary_path:
+    if summary_path and args.part_start == 1:
         with open(summary_path, "a", encoding="utf-8") as summary_file:
             summary_file.write(
                 f"### Episode 2 {name} motion review\n\n"
@@ -145,10 +153,17 @@ def main() -> int:
                 f"from 0.00 s through {SAMPLE_OFFSETS[-1] / FPS:.2f} s.\n"
                 f"- Image chunks are published as check-run annotations for visual review.\n\n"
             )
-    print(
-        f"Published {len(SAMPLE_OFFSETS)} time-ordered frames for {name} "
-        f"in {len(chunks)} annotation chunks ({len(encoded)} base64 characters)."
-    )
+    if part_end >= args.part_start:
+        print(
+            f"Published parts {args.part_start}-{part_end} of {len(chunks)} for {name}; "
+            f"the complete sheet contains {len(SAMPLE_OFFSETS)} time-ordered frames "
+            f"({len(encoded)} base64 characters)."
+        )
+    else:
+        print(
+            f"No motion-review parts {args.part_start}-{args.part_start + args.part_count - 1} "
+            f"are needed for {name}; the complete sheet has {len(chunks)} parts."
+        )
     return 0
 
 

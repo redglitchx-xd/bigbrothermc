@@ -265,8 +265,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg
-      - name: Publish dense clip sequence for visual review
-        run: python episode2_blender/publish_motion_sheet.py --clip "${{ matrix.clip }}"
+      - name: Publish motion sequence parts 1–8
+        run: python episode2_blender/publish_motion_sheet.py --clip "${{ matrix.clip }}" --part-start 1 --part-count 8
+      - name: Publish motion sequence parts 9–16
+        run: python episode2_blender/publish_motion_sheet.py --clip "${{ matrix.clip }}" --part-start 9 --part-count 8
 
   stage_original_stills:
     needs: prepare
