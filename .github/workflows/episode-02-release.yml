@@ -199,6 +199,46 @@ jobs:
         if: always()
         run: python episode2_blender/publish_review_sheet.py --group CONTEXT
 
+      - name: Publish original forest still
+        if: always() && steps.meta.outputs.render_mode != 'preview'
+        run: python episode2_blender/publish_original_still.py --name forest
+
+      - name: Publish original forest-transition still
+        if: always() && steps.meta.outputs.render_mode != 'preview'
+        run: python episode2_blender/publish_original_still.py --name forest-transition
+
+      - name: Publish original lake-reflection still
+        if: always() && steps.meta.outputs.render_mode != 'preview'
+        run: python episode2_blender/publish_original_still.py --name lake-reflection
+
+      - name: Publish original storm still
+        if: always() && steps.meta.outputs.render_mode != 'preview'
+        run: python episode2_blender/publish_original_still.py --name storm
+
+      - name: Publish original shelter-build still
+        if: always() && steps.meta.outputs.render_mode != 'preview'
+        run: python episode2_blender/publish_original_still.py --name shelter-build
+
+      - name: Publish original doorway-reaction still
+        if: always() && steps.meta.outputs.render_mode != 'preview'
+        run: python episode2_blender/publish_original_still.py --name doorway-reaction
+
+      - name: Publish original santa-hat still
+        if: always() && steps.meta.outputs.render_mode != 'preview'
+        run: python episode2_blender/publish_original_still.py --name santa-hat
+
+      - name: Publish original interior-conversation still
+        if: always() && steps.meta.outputs.render_mode != 'preview'
+        run: python episode2_blender/publish_original_still.py --name interior-conversation
+
+      - name: Publish original bed-rest still
+        if: always() && steps.meta.outputs.render_mode != 'preview'
+        run: python episode2_blender/publish_original_still.py --name bed-rest
+
+      - name: Publish original cliffhanger still
+        if: always() && steps.meta.outputs.render_mode != 'preview'
+        run: python episode2_blender/publish_original_still.py --name cliffhanger
+
       - name: Publish outdoor smoke-motion keyframes
         if: always()
         run: python episode2_blender/publish_motion_sheet.py --group OUTDOOR
