@@ -207,7 +207,7 @@ def solid_material(name: str, color, *, roughness=0.82, emission=0.0, alpha=1.0)
     return mat
 
 
-def cube_mesh(name: str, size, *, material=None, parent=None, location=(0, 0, 0), rotation=(0, 0, 0), collection=None):
+def cube_mesh(name: str, size, *, material=None, parent=None, location=(0, 0, 0), rotation=(0, 0, 0), collection=None, tile_uv=False):
     sx, sy, sz = [float(v) for v in size]
     verts = [
         (-sx/2, -sy/2, -sz/2), (sx/2, -sy/2, -sz/2),
@@ -219,6 +219,19 @@ def cube_mesh(name: str, size, *, material=None, parent=None, location=(0, 0, 0)
     mesh = bpy.data.meshes.new(name + "Mesh")
     mesh.from_pydata(verts, [], faces)
     mesh.update()
+    if tile_uv:
+        # Minecraft block textures repeat once per world block instead of
+        # stretching a 16x16 atlas across the full tree crown or trunk.
+        uv_layer = mesh.uv_layers.new(name="Per-block repeating texture UV")
+        axes = ((0,2),(0,2),(1,2),(1,2),(0,1),(0,1))
+        dimensions = (sx,sy,sz)
+        for poly, (u_axis,v_axis) in zip(mesh.polygons, axes):
+            for loop_index in poly.loop_indices:
+                co = mesh.vertices[mesh.loops[loop_index].vertex_index].co
+                uv_layer.data[loop_index].uv = (
+                    float(co[u_axis]) + dimensions[u_axis]/2,
+                    float(co[v_axis]) + dimensions[v_axis]/2,
+                )
     obj = bpy.data.objects.new(name, mesh)
     link_object(obj, collection)
     if parent is not None:
@@ -424,31 +437,58 @@ def create_ground_and_forest(mats):
     patch_positions = [(-4,0), (4,1), (-5,7), (5,9), (-7,14), (7,16), (-6,23), (7,27), (-5,34), (6,38)]
     for i, (x,y) in enumerate(patch_positions):
         cube_mesh(f"Snow drift {i:02d}", (2.8, 2.4, .18), material=mats["snow"], location=(x,y,.02))
-    # Stable spruce locations establish one continuous route while retaining
-    # the branching, tapered silhouettes of the Episode 1 voxel forest.
+    # Stable route-side positions retain the same geography, with small
+    # deterministic offsets so the forest does not read as mirrored rows.
     positions = [
         (-6,-3), (7,-2), (-8,3), (8,5), (-7,10), (7,11), (-8,18), (9,19),
         (-7,25), (8,27), (-8,32), (8,35), (-6,41), (7,44), (-12,8), (12,10),
         (-12,19), (13,22), (-12,30), (12,32), (-10,40), (11,42), (-4,46), (5,48),
     ]
-    tiers = ((3.1,1.95),(2.8,2.72),(2.45,3.49),(2.08,4.26),(1.68,5.03),(1.26,5.80))
-    for idx, (x,y) in enumerate(positions):
-        height = 5.4 + (idx % 4) * .32
-        cube_mesh(f"Spruce trunk {idx:02d}", (.55,.55,height), material=mats["bark"], location=(x,y,height/2-.02))
-        for level, (width,z) in enumerate(tiers):
-            # Slight per-tree offsets break the repeated flat-slab silhouette.
-            offset_x = .11*((idx+level)%3-1)
-            offset_y = .09*((idx*2+level)%3-1)
+    tier_widths = (3.0,2.68,2.35,2.02,1.66,1.28)
+    # The source leaf atlas is a 16x16 grayscale texture. Use a few restrained
+    # green tints and per-block UV repetition; Generated coordinates stretched
+    # it into the conspicuous vertical stripes in the rejected preview.
+    foliage_variants = []
+    for variant_index, tint in enumerate(((.28,.65,.22,1),(.34,.74,.25,1),(.39,.79,.29,1),(.31,.70,.24,1))):
+        foliage = mats["spruce"].copy()
+        foliage.name = f"Episode 1 spruce foliage variation {variant_index+1}"
+        tint_node = next((node for node in foliage.node_tree.nodes if node.bl_idname == "ShaderNodeMixRGB"),None)
+        if tint_node:
+            tint_node.inputs[2].default_value = tint
+        foliage.diffuse_color = tint
+        foliage_variants.append(foliage)
+    for idx, (base_x,base_y) in enumerate(positions):
+        tree_rng = random.Random(8100+idx)
+        x = base_x + tree_rng.uniform(-.38,.38)
+        y = base_y + tree_rng.uniform(-.42,.42)
+        crown_scale = tree_rng.uniform(.88,1.12)
+        first_tier_z = tree_rng.uniform(1.72,1.96)
+        tier_step = tree_rng.uniform(.70,.81)
+        trunk_height = first_tier_z + tier_step*(len(tier_widths)-1)
+        cube_mesh(f"Spruce trunk {idx:02d}", (.55,.55,trunk_height), material=mats["bark"],
+                  location=(x,y,trunk_height/2-.02), tile_uv=True)
+        for level, base_width in enumerate(tier_widths):
+            width = base_width*crown_scale
+            depth = width*tree_rng.uniform(.79,.94)
+            thickness = tree_rng.uniform(.62,.78)
+            z = first_tier_z + level*tier_step + tree_rng.uniform(-.055,.055)
+            offset_x = tree_rng.uniform(-.18,.18)
+            offset_y = tree_rng.uniform(-.16,.16)
+            rotation = tree_rng.uniform(-.075,.075)
             cube_mesh(f"Spruce bough tier {idx:02d}-{level:02d}",
-                      (width,width,.72), material=mats["spruce"],
-                      location=(x+offset_x,y+offset_y,z))
-            if (idx+level)%2 == 0 and level < 5:
-                patch = max(.34,width*.24)
-                for side in (-1,1):
-                    cube_mesh(f"Spruce snow patch {idx:02d}-{level:02d}-{side:+d}",
-                              (patch,patch,.07), material=mats["snow"],
+                      (width,depth,thickness), material=foliage_variants[(idx+level)%len(foliage_variants)],
+                      location=(x+offset_x,y+offset_y,z), rotation=(0,0,rotation), tile_uv=True)
+            # Sparse irregular snow patches break up the crown without turning
+            # every tier into the same white-edged slab.
+            if level < len(tier_widths)-1 and tree_rng.random() < .58:
+                patch_count = 1 + int(tree_rng.random() < .28)
+                for patch_index in range(patch_count):
+                    side = tree_rng.choice((-1,1))
+                    patch = tree_rng.uniform(.34,.54)
+                    cube_mesh(f"Spruce snow patch {idx:02d}-{level:02d}-{patch_index:02d}",
+                              (patch,patch,.065), material=mats["snow"],
                               location=(x+offset_x+side*width*.24,
-                                        y+offset_y-side*width*.20,z+.385))
+                                        y+offset_y-side*depth*.20,z+thickness/2+.026))
 
 
 def create_campfire(mats):
@@ -555,7 +595,7 @@ def create_snowman(mats):
     add_skin_part(root, skin, (0,0), (8,8,8), (0,0,1.68), name="Snowman head", outer_origin=(32,0))
     cube_mesh("Snowman carrot nose", (.10,.30,.10), material=mats["carrot"], parent=root, location=(0,-.30,1.70))
     for side in (-1,1):
-        cube_mesh(f"Snowman twig arm {side}", (.70,.08,.08), material=mats["bark"], parent=root, location=(.65*side,0,1.12), rotation=(0,0,.18*side))
+        cube_mesh(f"Snowman twig arm {side}", (.70,.08,.08), material=mats["bark"], parent=root, location=(.65*side,0,1.12), rotation=(0,0,.18*side), tile_uv=True)
     create_episode1_santa_hat(root, "Snowman", mats, location=(0,0,1.71), scale=1.12)
     return root
 
@@ -735,8 +775,8 @@ def create_shelter(mats):
     # Interior objects: two beds, furnace, crafting table, lantern and torch.
     for idx, x in enumerate((-1.25,1.25)):
         bed_base = install(f"Minecraft bed frame {idx+1}", (1.0,2.05,.22), (x,35.0,.18), mats["wood_dark"], 31)
-        mattress = install(f"Minecraft bed mattress {idx+1}", (1.0,1.85,.20), (x,35.0,.39), mats["bed_blue" if idx == 0 else "bed_red"], 32)
-        install(f"Minecraft bed pillow {idx+1}", (.78,.40,.16), (x,34.25,.55), mats["snow"], 33)
+        mattress = install(f"Minecraft bed mattress {idx+1}", (1.0,1.95,.20), (x,35.0,.39), mats["bed_blue" if idx == 0 else "bed_red"], 32)
+        install(f"Minecraft bed pillow {idx+1}", (.78,.40,.16), (x,34.30,.53), mats["snow"], 33)
     install("Furnace block", (.85,.85,.9), (-1.95,36.8,.48), mats["stone"], 33)
     install("Crafting table block", (.85,.85,.9), (1.95,36.8,.48), mats["planks"], 33)
     torch = cube_mesh("Interior wall torch", (.10,.12,.42), material=mats["torch"], location=(-1.8,34.5,1.8))
@@ -817,7 +857,9 @@ def make_caption_png(text: str, path: Path, *, title=False):
     fg.putalpha(mask)
     panel.alpha_composite(fg)
     x = (WIDTH-box_w)//2
-    y = 130 if title else 1430
+    # Keep dialogue cards in the lower safe area instead of over the actor's
+    # torso; reserve the upper area for the opening title only.
+    y = 130 if title else 1540
     overlay.alpha_composite(panel,(x,y))
     overlay.save(path)
 
@@ -883,7 +925,17 @@ def attach_title(camera, scene):
     width = (max(v.x for v in frame)-min(v.x for v in frame))/depth_ref*title_depth
     height = (max(v.y for v in frame)-min(v.y for v in frame))/depth_ref*title_depth
     title = add_plane("Opening title card", (0,0,-title_depth), (width,height), mat, parent=camera)
-    animate_visibility(title, 1, 150)
+    # Start at frame 1 without a duplicate visibility key at the same frame.
+    # The generic helper adds a pre-roll key at frame 1 too, which left the
+    # opening title visible later in the rejected review proxy.
+    title.hide_render = False
+    title.keyframe_insert(data_path="hide_render", frame=1)
+    title.hide_render = False
+    title.keyframe_insert(data_path="hide_render", frame=150)
+    title.hide_render = True
+    title.keyframe_insert(data_path="hide_render", frame=151)
+    constant_visibility(title)
+    return title
 
 
 def build_character(name: str, skin_filename: str, location, *, herobrine=False, mats=None):
@@ -997,23 +1049,31 @@ def add_camera_path(camera):
         (5700, (0.0,26.2,1.68), (0,29.6,1.62)),
         (6000, (0.0,28.1,1.68), (-1.2,31.0,1.62)),
         (6001, (0.0,28.1,1.68), (-1.2,31.0,1.62)),
-        (6250, (0.0,28.8,1.62), (-1.2,31.4,1.55)),
-        (7000, (0.0,29.0,1.62), (-1.2,31.4,1.55)),
-        (7700, (-.1,29.1,1.62), (-1.2,31.4,1.55)),
-        (8400, (0.0,29.2,1.62), (-1.0,31.0,1.72)),
-        (8700, (0.0,29.4,1.62), (-.8,31.0,1.75)),
-        (8701, (0.0,29.4,1.62), (-.8,31.0,1.75)),
+        (6250, (-.25,27.8,1.62), (-1.0,31.0,1.45)),
+        (7000, (-.25,27.9,1.62), (-1.0,31.0,1.45)),
+        (7700, (-.35,27.4,1.62), (-.95,30.9,1.45)),
+        (8400, (-.35,28.0,1.62), (-.9,30.8,1.50)),
+        (8700, (-.25,28.3,1.62), (-.75,31.0,1.55)),
+        (8701, (-.25,28.3,1.62), (-.75,31.0,1.55)),
         (9000, (0.0,32.5,1.62), (0,34.5,1.50)),
         (9600, (0.0,32.8,1.62), (0,35.8,1.35)),
         (10500, (0.0,32.8,1.62), (1.25,35.8,.85)),
         (10501, (0.0,32.8,1.62), (1.25,35.0,.85)),
-        (10900, (0.0,32.8,1.62), (1.25,35.0,.85)),
-        (11990, (0.0,32.8,1.62), (1.25,35.0,.85)),
-        (12000, (0.0,32.8,1.62), (1.25,35.0,.85)),
-        (12001, (0.0,33.3,1.62), (0,31.9,1.5)),
-        (12120, (0.0,33.3,1.62), (0,31.9,1.5)),
-        (12360, (0.0,33.3,1.62), (0,31.9,1.5)),
-        (12600, (0.0,33.3,1.62), (0,31.9,1.5)),
+        # Steve settles onto his own mattress and looks across at Herobrine;
+        # the oblique side angle keeps the full bed pose inside portrait frame.
+        (10560, (-.45,33.5,1.42), (1.0,35.0,.80)),
+        (10650, (-1.10,34.7,1.10), (1.25,35.0,.75)),
+        (10900, (-1.10,34.7,1.10), (1.25,35.0,.75)),
+        (11990, (-1.10,34.7,1.10), (1.25,35.0,.75)),
+        (12000, (-1.10,34.7,1.10), (1.25,35.0,.75)),
+        (12001, (-1.10,34.7,1.10), (1.25,35.0,.75)),
+        # On the outside sound, Steve turns to the door and rises, settling
+        # several blocks back so neither the doorway nor Herobrine is cropped.
+        (12020, (-.50,34.6,1.30), (0,31.9,1.5)),
+        (12060, (.45,34.0,1.62), (0,31.9,1.5)),
+        (12120, (.45,34.0,1.62), (0,31.9,1.5)),
+        (12360, (.45,34.0,1.62), (0,31.9,1.5)),
+        (12600, (.45,34.0,1.62), (0,31.9,1.5)),
     ]
     for frame, location, target in shots:
         rig.location = location
@@ -1141,27 +1201,38 @@ def animate_hero(hero):
                          (6001,0),(7000,-.2),(8400,0),(8700,0),(8701,0),(10501,0),(12001,0),(12360,-.25),(12600,0)):
         arms[1].rotation_euler.x=angle
         arms[1].keyframe_insert(data_path="rotation_euler",index=0,frame=frame)
-    # Herobrine stands between the beds, then settles face-up onto the right
-    # mattress over 1.7 seconds. Key every hold frame explicitly so the earlier
-    # walking-yaw keys cannot pull him upright again during the night scene.
+    # Herobrine settles face-up along the right mattress. The mattress is
+    # extended to a full two-block length; his feet and head stay on it, his
+    # torso rests on the mattress top, and the head pivot lifts just enough to
+    # sit on the pillow rather than sink through it.
     bed_action = (
         (10400,(0,36.1,0),(0,0,0)),
         (10420,(0,36.1,.02),(-.08,0,.12)),
-        (10440,(.20,36.0,.12),(-.25,0,.45)),
-        (10460,(.55,35.9,.30),(-.62,0,1.0)),
-        (10480,(.95,35.8,.57),(-1.15,0,2.2)),
-        (10500,(1.25,35.8,.75),(-math.pi/2,0,math.pi)),
-        (10501,(1.25,35.8,.75),(-math.pi/2,0,math.pi)),
-        (10600,(1.25,35.8,.75),(-math.pi/2,0,math.pi)),
-        (11990,(1.25,35.8,.75),(-math.pi/2,0,math.pi)),
-        (12000,(1.25,35.8,.75),(-math.pi/2,0,math.pi)),
-        (12001,(1.25,35.8,.75),(-math.pi/2,0,math.pi)),
+        (10440,(.20,36.08,.10),(-.25,0,.45)),
+        (10460,(.55,36.02,.27),(-.62,0,1.0)),
+        (10480,(.95,36.0,.48),(-1.15,0,2.2)),
+        (10500,(1.25,36.05,.615),(-math.pi/2,0,math.pi)),
+        (10501,(1.25,36.05,.615),(-math.pi/2,0,math.pi)),
+        (10600,(1.25,36.05,.615),(-math.pi/2,0,math.pi)),
+        (11990,(1.25,36.05,.615),(-math.pi/2,0,math.pi)),
+        (12000,(1.25,36.05,.615),(-math.pi/2,0,math.pi)),
+        (12001,(1.25,36.05,.615),(-math.pi/2,0,math.pi)),
         (12240,(1.3,34.4,0),(0,0,0)),
-        (12360,(1.2,33.4,0),(0,0,0)),
-        (12600,(1.2,32.4,0),(0,0,0)),
+        (12360,(.95,33.6,0),(0,0,0)),
+        (12600,(.8,33.2,0),(0,0,0)),
     )
     for frame,location,rotation in bed_action:
         set_key(root,frame,location=location,rotation=rotation)
+    head_settle = (
+        (10400,(0,0,1.5)), (10420,(0,-.02,1.5)), (10440,(0,-.05,1.5)),
+        (10460,(0,-.10,1.5)), (10480,(0,-.18,1.5)), (10500,(0,-.245,1.5)),
+        (10501,(0,-.245,1.5)), (10600,(0,-.245,1.5)), (11990,(0,-.245,1.5)),
+        (12000,(0,-.245,1.5)), (12001,(0,-.245,1.5)),
+        (12240,(0,0,1.5)), (12360,(0,0,1.5)), (12600,(0,0,1.5)),
+    )
+    for frame,location in head_settle:
+        head.location = location
+        head.keyframe_insert(data_path="location",frame=frame)
     for obj in [root,head,body,*legs,*arms]:
         smooth_animation(obj)
 
@@ -1272,8 +1343,8 @@ def build_episode(output_path: Path, samples=8):
         "snow": image_material("Minecraft snow block", "powder.png", roughness=.95, tint=(.87,.92,1,1)),
         "snow_ground": image_material("Tiled Episode 1 winter ground", "winter_ground.png", roughness=.94, tint=(.88,.91,.98,1), coordinates="UV"),
         "roof_snow": image_material("Snow-covered spruce planks", "grass_block_snow.png", roughness=.92),
-        "spruce": image_material("Toned Episode 1 spruce foliage", "spruce_leaves.png", roughness=.96, tint=(.34,.78,.26,1)),
-        "bark": image_material("Episode 1 spruce bark", "spruce_log.png", roughness=.92),
+        "spruce": image_material("Toned Episode 1 spruce foliage", "spruce_leaves.png", roughness=.96, tint=(.34,.78,.26,1), coordinates="UV"),
+        "bark": image_material("Episode 1 spruce bark", "spruce_log.png", roughness=.92, coordinates="UV"),
         "log": image_material("Campfire spruce log", "campfire_log.png", roughness=.92),
         "stone": image_material("Shelter stone", "stone.png", roughness=.9),
         "planks": image_material("Shelter spruce planks", "spruce_planks.png", roughness=.88),
@@ -1308,13 +1379,23 @@ def build_episode(output_path: Path, samples=8):
     add_camera_path(camera)
     animate_camera_head_motion(camera)
     animate_hero(hero)
-    attach_title(camera, scene)
+    title_card = attach_title(camera, scene)
     attach_captions(camera, scene)
 
     # Outside is cool and readable; the shelter practical takes over inside.
     scene.render.image_settings.color_mode = "RGB"
-    # The fire and interior sources flicker subtly without pulsing exposure.
+    # Assert the opening title is visible only in its opening window. This
+    # catches visibility-curve regressions before a multi-hour render starts.
+    for frame, expected_visible in ((1,True),(150,True),(151,False),(720,False),(5200,False)):
+        scene.frame_set(frame)
+        if (not title_card.hide_render) != expected_visible:
+            raise RuntimeError(
+                f"Opening title visibility regression at frame {frame}: "
+                f"hide_render={title_card.hide_render}"
+            )
+    # Reset before packing/saving so the saved project opens on its first frame.
     scene.frame_set(1)
+    # The fire and interior sources flicker subtly without pulsing exposure.
     scene.render.filepath = str((OUTPUT_DIR/"episode-02-silent").resolve())
     # Pack every image so the blend is self-contained on the GitHub runner and
     # in the user's delivered project package.

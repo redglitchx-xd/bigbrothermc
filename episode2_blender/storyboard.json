@@ -88,7 +88,7 @@
       "end_seconds": 145,
       "duration_seconds": 45,
       "setting": "A block-built hillside entrance with a stable floor, doorway, walls, roof and interior volume.",
-      "camera": "Steve remains at first-person height. Camera-held arms and pickaxe stay attached to the camera rig and enter the frame only during the work.",
+      "camera": "Steve remains at first-person height. During the approach, keep Herobrine about 2.5–3 m from the lens and frame his complete head with the doorway; camera-held arms and pickaxe enter only during the work.",
       "beats": ["Begin with a visible snow-covered face at the hillside.", "Herobrine starts mining with his own pickaxe; Steve joins in first-person with camera-parented hands and a second pickaxe.", "Remove the six doorway blocks only on timed pickaxe contact frames.", "Build the floor, side/rear walls and roof in a consistent order while the storm remains outside.", "Keep the entrance large enough for both brothers; no character passes through a closed wall."],
       "draft_caption_cues": [15, 16, 17, 18, 19],
       "transition": "Open the door and enter the finished interior in one continuous move."
@@ -116,8 +116,8 @@
       "end_seconds": 200,
       "duration_seconds": 25,
       "setting": "The same low-lit shelter at night; the room remains readable and the storm stays outside.",
-      "camera": "The POV stays pulled back enough to show both beds and Herobrine's complete face-up resting pose; he lies wholly on the mattress rather than intersecting it.",
-      "beats": ["Allow a quiet pause before Steve admits the lake unsettled him.", "Herobrine answers warmly without mocking or lecturing.", "Animate a short, controlled settle onto the mattress and hold the pose without rotation-key conflicts."],
+      "camera": "The POV lowers to Steve's own bed and looks across at Herobrine's right bed from an oblique side angle; keep Herobrine's whole face-up pose in frame, with his head on the pillow and body on the mattress.",
+      "beats": ["Allow a quiet pause before Steve admits the lake unsettled him.", "Herobrine answers warmly without mocking or lecturing.", "Animate a short, controlled settle; align the head, torso and legs to the bed surface without penetrating the mattress or pillow."],
       "draft_caption_cues": [24, 25, 26, 27, 28, 29],
       "transition": "Hold the quiet until an unexplained sound interrupts it."
     },
@@ -130,8 +130,8 @@
       "end_seconds": 210,
       "duration_seconds": 10,
       "setting": "Inside the same shelter, framed toward the closed entrance at night.",
-      "camera": "Steve turns toward the doorway; do not leave the POV or show the cause of the sound.",
-      "beats": ["An ambiguous noise comes from outside.", "Steve reacts; Herobrine notices and moves toward the entrance.", "Hold the closed doorway and end without revealing the source or adding a comedic tag."],
+      "camera": "From bedside, Steve rises and turns toward the closed doorway; retain a little distance so the whole door stays framed and the POV does not intersect the wall.",
+      "beats": ["An ambiguous noise comes from outside.", "Steve reacts; Herobrine moves toward the entrance but stops short of the closed door plane.", "Hold the visible closed doorway and end without revealing the source or adding a comedic tag."],
       "draft_caption_cues": [30, 31],
       "transition": "Cut at frame 12600 on the suspenseful hold; no reveal."
     }
@@ -140,6 +140,6 @@
     "The attached master prompt specifies eight story scenes and 60 fps, but does not prescribe 210 seconds. Runtime is therefore a working editorial choice, not an approved final duration.",
     "Dialogue and captions are unapproved drafts. Verify the wording, speaker assignments and timings against the user's final audio before posting.",
     "All audio is intentionally omitted. The final MP4 must contain burned-in captions and no audio stream; a sidecar SRT is included.",
-    "Episode 1 reference corrections in the Blender source: tiled winter-ground texture; tapered, green voxel spruce with patchy snow; the original textured Santa hat model; an 84-degree portrait POV; readable eye-contact beats; and a repaired shelter entry/bed animation with a pulled-back camera. A new render still requires visual inspection before approval."
+    "The user rejected review preview 50595635056: the spruce atlas stretched into repeated stripes, the shelter approach cropped Herobrine, the night pose intersected the pillow/mattress, dialogue covered the character, and the opening title persisted into later scenes. The correction pass tiles foliage UVs per block, varies crowns, pulls back/recenters shelter coverage, aligns the bed pose and side-on POV, lowers captions, and gives the title an unambiguous frame-151 hide key. Fresh rendered-frame inspection is required before approval."
   ]
 }
