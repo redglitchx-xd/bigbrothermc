@@ -199,6 +199,14 @@ jobs:
         if: always()
         run: python episode2_blender/publish_review_sheet.py --group CONTEXT
 
+      - name: Publish outdoor smoke-motion keyframes
+        if: always()
+        run: python episode2_blender/publish_motion_sheet.py --group OUTDOOR
+
+      - name: Publish shelter smoke-motion keyframes
+        if: always()
+        run: python episode2_blender/publish_motion_sheet.py --group SHELTER
+
       - name: Preserve preparation outputs, test frames and logs
         if: always()
         uses: actions/upload-artifact@v4
