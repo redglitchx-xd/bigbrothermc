@@ -46,7 +46,7 @@
       "end_seconds": 50,
       "duration_seconds": 25,
       "setting": "A small clearing with the campfire, static snowman, lantern light and the same lake beyond it.",
-      "camera": "The POV looks naturally between Herobrine, the campfire, snowman and ice while approaching the near shore.",
+      "camera": "Keep Herobrine whole in frame at a comfortable following distance during the 00:43 turn; do not overtake him or cut off his body at the left edge. Then look naturally between the campfire, snowman and ice while approaching the near shore.",
       "beats": ["Reveal the warm practical fire against the cool forest.", "Keep Herobrine and Steve's positions legible as they approach the lake.", "Let the wind rise gently before the reflection beat."],
       "draft_caption_cues": [5, 6, 7],
       "transition": "Lower the camera's gaze to the lake without a cut or a change in geography."
@@ -88,7 +88,7 @@
       "end_seconds": 145,
       "duration_seconds": 45,
       "setting": "A block-built hillside entrance with a stable floor, doorway, walls, roof and interior volume.",
-      "camera": "Steve remains at first-person height. During the approach, keep Herobrine about 2.5–3 m from the lens and frame his complete head with the doorway; camera-held arms and pickaxe enter only during the work.",
+      "camera": "Steve remains at first-person height. During the approach, hold the camera back about 4–5 m and frame Herobrine full-body against the doorway; do not let him fill or clip the left edge. Camera-held arms and pickaxe enter only during the work.",
       "beats": ["Begin with a visible snow-covered face at the hillside.", "Herobrine starts mining with his own pickaxe; Steve joins in first-person with camera-parented hands and a second pickaxe.", "Remove the six doorway blocks only on timed pickaxe contact frames.", "Build the floor, side/rear walls and roof in a consistent order while the storm remains outside.", "Keep the entrance large enough for both brothers; no character passes through a closed wall."],
       "draft_caption_cues": [15, 16, 17, 18, 19],
       "transition": "Open the door and enter the finished interior in one continuous move."
@@ -116,7 +116,7 @@
       "end_seconds": 200,
       "duration_seconds": 25,
       "setting": "The same low-lit shelter at night; the room remains readable and the storm stays outside.",
-      "camera": "The POV lowers to Steve's own bed and looks across at Herobrine's right bed from an oblique side angle; keep Herobrine's whole face-up pose in frame, with his head on the pillow and body on the mattress.",
+      "camera": "The POV lowers beside Steve's own bed and looks across at Herobrine's right bed from a slightly elevated, pulled-back oblique angle; include the complete face-up body, head, pillow and mattress with no edge crop.",
       "beats": ["Allow a quiet pause before Steve admits the lake unsettled him.", "Herobrine answers warmly without mocking or lecturing.", "Animate a short, controlled settle; align the head, torso and legs to the bed surface without penetrating the mattress or pillow."],
       "draft_caption_cues": [24, 25, 26, 27, 28, 29],
       "transition": "Hold the quiet until an unexplained sound interrupts it."
@@ -140,6 +140,7 @@
     "The attached master prompt specifies eight story scenes and 60 fps, but does not prescribe 210 seconds. Runtime is therefore a working editorial choice, not an approved final duration.",
     "Dialogue and captions are unapproved drafts. Verify the wording, speaker assignments and timings against the user's final audio before posting.",
     "All audio is intentionally omitted. The final MP4 must contain burned-in captions and no audio stream; a sidecar SRT is included.",
-    "The user rejected review preview 50595635056: the spruce atlas stretched into repeated stripes, the shelter approach cropped Herobrine, the night pose intersected the pillow/mattress, dialogue covered the character, and the opening title persisted into later scenes. The correction pass tiles foliage UVs per block, varies crowns, pulls back/recenters shelter coverage, aligns the bed pose and side-on POV, lowers captions, and gives the title an unambiguous frame-151 hide key. Fresh rendered-frame inspection is required before approval."
+    "The user rejected review preview 50595635056: the spruce atlas stretched into repeated stripes, the shelter approach cropped Herobrine, the night pose intersected the pillow/mattress, dialogue covered the character, and the opening title persisted into later scenes. The correction pass tiles foliage UVs per block, varies crowns, pulls back/recenters shelter coverage, aligns the bed pose and side-on POV, lowers captions, and gives the title an unambiguous frame-151 hide key. Fresh rendered-frame inspection is required before approval.",
+    "The targeted still-only review at 3632b0b passed technical checks but its contact sheet still showed Herobrine cropped at 00:43 and 02:14, a raised/tilted-looking hat at 02:36, and too-tight bedside framing at 03:09. The next source pass varies tree whorls/UV phase, pulls back those camera beats, and seats/straightens the original hat; it remains unrendered and unapproved."
   ]
 }

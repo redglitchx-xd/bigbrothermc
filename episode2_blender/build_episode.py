@@ -207,7 +207,7 @@ def solid_material(name: str, color, *, roughness=0.82, emission=0.0, alpha=1.0)
     return mat
 
 
-def cube_mesh(name: str, size, *, material=None, parent=None, location=(0, 0, 0), rotation=(0, 0, 0), collection=None, tile_uv=False):
+def cube_mesh(name: str, size, *, material=None, parent=None, location=(0, 0, 0), rotation=(0, 0, 0), collection=None, tile_uv=False, uv_offset=(0.0,0.0)):
     sx, sy, sz = [float(v) for v in size]
     verts = [
         (-sx/2, -sy/2, -sz/2), (sx/2, -sy/2, -sz/2),
@@ -229,8 +229,8 @@ def cube_mesh(name: str, size, *, material=None, parent=None, location=(0, 0, 0)
             for loop_index in poly.loop_indices:
                 co = mesh.vertices[mesh.loops[loop_index].vertex_index].co
                 uv_layer.data[loop_index].uv = (
-                    float(co[u_axis]) + dimensions[u_axis]/2,
-                    float(co[v_axis]) + dimensions[v_axis]/2,
+                    float(co[u_axis]) + dimensions[u_axis]/2 + uv_offset[0],
+                    float(co[v_axis]) + dimensions[v_axis]/2 + uv_offset[1],
                 )
     obj = bpy.data.objects.new(name, mesh)
     link_object(obj, collection)
@@ -444,10 +444,17 @@ def create_ground_and_forest(mats):
         (-7,25), (8,27), (-8,32), (8,35), (-6,41), (7,44), (-12,8), (12,10),
         (-12,19), (13,22), (-12,30), (12,32), (-10,40), (11,42), (-4,46), (5,48),
     ]
-    tier_widths = (3.0,2.68,2.35,2.02,1.66,1.28)
-    # The source leaf atlas is a 16x16 grayscale texture. Use a few restrained
-    # green tints and per-block UV repetition; Generated coordinates stretched
-    # it into the conspicuous vertical stripes in the rejected preview.
+    # Uneven branch whorls keep recognizable Minecraft spruce silhouettes
+    # without giving every tree the same six horizontal stripes.
+    tier_profiles = (
+        (2.90,2.20,2.55,1.85,2.15,1.25,1.50),
+        (2.65,2.45,2.75,1.90,2.25,1.40,.95),
+        (3.05,2.35,2.65,2.00,1.75,1.55,1.05),
+        (2.80,2.15,2.50,2.10,2.00,1.25,.90),
+    )
+    # The source leaf atlas is a 16x16 grayscale texture. Use restrained green
+    # tints, per-block UV tiling and a deterministic texture phase per bough;
+    # repeated UV origins made every branch line up like a banded barcode.
     foliage_variants = []
     for variant_index, tint in enumerate(((.28,.65,.22,1),(.34,.74,.25,1),(.39,.79,.29,1),(.31,.70,.24,1))):
         foliage = mats["spruce"].copy()
@@ -459,29 +466,49 @@ def create_ground_and_forest(mats):
         foliage_variants.append(foliage)
     for idx, (base_x,base_y) in enumerate(positions):
         tree_rng = random.Random(8100+idx)
-        x = base_x + tree_rng.uniform(-.38,.38)
-        y = base_y + tree_rng.uniform(-.42,.42)
-        crown_scale = tree_rng.uniform(.88,1.12)
-        first_tier_z = tree_rng.uniform(1.72,1.96)
-        tier_step = tree_rng.uniform(.70,.81)
+        x = base_x + tree_rng.uniform(-.82,.82)
+        y = base_y + tree_rng.uniform(-.95,.95)
+        crown_scale = tree_rng.uniform(.84,1.18)
+        tier_widths = tree_rng.choice(tier_profiles)
+        first_tier_z = tree_rng.uniform(1.62,2.02)
+        tier_step = tree_rng.uniform(.56,.73)
         trunk_height = first_tier_z + tier_step*(len(tier_widths)-1)
         cube_mesh(f"Spruce trunk {idx:02d}", (.55,.55,trunk_height), material=mats["bark"],
                   location=(x,y,trunk_height/2-.02), tile_uv=True)
         for level, base_width in enumerate(tier_widths):
-            width = base_width*crown_scale
-            depth = width*tree_rng.uniform(.79,.94)
-            thickness = tree_rng.uniform(.62,.78)
-            z = first_tier_z + level*tier_step + tree_rng.uniform(-.055,.055)
-            offset_x = tree_rng.uniform(-.18,.18)
-            offset_y = tree_rng.uniform(-.16,.16)
-            rotation = tree_rng.uniform(-.075,.075)
+            width = base_width*crown_scale*tree_rng.uniform(.84,1.16)
+            depth = width*tree_rng.uniform(.70,.99)
+            thickness = tree_rng.uniform(.46,.68)
+            z = first_tier_z + level*tier_step + tree_rng.uniform(-.13,.13)
+            offset_x = tree_rng.uniform(-.25,.25)
+            offset_y = tree_rng.uniform(-.22,.22)
+            rotation = tree_rng.uniform(-.13,.13)
+            uv_offset = (tree_rng.random(),tree_rng.random())
             cube_mesh(f"Spruce bough tier {idx:02d}-{level:02d}",
                       (width,depth,thickness), material=foliage_variants[(idx+level)%len(foliage_variants)],
-                      location=(x+offset_x,y+offset_y,z), rotation=(0,0,rotation), tile_uv=True)
+                      location=(x+offset_x,y+offset_y,z), rotation=(0,0,rotation),
+                      tile_uv=True, uv_offset=uv_offset)
+            # A few lopsided branch tips break the continuous shelf silhouette.
+            if level in (1,3,5) and tree_rng.random() < .72:
+                branch_count = 1 + int(tree_rng.random() < .22)
+                for branch_index in range(branch_count):
+                    angle = tree_rng.uniform(0,2*math.pi)
+                    reach = width*tree_rng.uniform(.28,.46)
+                    branch_width = tree_rng.uniform(.55,.92)
+                    branch_depth = branch_width*tree_rng.uniform(.72,1.08)
+                    branch_height = tree_rng.uniform(.38,.62)
+                    cube_mesh(f"Spruce bough tip {idx:02d}-{level:02d}-{branch_index:02d}",
+                              (branch_width,branch_depth,branch_height),
+                              material=foliage_variants[tree_rng.randrange(len(foliage_variants))],
+                              location=(x+offset_x+math.cos(angle)*reach,
+                                        y+offset_y+math.sin(angle)*reach,
+                                        z+tree_rng.uniform(-.12,.12)),
+                              rotation=(0,0,angle+tree_rng.uniform(-.16,.16)),
+                              tile_uv=True, uv_offset=(tree_rng.random(),tree_rng.random()))
             # Sparse irregular snow patches break up the crown without turning
             # every tier into the same white-edged slab.
-            if level < len(tier_widths)-1 and tree_rng.random() < .58:
-                patch_count = 1 + int(tree_rng.random() < .28)
+            if level < len(tier_widths)-1 and tree_rng.random() < .46:
+                patch_count = 1 + int(tree_rng.random() < .25)
                 for patch_index in range(patch_count):
                     side = tree_rng.choice((-1,1))
                     patch = tree_rng.uniform(.34,.54)
@@ -553,19 +580,26 @@ def santa_accessory_box(name, material, parent, center, dimensions, face_uvs):
     return obj
 
 
-def create_episode1_santa_hat(parent, name, mats, location=(0,0,0), scale=1.0):
-    """Port the repository's original textured Blockbench Santa hat model."""
+def create_episode1_santa_hat(parent, name, mats, location=(0,0,0), scale=1.0, *, tilt_scale=1.0, vertical_offset=0.0):
+    """Port the original Episode 1 hat, with optional fit correction for heads."""
     model_data = json.loads((TEXTURES/"santa.json").read_text(encoding="utf-8"))
     model = model_data["models"][0]
     tx,ty,tz = model.get("translate",(0,0,0))
     hat = empty(f"{name} Episode 1 Santa hat", parent=parent,
-                location=(location[0]+tx/16, location[1], location[2]-ty/16+tz/16))
+                location=(location[0]+tx/16, location[1], location[2]-ty/16+tz/16+vertical_offset))
     hat.rotation_euler.z = math.pi
     hat.scale = (scale,scale,scale)
     basis = Matrix.Rotation(math.pi/2,3,"X")
     for part_index, part in enumerate(model.get("submodels",())):
         joint = empty(f"{name} Santa hat section {part_index+1:02d}", parent=hat)
         rx,ry,rz = part.get("rotate",(0,0,0))
+        if tilt_scale != 1.0:
+            # Damp the original bent-tip angles without changing their axis or
+            # flipping 350-degree values into a large positive rotation.
+            def damp_angle(degrees):
+                signed = (float(degrees)+180.0)%360.0-180.0
+                return signed*tilt_scale
+            rx,ry,rz = (damp_angle(value) for value in (rx,ry,rz))
         rotation_three = Euler((math.radians(rx),math.radians(-ry),math.radians(-rz)),"ZYX").to_matrix()
         rotation_blender = basis @ rotation_three @ basis.transposed()
         joint.rotation_mode = "QUATERNION"
@@ -968,7 +1002,7 @@ def build_character(name: str, skin_filename: str, location, *, herobrine=False,
             # Episode 1 eye planes are two-by-one skin pixels; keep that exact
             # footprint and a restrained neutral-white emissive treatment.
             cube_mesh("Herobrine established white eye", (.125,.008,.0625), material=eye_mat, parent=head, location=(side*.125,-.253,.21875))
-        create_episode1_santa_hat(head, name, mats or {})
+        create_episode1_santa_hat(head, name, mats or {}, scale=.94, tilt_scale=.45, vertical_offset=-.04)
     lantern_root = empty(name+" lantern grip", parent=limbs["arms"][0], location=(0,-.04,-.70))
     cube_mesh(name+" lantern dark frame", (.20,.18,.25), material=(mats or {}).get("lantern_frame"), parent=lantern_root, location=(0,0,0))
     cube_mesh(name+" lantern warm core", (.105,.055,.15), material=(mats or {}).get("lantern_glow"), parent=lantern_root, location=(0,-.095,.01))
@@ -1033,9 +1067,12 @@ def add_camera_path(camera):
         (1500, (0,4.6,1.62), (0,11.8,1.55)),
         (1501, (0,4.62,1.62), (0,11.82,1.55)),
         (1760, (0,5.7,1.62), (-3,14,.55)),
-        (2050, (-.35,7.1,1.62), (-3,14,.7)),
-        (2250, (0,8.4,1.62), (3.4,17.7,1.5)),
-        (2550, (1.0,10.2,1.62), (4.5,22.0,.1)),
+        (2050, (-.35,7.1,1.62), (0,11.4,1.0)),
+        (2250, (0,8.4,1.62), (0,12.1,1.0)),
+        (2550, (-.5,8.8,1.62), (1.2,13.3,1.0)),
+        (2581, (-.3,9.0,1.62), (1.25,13.35,1.05)),
+        (2700, (.4,10.8,1.62), (2.0,15.4,.95)),
+        (2840, (2.0,13.8,1.5), (3.1,18.1,.65)),
         (3000, (3.9,17.0,1.38), (4.9,22.1,.08)),
         (3001, (3.9,17.0,1.38), (4.9,22.1,.08)),
         (3180, (4.0,17.8,1.20), (4.7,22.3,.08)),
@@ -1050,9 +1087,10 @@ def add_camera_path(camera):
         (6000, (0.0,28.1,1.68), (-1.2,31.0,1.62)),
         (6001, (0.0,28.1,1.68), (-1.2,31.0,1.62)),
         (6250, (-.25,27.8,1.62), (-1.0,31.0,1.45)),
-        (7000, (-.25,27.9,1.62), (-1.0,31.0,1.45)),
-        (7700, (-.35,27.4,1.62), (-.95,30.9,1.45)),
-        (8400, (-.35,28.0,1.62), (-.9,30.8,1.50)),
+        (7000, (-.25,27.7,1.62), (-1.0,30.8,1.10)),
+        (7700, (.40,25.5,1.62), (-1.2,30.3,1.05)),
+        (8041, (.40,25.5,1.62), (-1.2,30.3,1.05)),
+        (8400, (.25,26.1,1.62), (-1.0,30.6,1.05)),
         (8700, (-.25,28.3,1.62), (-.75,31.0,1.55)),
         (8701, (-.25,28.3,1.62), (-.75,31.0,1.55)),
         (9000, (0.0,32.5,1.62), (0,34.5,1.50)),
@@ -1060,13 +1098,14 @@ def add_camera_path(camera):
         (10500, (0.0,32.8,1.62), (1.25,35.8,.85)),
         (10501, (0.0,32.8,1.62), (1.25,35.0,.85)),
         # Steve settles onto his own mattress and looks across at Herobrine;
-        # the oblique side angle keeps the full bed pose inside portrait frame.
-        (10560, (-.45,33.5,1.42), (1.0,35.0,.80)),
-        (10650, (-1.10,34.7,1.10), (1.25,35.0,.75)),
-        (10900, (-1.10,34.7,1.10), (1.25,35.0,.75)),
-        (11990, (-1.10,34.7,1.10), (1.25,35.0,.75)),
-        (12000, (-1.10,34.7,1.10), (1.25,35.0,.75)),
-        (12001, (-1.10,34.7,1.10), (1.25,35.0,.75)),
+        # the pulled-back, raised bedside angle keeps the whole face-up pose,
+        # pillow and mattress edges inside the portrait frame.
+        (10560, (-.20,33.05,1.95), (1.25,35.5,.88)),
+        (10650, (-.45,33.3,2.00), (1.25,35.5,.88)),
+        (10900, (-.45,33.3,2.00), (1.25,35.5,.88)),
+        (11990, (-.45,33.3,2.00), (1.25,35.5,.88)),
+        (12000, (-.45,33.3,2.00), (1.25,35.5,.88)),
+        (12001, (-.45,33.3,2.00), (1.25,35.5,.88)),
         # On the outside sound, Steve turns to the door and rises, settling
         # several blocks back so neither the doorway nor Herobrine is cropped.
         (12020, (-.50,34.6,1.30), (0,31.9,1.5)),
@@ -1325,6 +1364,35 @@ def configure_render(scene, samples=8):
     scene.camera.data.sensor_fit = "VERTICAL"
 
 
+def assert_character_framed(scene, camera, root, frame, *, margin=.02, extra_objects=()):
+    """Fail the scene build if Herobrine or named props leave the portrait."""
+    from bpy_extras.object_utils import world_to_camera_view
+
+    scene.frame_set(frame)
+    bpy.context.view_layer.update()
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    points = []
+    for obj in (root, *root.children_recursive, *extra_objects):
+        if obj.type != "MESH" or obj.hide_render:
+            continue
+        evaluated = obj.evaluated_get(depsgraph)
+        for corner in evaluated.bound_box:
+            projected = world_to_camera_view(scene, camera, evaluated.matrix_world @ Vector(corner))
+            if projected.z > 0:
+                points.append((projected.x, projected.y))
+    if not points:
+        raise RuntimeError(f"Herobrine has no visible camera-space geometry at frame {frame}")
+    bounds = (
+        min(x for x,_ in points), min(y for _,y in points),
+        max(x for x,_ in points), max(y for _,y in points),
+    )
+    if bounds[0] < margin or bounds[1] < margin or bounds[2] > 1-margin or bounds[3] > 1-margin:
+        raise RuntimeError(
+            f"Herobrine is cropped at frame {frame}: normalized camera bounds "
+            f"x=[{bounds[0]:.3f},{bounds[2]:.3f}], y=[{bounds[1]:.3f},{bounds[3]:.3f}]"
+        )
+
+
 def build_episode(output_path: Path, samples=8):
     output_path.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -1393,6 +1461,15 @@ def build_episode(output_path: Path, samples=8):
                 f"Opening title visibility regression at frame {frame}: "
                 f"hide_render={title_card.hide_render}"
             )
+    # Protect the exact problem beats from another accidental edge crop.
+    for frame in (2581,8041,9361):
+        assert_character_framed(scene,camera,hero["root"],frame)
+    bed_props = tuple(bpy.data.objects.get(name) for name in (
+        "Minecraft bed frame 2", "Minecraft bed mattress 2", "Minecraft bed pillow 2",
+    ))
+    if any(obj is None for obj in bed_props):
+        raise RuntimeError("Herobrine's bed, mattress or pillow is missing")
+    assert_character_framed(scene,camera,hero["root"],11341,extra_objects=bed_props)
     # Reset before packing/saving so the saved project opens on its first frame.
     scene.frame_set(1)
     # The fire and interior sources flicker subtly without pulsing exposure.
