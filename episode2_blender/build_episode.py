@@ -13,7 +13,7 @@ import random
 from pathlib import Path
 
 import bpy
-from mathutils import Vector
+from mathutils import Euler, Matrix, Vector
 from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -414,31 +414,41 @@ def add_plane(name, location, size, material, *, parent=None, rotation=(0,0,0)):
 
 
 def create_ground_and_forest(mats):
-    ground_mat = mats["snow_ground"]
-    ground = cube_mesh("Continuous snow field", (100, 100, .18), material=ground_mat, location=(0, 17, -.13))
-    ground.name = "Continuous textured snow field"
-    # Snow-covered voxel patches provide a readable ground plane at phone scale.
+    # Tile the Episode 1 ground atlas once per block instead of stretching a
+    # single generated-coordinate texture over a 100 m plane.
+    ground = add_plane("Continuous Episode 1-textured snow field", (0,17,-.04), (100,100), mats["snow_ground"])
+    uv_layer = ground.data.uv_layers.active
+    for loop in ground.data.loops:
+        co = ground.data.vertices[loop.vertex_index].co
+        uv_layer.data[loop.index].uv = (co.x+50,co.y+50)
     patch_positions = [(-4,0), (4,1), (-5,7), (5,9), (-7,14), (7,16), (-6,23), (7,27), (-5,34), (6,38)]
     for i, (x,y) in enumerate(patch_positions):
         cube_mesh(f"Snow drift {i:02d}", (2.8, 2.4, .18), material=mats["snow"], location=(x,y,.02))
-    # Stable spruce locations establish one coherent path from forest to lake
-    # and then to the shelter. The corridor is intentionally kept open.
+    # Stable spruce locations establish one continuous route while retaining
+    # the branching, tapered silhouettes of the Episode 1 voxel forest.
     positions = [
         (-6,-3), (7,-2), (-8,3), (8,5), (-7,10), (7,11), (-8,18), (9,19),
         (-7,25), (8,27), (-8,32), (8,35), (-6,41), (7,44), (-12,8), (12,10),
         (-12,19), (13,22), (-12,30), (12,32), (-10,40), (11,42), (-4,46), (5,48),
     ]
+    tiers = ((3.1,1.95),(2.8,2.72),(2.45,3.49),(2.08,4.26),(1.68,5.03),(1.26,5.80))
     for idx, (x,y) in enumerate(positions):
-        height = 5.0 + (idx % 4) * .35
+        height = 5.4 + (idx % 4) * .32
         cube_mesh(f"Spruce trunk {idx:02d}", (.55,.55,height), material=mats["bark"], location=(x,y,height/2-.02))
-        # Three stepped voxel tiers and small snow caps: same spruce pixel scale
-        # and winter palette as the Episode 1 world.
-        for level, (width, z) in enumerate(((3.0,2.4),(2.55,3.35),(1.9,4.25))):
-            crown = cube_mesh(f"Spruce foliage {idx:02d}-{level}", (width,width,.95), material=mats["spruce"], location=(x,y,z))
-            if idx % 2 == 0:
-                cube_mesh(f"Snow on spruce {idx:02d}-{level}", (width*.82,width*.82,.10), material=mats["snow"], location=(x,y,z+.50))
-        cube_mesh(f"Spruce crown {idx:02d}", (1.1,1.1,1.0), material=mats["spruce"], location=(x,y,5.0))
-        cube_mesh(f"Spruce crown snow {idx:02d}", (.8,.8,.1), material=mats["snow"], location=(x,y,5.54))
+        for level, (width,z) in enumerate(tiers):
+            # Slight per-tree offsets break the repeated flat-slab silhouette.
+            offset_x = .11*((idx+level)%3-1)
+            offset_y = .09*((idx*2+level)%3-1)
+            cube_mesh(f"Spruce bough tier {idx:02d}-{level:02d}",
+                      (width,width,.72), material=mats["spruce"],
+                      location=(x+offset_x,y+offset_y,z))
+            if (idx+level)%2 == 0 and level < 5:
+                patch = max(.34,width*.24)
+                for side in (-1,1):
+                    cube_mesh(f"Spruce snow patch {idx:02d}-{level:02d}-{side:+d}",
+                              (patch,patch,.07), material=mats["snow"],
+                              location=(x+offset_x+side*width*.24,
+                                        y+offset_y-side*width*.20,z+.385))
 
 
 def create_campfire(mats):
@@ -461,21 +471,78 @@ def create_campfire(mats):
     return firelight
 
 
-def create_voxel_santa_hat(parent, name, location, mats):
-    """A compact pixel-block Santa cap, matching Episode 1's winter detail."""
-    hat = empty(f"{name} Santa hat", parent=parent, location=location)
-    cube_mesh(f"{name} Santa hat white brim", (.70,.70,.12),
-              material=mats["santa_trim"], parent=hat)
-    cube_mesh(f"{name} Santa hat red base", (.58,.58,.17),
-              material=mats["santa_red"], parent=hat, location=(0,0,.12))
-    cube_mesh(f"{name} Santa hat red fold 1", (.43,.43,.15),
-              material=mats["santa_red"], parent=hat, location=(.055,0,.265),
-              rotation=(0,.10,-.06))
-    cube_mesh(f"{name} Santa hat red fold 2", (.29,.29,.13),
-              material=mats["santa_red"], parent=hat, location=(.13,-.015,.395),
-              rotation=(0,.14,-.08))
-    cube_mesh(f"{name} Santa hat pom-pom", (.17,.17,.16),
-              material=mats["santa_trim"], parent=hat, location=(.205,-.025,.49))
+def santa_accessory_box(name, material, parent, center, dimensions, face_uvs):
+    """Build one textured OptiFine hat cube with a per-face UV map."""
+    sx, sy, sz = dimensions
+    verts = [
+        (-sx/2,-sy/2,-sz/2),(sx/2,-sy/2,-sz/2),
+        (sx/2,sy/2,-sz/2),(-sx/2,sy/2,-sz/2),
+        (-sx/2,-sy/2,sz/2),(sx/2,-sy/2,sz/2),
+        (sx/2,sy/2,sz/2),(-sx/2,sy/2,sz/2),
+    ]
+    face_specs = (
+        ((0,1,5,4),"south",0,2), ((2,3,7,6),"north",0,2),
+        ((1,2,6,5),"east",1,2), ((3,0,4,7),"west",1,2),
+        ((4,5,6,7),"up",0,1), ((0,3,2,1),"down",0,1),
+    )
+    mesh = bpy.data.meshes.new(name + "Mesh")
+    mesh.from_pydata(verts, [], [spec[0] for spec in face_specs])
+    mesh.update()
+    uv_layer = mesh.uv_layers.new(name="Episode 1 Santa accessory UV")
+    sizes = (sx,sy,sz)
+    for poly, spec in zip(mesh.polygons, face_specs):
+        _, side, u_axis, v_axis = spec
+        rect = face_uvs.get(side)
+        if rect is None:
+            continue
+        u0,v0,u1,v1 = [float(value) for value in rect]
+        for loop_index in poly.loop_indices:
+            vertex = mesh.vertices[mesh.loops[loop_index].vertex_index].co
+            tu = (float(vertex[u_axis]) + sizes[u_axis]/2) / sizes[u_axis]
+            tv = (float(vertex[v_axis]) + sizes[v_axis]/2) / sizes[v_axis]
+            if side in {"north","south","east","west"}:
+                tv = 1.0 - tv
+            px = u0 + tu*(u1-u0)
+            py = v0 + tv*(v1-v0)
+            uv_layer.data[loop_index].uv = (px/64.0, 1.0-py/32.0)
+    obj = bpy.data.objects.new(name, mesh)
+    link_object(obj)
+    obj.parent = parent
+    obj.location = center
+    obj.data.materials.append(material)
+    return obj
+
+
+def create_episode1_santa_hat(parent, name, mats, location=(0,0,0), scale=1.0):
+    """Port the repository's original textured Blockbench Santa hat model."""
+    model_data = json.loads((TEXTURES/"santa.json").read_text(encoding="utf-8"))
+    model = model_data["models"][0]
+    tx,ty,tz = model.get("translate",(0,0,0))
+    hat = empty(f"{name} Episode 1 Santa hat", parent=parent,
+                location=(location[0]+tx/16, location[1], location[2]-ty/16+tz/16))
+    hat.rotation_euler.z = math.pi
+    hat.scale = (scale,scale,scale)
+    basis = Matrix.Rotation(math.pi/2,3,"X")
+    for part_index, part in enumerate(model.get("submodels",())):
+        joint = empty(f"{name} Santa hat section {part_index+1:02d}", parent=hat)
+        rx,ry,rz = part.get("rotate",(0,0,0))
+        rotation_three = Euler((math.radians(rx),math.radians(-ry),math.radians(-rz)),"ZYX").to_matrix()
+        rotation_blender = basis @ rotation_three @ basis.transposed()
+        joint.rotation_mode = "QUATERNION"
+        joint.rotation_quaternion = rotation_blender.to_quaternion()
+        for box_index, box in enumerate(part.get("boxes",())):
+            x,y,z,w,h,d = [float(value) for value in box["coordinates"]]
+            face_uvs = {
+                side: box["uv"+side.capitalize()]
+                for side in ("north","south","east","west","up","down")
+                if "uv"+side.capitalize() in box
+            }
+            center = ((x+w/2)/16, -(z+d/2)/16, -(y+h/2)/16)
+            dimensions = (w/16,d/16,h/16)
+            santa_accessory_box(
+                f"{name} Santa hat box {part_index+1:02d}-{box_index+1:02d}",
+                mats["santa_skin"],joint,center,dimensions,face_uvs,
+            )
     return hat
 
 
@@ -489,7 +556,7 @@ def create_snowman(mats):
     cube_mesh("Snowman carrot nose", (.10,.30,.10), material=mats["carrot"], parent=root, location=(0,-.30,1.70))
     for side in (-1,1):
         cube_mesh(f"Snowman twig arm {side}", (.70,.08,.08), material=mats["bark"], parent=root, location=(.65*side,0,1.12), rotation=(0,0,.18*side))
-    create_voxel_santa_hat(root, "Snowman", (0,0,2.15), mats)
+    create_episode1_santa_hat(root, "Snowman", mats, location=(0,0,1.71), scale=1.12)
     return root
 
 
@@ -849,7 +916,7 @@ def build_character(name: str, skin_filename: str, location, *, herobrine=False,
             # Episode 1 eye planes are two-by-one skin pixels; keep that exact
             # footprint and a restrained neutral-white emissive treatment.
             cube_mesh("Herobrine established white eye", (.125,.008,.0625), material=eye_mat, parent=head, location=(side*.125,-.253,.21875))
-        create_voxel_santa_hat(head, name, (0,0,.5), mats or {})
+        create_episode1_santa_hat(head, name, mats or {})
     lantern_root = empty(name+" lantern grip", parent=limbs["arms"][0], location=(0,-.04,-.70))
     cube_mesh(name+" lantern dark frame", (.20,.18,.25), material=(mats or {}).get("lantern_frame"), parent=lantern_root, location=(0,0,0))
     cube_mesh(name+" lantern warm core", (.105,.055,.15), material=(mats or {}).get("lantern_glow"), parent=lantern_root, location=(0,-.095,.01))
@@ -927,26 +994,26 @@ def add_camera_path(camera):
         (4501, (3.4,19.0,1.62), (3.5,20.7,1.52)),
         (4780, (1.7,20.4,1.68), (0,25.5,1.7)),
         (5200, (0.0,23.0,1.68), (0,29.5,1.55)),
-        (5700, (0.0,27.0,1.68), (0,31.0,1.55)),
-        (6000, (0.0,29.2,1.68), (-1.2,31.0,1.55)),
-        (6001, (0.0,29.2,1.68), (-1.2,31.0,1.55)),
-        (6250, (0.0,30.1,1.62), (-1.2,31.4,1.35)),
-        (7000, (0.0,30.4,1.62), (-1.2,31.4,1.4)),
-        (7700, (-.1,30.4,1.62), (-1.2,31.4,1.55)),
-        (8400, (0.0,30.8,1.62), (-1.0,31.2,1.55)),
-        (8700, (0.0,31.3,1.62), (-.8,31.0,1.55)),
-        (8701, (0.0,31.3,1.62), (-.8,31.0,1.55)),
-        (9000, (0.0,32.5,1.62), (1,35.0,1.45)),
-        (9600, (0.0,33.8,1.62), (1,35.8,1.15)),
-        (10500, (0.0,34.0,1.28), (1,35.2,.9)),
-        (10501, (0.0,34.0,1.28), (1,35.2,.9)),
-        (10900, (0.0,34.1,1.18), (1.2,35.3,.95)),
-        (11990, (0.0,34.1,1.18), (1.2,35.3,.95)),
-        (12000, (0.0,34.1,1.18), (1.2,35.3,.95)),
-        (12001, (0.0,34.1,1.20), (0,31.9,1.5)),
-        (12120, (0.0,34.2,1.14), (0,31.9,1.5)),
-        (12360, (0.0,34.2,1.14), (0,31.9,1.5)),
-        (12600, (0.0,34.2,1.14), (0,31.9,1.5)),
+        (5700, (0.0,26.2,1.68), (0,29.6,1.62)),
+        (6000, (0.0,28.1,1.68), (-1.2,31.0,1.62)),
+        (6001, (0.0,28.1,1.68), (-1.2,31.0,1.62)),
+        (6250, (0.0,28.8,1.62), (-1.2,31.4,1.55)),
+        (7000, (0.0,29.0,1.62), (-1.2,31.4,1.55)),
+        (7700, (-.1,29.1,1.62), (-1.2,31.4,1.55)),
+        (8400, (0.0,29.2,1.62), (-1.0,31.0,1.72)),
+        (8700, (0.0,29.4,1.62), (-.8,31.0,1.75)),
+        (8701, (0.0,29.4,1.62), (-.8,31.0,1.75)),
+        (9000, (0.0,32.5,1.62), (0,34.5,1.50)),
+        (9600, (0.0,32.8,1.62), (0,35.8,1.35)),
+        (10500, (0.0,32.8,1.62), (1.25,35.8,.85)),
+        (10501, (0.0,32.8,1.62), (1.25,35.0,.85)),
+        (10900, (0.0,32.8,1.62), (1.25,35.0,.85)),
+        (11990, (0.0,32.8,1.62), (1.25,35.0,.85)),
+        (12000, (0.0,32.8,1.62), (1.25,35.0,.85)),
+        (12001, (0.0,33.3,1.62), (0,31.9,1.5)),
+        (12120, (0.0,33.3,1.62), (0,31.9,1.5)),
+        (12360, (0.0,33.3,1.62), (0,31.9,1.5)),
+        (12600, (0.0,33.3,1.62), (0,31.9,1.5)),
     ]
     for frame, location, target in shots:
         rig.location = location
@@ -1003,8 +1070,12 @@ def animate_hero(hero):
             facing = math.pi
         elif f < 475:
             facing = math.pi*(1-(f-430)/45)
+        elif f < 610:
+            facing = 0.0
+        elif f < 655:
+            facing = math.pi*(f-610)/45
         else:
-            facing = math.pi*min(1,(f-475)/45)
+            facing = math.pi
         root.rotation_euler=(0,0,facing)
         root.keyframe_insert(data_path="location",frame=f)
         root.keyframe_insert(data_path="rotation_euler",frame=f)
@@ -1023,16 +1094,17 @@ def animate_hero(hero):
         (3900,(3.5,20.7,0),0), (4200,(3.5,20.7,0),0),
         (4350,(3.5,20.7,0),math.pi*.5), (4500,(3.5,20.7,0),math.pi),
         (4501,(3.5,20.7,0),math.pi), (4780,(1.7,23.0,0),math.pi),
-        (5200,(0,26.0,0),math.pi), (5700,(0,29.0,0),math.pi),
-        (6000,(-1.2,30.3,0),math.pi), (6001,(-1.2,30.3,0),math.pi),
+        (5200,(0,26.0,0),math.pi), (5700,(0,29.0,0),0),
+        (5850,(-.6,29.65,0),0), (6000,(-1.2,30.3,0),0),
+        (6001,(-1.2,30.3,0),0), (6080,(-1.2,30.3,0),math.pi),
         (6200,(-1.2,30.3,0),math.pi), (7000,(-1.2,30.3,0),math.pi),
         (8000,(-1.2,30.3,0),math.pi), (8400,(-1.0,30.6,0),math.pi),
-        (8500,(-.8,31.0,0),math.pi), (8700,(-.8,31.0,0),math.pi),
-        (8701,(-.8,31.0,0),math.pi), (9000,(1.1,33.4,0),math.pi/2),
-        (9300,(1.1,35.6,0),math.pi/2), (10400,(1.1,35.6,0),math.pi/2),
-        (10500,(1.1,35.6,0),math.pi/2), (10501,(1.1,35.6,.55),math.pi/2),
-        (10600,(1.1,35.6,.55),math.pi/2), (11990,(1.1,35.6,.55),math.pi/2),
-        (12000,(1.1,35.6,.55),math.pi/2), (12001,(1.1,35.6,.55),math.pi/2),
+        (8500,(-.8,31.0,0),math.pi), (8700,(-.8,31.0,0),0),
+        (8701,(-.8,31.0,0),0), (9000,(1.1,33.4,0),0),
+        (9300,(0,36.1,0),0), (10400,(0,36.1,0),0),
+        (10500,(1.25,35.8,.75),0), (10501,(1.25,35.8,.75),0),
+        (10600,(1.25,35.8,.75),0), (11990,(1.25,35.8,.75),0),
+        (12000,(1.25,35.8,.75),0), (12001,(1.25,35.8,.75),0),
         (12240,(1.3,34.4,0),0), (12360,(1.2,33.4,0),0), (12600,(1.2,32.4,0),0),
     ]:
         set_key(root,frame,location=loc,rotation=(0,0,yaw))
@@ -1069,12 +1141,27 @@ def animate_hero(hero):
                          (6001,0),(7000,-.2),(8400,0),(8700,0),(8701,0),(10501,0),(12001,0),(12360,-.25),(12600,0)):
         arms[1].rotation_euler.x=angle
         arms[1].keyframe_insert(data_path="rotation_euler",index=0,frame=frame)
-    # Slow lay-down, wake, and approach to the door; no third-person Steve.
-    for frame, rotation in ((10400,(0,0,math.pi/2)),(10501,(math.pi/2,0,math.pi/2)),
-                            (11990,(math.pi/2,0,math.pi/2)),(12001,(math.pi/2,0,math.pi/2)),
-                            (12240,(0,0,0)),(12600,(0,0,0))):
-        root.rotation_euler=rotation
-        root.keyframe_insert(data_path="rotation_euler",frame=frame)
+    # Herobrine stands between the beds, then settles face-up onto the right
+    # mattress over 1.7 seconds. Key every hold frame explicitly so the earlier
+    # walking-yaw keys cannot pull him upright again during the night scene.
+    bed_action = (
+        (10400,(0,36.1,0),(0,0,0)),
+        (10420,(0,36.1,.02),(-.08,0,.12)),
+        (10440,(.20,36.0,.12),(-.25,0,.45)),
+        (10460,(.55,35.9,.30),(-.62,0,1.0)),
+        (10480,(.95,35.8,.57),(-1.15,0,2.2)),
+        (10500,(1.25,35.8,.75),(-math.pi/2,0,math.pi)),
+        (10501,(1.25,35.8,.75),(-math.pi/2,0,math.pi)),
+        (10600,(1.25,35.8,.75),(-math.pi/2,0,math.pi)),
+        (11990,(1.25,35.8,.75),(-math.pi/2,0,math.pi)),
+        (12000,(1.25,35.8,.75),(-math.pi/2,0,math.pi)),
+        (12001,(1.25,35.8,.75),(-math.pi/2,0,math.pi)),
+        (12240,(1.3,34.4,0),(0,0,0)),
+        (12360,(1.2,33.4,0),(0,0,0)),
+        (12600,(1.2,32.4,0),(0,0,0)),
+    )
+    for frame,location,rotation in bed_action:
+        set_key(root,frame,location=location,rotation=rotation)
     for obj in [root,head,body,*legs,*arms]:
         smooth_animation(obj)
 
@@ -1183,9 +1270,9 @@ def build_episode(output_path: Path, samples=8):
     # Episode 1 source textures: exact project skins and original pack textures.
     mats = {
         "snow": image_material("Minecraft snow block", "powder.png", roughness=.95, tint=(.87,.92,1,1)),
-        "snow_ground": image_material("Episode 1 winter ground", "winter_ground.png", roughness=.94, tint=(.88,.91,.98,1)),
+        "snow_ground": image_material("Tiled Episode 1 winter ground", "winter_ground.png", roughness=.94, tint=(.88,.91,.98,1), coordinates="UV"),
         "roof_snow": image_material("Snow-covered spruce planks", "grass_block_snow.png", roughness=.92),
-        "spruce": image_material("Episode 1 spruce foliage", "spruce_leaves.png", roughness=.92, alpha=True, tint=(.54,.70,.62,1)),
+        "spruce": image_material("Toned Episode 1 spruce foliage", "spruce_leaves.png", roughness=.96, tint=(.34,.78,.26,1)),
         "bark": image_material("Episode 1 spruce bark", "spruce_log.png", roughness=.92),
         "log": image_material("Campfire spruce log", "campfire_log.png", roughness=.92),
         "stone": image_material("Shelter stone", "stone.png", roughness=.9),
@@ -1195,8 +1282,7 @@ def build_episode(output_path: Path, samples=8):
         "water": image_material("Water beneath frozen lake", "water_still.png", roughness=.18, tint=(.42,.63,.91,1)),
         "flame": image_material("Pixel flame sprite", "flame.png", roughness=.5, alpha=True, emission=1.7),
         "snow_golem_skin": image_material("Minecraft snow golem atlas", "snow_golem.png", roughness=.9, alpha=True, coordinates="UV"),
-        "santa_red": solid_material("Episode 1 Santa hat red wool", (.72,.028,.055), roughness=.94),
-        "santa_trim": solid_material("Episode 1 Santa hat snow-white wool", (.92,.96,1.0), roughness=.96),
+        "santa_skin": image_material("Episode 1 textured Santa hat atlas", "santa.png", roughness=.94, alpha=True, coordinates="UV"),
         "lantern_frame": solid_material("Lantern iron frame", (.11,.16,.19), roughness=.55),
         "lantern_glow": solid_material("Warm lantern glass", (1,.49,.16), roughness=.25, emission=2.5),
         "carrot": solid_material("Pixel carrot", (.95,.31,.035), roughness=.75),

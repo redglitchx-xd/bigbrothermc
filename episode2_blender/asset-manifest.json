@@ -5,6 +5,8 @@
   "assets": [
     {"path": "textures/Steve.png", "use": "Steve's camera-parented first-person arms and hands; classic skin atlas."},
     {"path": "textures/herobrine.png", "use": "Herobrine's Episode 1 classic skin atlas; eye planes are separately matched to Episode 1's white eye treatment."},
+    {"path": "textures/santa.png", "use": "Original Episode 1 OptiFine Santa hat texture, mapped onto the original accessory model."},
+    {"path": "textures/santa.json", "use": "Original Episode 1 Santa accessory geometry and per-face UV coordinates."},
     {"path": "textures/snow_golem.png", "use": "Minecraft snowman skin atlas."},
     {"path": "textures/snow.png", "use": "Episode 1 transparent environmental snowfall atlas retained as a source asset; the Blender snow blocks use the opaque block texture below."},
     {"path": "textures/powder.png", "use": "Minecraft snow-block texture, used on solid snow drifts, hillside blocks, and shelter details. The repository filename is historical; this matches the block snow texture from the supplied asset pack."},

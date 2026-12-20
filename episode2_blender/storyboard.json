@@ -17,9 +17,9 @@
   },
   "camera": "Continuous Steve first-person POV with the same wide portrait field of view as Episode 1. No complete third-person Steve in ordinary shots; camera-parented hands appear only when useful.",
   "continuity": {
-    "hero": "Herobrine uses the Episode 1 64x64 skin atlas, block proportions, neutral-white eye planes and matching voxel Santa cap. His normal white eye glow is never the lake-corruption cue.",
+    "hero": "Herobrine uses the Episode 1 64x64 skin atlas, block proportions, neutral-white eye planes and original textured Santa hat model. His normal white eye glow is never the lake-corruption cue.",
     "lake_cue": "A brief, restrained blue-gray pixel distortion fixed to the actual ice surface, timed to Steve's lake look. The icy material is reflective in Cycles; reflection and readability still require inspection in a rendered POV test.",
-    "snowman": "Static Minecraft-style environmental detail with a voxel Santa cap on the near edge of the same lake.",
+    "snowman": "Static Minecraft-style environmental detail with the original Episode 1 textured Santa hat on the near edge of the same lake.",
     "audio": "No sound or music is included in the MP4; the user will add audio. Dialogue captions remain draft until approved and matched to the final mix."
   },
   "scenes": [
@@ -102,7 +102,7 @@
       "end_seconds": 175,
       "duration_seconds": 30,
       "setting": "A compact shelter with two beds, furnace, crafting table, visible torch, clear doorway and warm practical light.",
-      "camera": "The POV settles at a comfortable standing height inside the room and turns toward Herobrine without entering geometry.",
+      "camera": "The POV clears the doorway, holds a comfortable distance and frames Herobrine between the two beds without intersecting the walls or cutting off his head.",
       "beats": ["Herobrine checks the completed shelter and lets Steve enter.", "Warm interior light contrasts with the cold storm outside.", "Steve begins to relax; snow particles are kept outside the closed shelter volume."],
       "draft_caption_cues": [20, 21, 22, 23],
       "transition": "Let the activity settle into night rather than cutting to an unrelated room."
@@ -116,8 +116,8 @@
       "end_seconds": 200,
       "duration_seconds": 25,
       "setting": "The same low-lit shelter at night; the room remains readable and the storm stays outside.",
-      "camera": "Steve settles beside his own bed and looks toward Herobrine. Herobrine rests in the other bed.",
-      "beats": ["Allow a quiet pause before Steve admits the lake unsettled him.", "Herobrine answers warmly without mocking or lecturing.", "Keep the physical sleeping positions possible within the room."],
+      "camera": "The POV stays pulled back enough to show both beds and Herobrine's complete face-up resting pose; he lies wholly on the mattress rather than intersecting it.",
+      "beats": ["Allow a quiet pause before Steve admits the lake unsettled him.", "Herobrine answers warmly without mocking or lecturing.", "Animate a short, controlled settle onto the mattress and hold the pose without rotation-key conflicts."],
       "draft_caption_cues": [24, 25, 26, 27, 28, 29],
       "transition": "Hold the quiet until an unexplained sound interrupts it."
     },
@@ -140,6 +140,6 @@
     "The attached master prompt specifies eight story scenes and 60 fps, but does not prescribe 210 seconds. Runtime is therefore a working editorial choice, not an approved final duration.",
     "Dialogue and captions are unapproved drafts. Verify the wording, speaker assignments and timings against the user's final audio before posting.",
     "All audio is intentionally omitted. The final MP4 must contain burned-in captions and no audio stream; a sidecar SRT is included.",
-    "Episode 1 reference corrections in the Blender source: warm sun with brighter sky fill, a wide portrait POV, more visible snowfall, Santa caps on Herobrine and the snowman, a readable warm shelter interior, and an earlier door opening. This is a source-level visual pass; rendered appearance, reflection stability and animation quality still require frame inspection."
+    "Episode 1 reference corrections in the Blender source: tiled winter-ground texture; tapered, green voxel spruce with patchy snow; the original textured Santa hat model; an 84-degree portrait POV; readable eye-contact beats; and a repaired shelter entry/bed animation with a pulled-back camera. A new render still requires visual inspection before approval."
   ]
 }
