@@ -1100,12 +1100,12 @@ def add_camera_path(camera):
         # Steve settles onto his own mattress and looks across at Herobrine;
         # the pulled-back, raised bedside angle keeps the whole face-up pose,
         # pillow and mattress edges inside the portrait frame.
-        (10560, (-.20,33.05,1.95), (1.25,35.5,.88)),
-        (10650, (-.45,33.3,2.00), (1.25,35.5,.88)),
-        (10900, (-.45,33.3,2.00), (1.25,35.5,.88)),
-        (11990, (-.45,33.3,2.00), (1.25,35.5,.88)),
-        (12000, (-.45,33.3,2.00), (1.25,35.5,.88)),
-        (12001, (-.45,33.3,2.00), (1.25,35.5,.88)),
+        (10560, (-.05,32.5,1.80), (1.25,35.2,.55)),
+        (10650, (-.10,32.2,1.80), (1.25,35.2,.55)),
+        (10900, (-.10,32.2,1.80), (1.25,35.2,.55)),
+        (11990, (-.10,32.2,1.80), (1.25,35.2,.55)),
+        (12000, (-.10,32.2,1.80), (1.25,35.2,.55)),
+        (12001, (-.10,32.2,1.80), (1.25,35.2,.55)),
         # On the outside sound, Steve turns to the door and rises, settling
         # several blocks back so neither the doorway nor Herobrine is cropped.
         (12020, (-.50,34.6,1.30), (0,31.9,1.5)),
