@@ -119,6 +119,7 @@ jobs:
           python -m py_compile episode2_blender/*.py
 
       - name: Build the packed editable Blender scene
+        id: build_scene
         run: |
           set -o pipefail
           EP02_OUTPUT_DIR=build/episode2 python episode2_blender/build_episode.py \
@@ -150,6 +151,7 @@ jobs:
       - name: Surface smoke diagnostics in check annotations
         if: always()
         env:
+          BUILD_OUTCOME: ${{ steps.build_scene.outcome }}
           TEST_OUTCOME: ${{ steps.render_tests.outcome }}
         run: |
           python - <<'PY'
@@ -158,6 +160,13 @@ jobs:
           import json
           import os
           from pathlib import Path
+
+          if os.environ.get("BUILD_OUTCOME") == "failure":
+              path = Path("build/episode2/build.log")
+              if path.is_file():
+                  tail = path.read_text(errors="replace")[-2800:]
+                  escaped = tail.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+                  print(f"::error title=Episode 2 scene-build failure::{escaped}")
 
           if os.environ.get("TEST_OUTCOME") == "failure":
               for path in (Path("build/episode2/benchmark.log"), Path("build/episode2/test-render-audit.log")):
