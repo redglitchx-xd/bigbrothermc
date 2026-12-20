@@ -199,14 +199,6 @@ jobs:
         if: always()
         run: python episode2_blender/publish_review_sheet.py --group CONTEXT
 
-      - name: Publish outdoor smoke-motion keyframes
-        if: always()
-        run: python episode2_blender/publish_motion_sheet.py --group OUTDOOR
-
-      - name: Publish shelter smoke-motion keyframes
-        if: always()
-        run: python episode2_blender/publish_motion_sheet.py --group SHELTER
-
       - name: Preserve preparation outputs, test frames and logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -216,6 +208,65 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
           compression-level: 1
+
+  stage_motion_clips:
+    needs: prepare
+    if: needs.prepare.result == 'success' && needs.prepare.outputs.render_mode == 'smoke'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download Episode 2 preparation outputs
+        uses: actions/download-artifact@v4
+        with:
+          name: episode2-preparation
+          path: build/episode2
+      - name: Stage six validated silent smoke-motion clips
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode2-smoke-motion-clips
+          path: build/episode2/test-renders/clips/*.mp4
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  publish_motion_review:
+    name: publish_motion_review (${{ matrix.clip }})
+    needs: stage_motion_clips
+    if: needs.stage_motion_clips.result == 'success'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        clip:
+          - forest-walk
+          - lake-reflection
+          - storm
+          - shelter-build
+          - interior-conversation
+          - cliffhanger
+    steps:
+      - name: Check out motion review publisher
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Download smoke-motion clips
+        uses: actions/download-artifact@v4
+        with:
+          name: episode2-smoke-motion-clips
+          path: build/episode2/test-renders/clips
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Pillow
+        run: python -m pip install --disable-pip-version-check Pillow==12.0.0
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Publish dense clip sequence for visual review
+        run: python episode2_blender/publish_motion_sheet.py --clip "${{ matrix.clip }}"
 
   stage_original_stills:
     needs: prepare

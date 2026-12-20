@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Publish three keyframes from each silent Episode 2 smoke-motion clip."""
+"""Publish a dense, time-ordered visual review sheet for one smoke-motion clip."""
 from __future__ import annotations
 
 import argparse
 import base64
 import io
+import math
 import os
 import subprocess
 import tempfile
@@ -18,127 +19,136 @@ CLIPS = {
     "interior-conversation": (11080, 11139),
     "cliffhanger": (12410, 12469),
 }
-GROUPS = {
-    "OUTDOOR": ("forest-walk", "lake-reflection", "storm"),
-    "SHELTER": ("shelter-build", "interior-conversation", "cliffhanger"),
-}
-SAMPLE_OFFSETS = (0, 29, 59)
-SAMPLE_LABELS = ("start", "mid", "end")
+FPS = 60
+SAMPLE_OFFSETS = tuple(range(0, 60, 5)) + (59,)
+THUMB_SIZE = (110, 196)
+ANNOTATION_CHUNK_SIZE = 4000
+MAX_ENCODED_CHARS = 48000
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--group", choices=tuple(GROUPS), required=True)
+    parser.add_argument("--clip", choices=tuple(CLIPS), required=True)
     parser.add_argument("--ffmpeg", default="ffmpeg")
     args = parser.parse_args()
-    group = args.group
 
     try:
         from PIL import Image, ImageDraw
-    except ImportError:
-        print(f"::warning title=Episode 2 {group.lower()} motion review::Pillow is unavailable; no motion sheet was created")
-        return 0
+    except ImportError as exc:
+        raise SystemExit("Pillow is required to publish motion review sheets") from exc
 
-    clips_dir = Path("build/episode2/test-renders/clips")
-    tiles = []
-    for name in GROUPS[group]:
-        start, end = CLIPS[name]
-        clip = clips_dir / f"{name}.mp4"
-        if not clip.is_file():
-            print(f"::warning title=Episode 2 motion review::{name}.mp4 was not present")
-            continue
+    name = args.clip
+    start_frame, end_frame = CLIPS[name]
+    clip = Path("build/episode2/test-renders/clips") / f"{name}.mp4"
+    if not clip.is_file():
+        raise SystemExit(f"Required smoke-motion clip is missing: {clip}")
 
-        with tempfile.TemporaryDirectory(prefix="episode2-motion-sheet-") as temporary:
-            frame_pattern = str(Path(temporary) / "sample-%02d.png")
-            # These smoke clips are 60 frames at 60 fps. Select decoded frames
-            # 0, 29 and 59 so each tile sheet shows the clip's beginning, middle
-            # and end without assuming a particular seek/keyframe interval.
-            selection = r"select=eq(n\,0)+eq(n\,29)+eq(n\,59),scale=140:249"
-            try:
-                subprocess.run(
-                    [
-                        args.ffmpeg,
-                        "-hide_banner",
-                        "-loglevel",
-                        "error",
-                        "-y",
-                        "-i",
-                        str(clip),
-                        "-vf",
-                        selection,
-                        "-fps_mode",
-                        "passthrough",
-                        "-frames:v",
-                        "3",
-                        frame_pattern,
-                    ],
-                    check=True,
-                    capture_output=True,
-                    text=True,
-                )
-            except (OSError, subprocess.CalledProcessError) as exc:
-                detail = getattr(exc, "stderr", "") or str(exc)
-                print(f"::warning title=Episode 2 motion review::{name} sample extraction failed: {detail[-800:]}")
-                continue
+    with tempfile.TemporaryDirectory(prefix=f"episode2-{name}-review-") as temporary:
+        temporary_path = Path(temporary)
+        frame_pattern = str(temporary_path / "sample-%02d.png")
+        selected_frames = "+".join(f"eq(n\\,{offset})" for offset in SAMPLE_OFFSETS)
+        selection = f"select={selected_frames},scale={THUMB_SIZE[0]}:{THUMB_SIZE[1]}"
+        try:
+            subprocess.run(
+                [
+                    args.ffmpeg,
+                    "-hide_banner",
+                    "-loglevel",
+                    "error",
+                    "-y",
+                    "-i",
+                    str(clip),
+                    "-vf",
+                    selection,
+                    "-fps_mode",
+                    "passthrough",
+                    "-frames:v",
+                    str(len(SAMPLE_OFFSETS)),
+                    frame_pattern,
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+        except (OSError, subprocess.CalledProcessError) as exc:
+            detail = getattr(exc, "stderr", "") or str(exc)
+            raise SystemExit(f"{name} sample extraction failed: {detail[-1600:]}") from exc
 
-            samples = sorted(Path(temporary).glob("sample-*.png"))
-            if len(samples) != len(SAMPLE_OFFSETS):
-                print(
-                    f"::warning title=Episode 2 motion review::{name} yielded "
-                    f"{len(samples)} sample frames; expected {len(SAMPLE_OFFSETS)}"
-                )
-                continue
-            for path, offset, label in zip(samples, SAMPLE_OFFSETS, SAMPLE_LABELS):
-                with Image.open(path) as source:
-                    thumb = source.convert("RGB")
-                frame_number = min(end, start + offset)
-                tiles.append((name, frame_number, label, thumb))
+        samples = sorted(temporary_path.glob("sample-*.png"))
+        if len(samples) != len(SAMPLE_OFFSETS):
+            raise SystemExit(
+                f"{name} yielded {len(samples)} sample frames; "
+                f"expected {len(SAMPLE_OFFSETS)}"
+            )
 
-    if not tiles:
-        print(f"::notice title=Episode 2 {group.lower()} motion review::No representative motion clips were available")
-        return 0
+        tiles = []
+        for path, offset in zip(samples, SAMPLE_OFFSETS):
+            with Image.open(path) as source:
+                thumb = source.convert("RGB")
+            tiles.append((start_frame + offset, offset, thumb))
 
-    margin, label_h = 8, 18
-    thumb_w, thumb_h = 140, 249
+    margin, label_h = 8, 20
+    thumb_w, thumb_h = THUMB_SIZE
     columns = 3
-    rows = (len(tiles) + columns - 1) // columns
+    rows = math.ceil(len(tiles) / columns)
     sheet = Image.new(
         "RGB",
-        (columns * thumb_w + (columns + 1) * margin,
-         rows * (thumb_h + label_h) + (rows + 1) * margin),
+        (
+            columns * thumb_w + (columns + 1) * margin,
+            rows * (thumb_h + label_h) + (rows + 1) * margin,
+        ),
         (24, 28, 34),
     )
     draw = ImageDraw.Draw(sheet)
-    for index, (name, frame, label, thumb) in enumerate(tiles):
+    for index, (frame_number, offset, thumb) in enumerate(tiles):
         x = margin + (index % columns) * (thumb_w + margin)
         y = margin + (index // columns) * (thumb_h + label_h + margin)
         sheet.paste(thumb, (x, y))
-        draw.text((x, y + thumb_h + 3), f"{name} · {label} · {frame}", fill=(240, 242, 246))
+        draw.text(
+            (x, y + thumb_h + 3),
+            f"{frame_number}f | {offset / FPS:.2f}s",
+            fill=(240, 242, 246),
+        )
 
     encoded = ""
-    for quality in (28, 22, 16, 12):
+    for quality in (28, 22, 16, 12, 8, 6):
         output = io.BytesIO()
         sheet.save(output, format="JPEG", quality=quality, optimize=True)
         encoded = base64.b64encode(output.getvalue()).decode("ascii")
-        if len(encoded) <= 32000:
+        if len(encoded) <= MAX_ENCODED_CHARS:
             break
-    if len(encoded) > 32000:
-        print(
-            f"::warning title=Episode 2 {group.lower()} motion review::"
-            f"Motion sheet exceeded the 32,000-character annotation guard ({len(encoded)} characters)"
+    if len(encoded) > MAX_ENCODED_CHARS:
+        raise SystemExit(
+            f"{name} review sheet exceeded the {MAX_ENCODED_CHARS}-character "
+            f"annotation guard ({len(encoded)} characters)"
         )
-        return 0
 
-    chunks = [encoded[index:index + 4000] for index in range(0, len(encoded), 4000)]
+    chunks = [
+        encoded[index:index + ANNOTATION_CHUNK_SIZE]
+        for index in range(0, len(encoded), ANNOTATION_CHUNK_SIZE)
+    ]
+    clip_tag = name.upper().replace("-", "_")
     for index, chunk in enumerate(chunks, start=1):
-        title = f"EP02_MOTION_{group}_SHEET_PART_{index:02d}_OF_{len(chunks):02d}"
-        print(f"::notice file=.github/workflows/episode-02-release.yml,line=1,title={title}::{chunk}")
+        title = f"EP02_MOTION_{clip_tag}_SEQUENCE_PART_{index:02d}_OF_{len(chunks):02d}"
+        print(
+            f"::notice file=.github/workflows/episode-02-release.yml,line=1,"
+            f"title={title}::{chunk}"
+        )
 
     summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary_path:
         with open(summary_path, "a", encoding="utf-8") as summary_file:
-            summary_file.write(f"### Episode 2 {group.lower()} smoke-motion keyframes (base64 JPEG)\n\n")
-            summary_file.write("\n\n```text\n" + encoded + "\n```\n")
+            summary_file.write(
+                f"### Episode 2 {name} motion review\n\n"
+                f"- Source frames: {start_frame}–{end_frame} at {FPS} fps.\n"
+                f"- Sequence sheet: {len(SAMPLE_OFFSETS)} time-ordered samples, "
+                f"from 0.00 s through {SAMPLE_OFFSETS[-1] / FPS:.2f} s.\n"
+                f"- Image chunks are published as check-run annotations for visual review.\n\n"
+            )
+    print(
+        f"Published {len(SAMPLE_OFFSETS)} time-ordered frames for {name} "
+        f"in {len(chunks)} annotation chunks ({len(encoded)} base64 characters)."
+    )
     return 0
 
 
