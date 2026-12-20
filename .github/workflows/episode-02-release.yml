@@ -199,46 +199,6 @@ jobs:
         if: always()
         run: python episode2_blender/publish_review_sheet.py --group CONTEXT
 
-      - name: Publish original forest still
-        if: always() && steps.meta.outputs.render_mode != 'preview'
-        run: python episode2_blender/publish_original_still.py --name forest
-
-      - name: Publish original forest-transition still
-        if: always() && steps.meta.outputs.render_mode != 'preview'
-        run: python episode2_blender/publish_original_still.py --name forest-transition
-
-      - name: Publish original lake-reflection still
-        if: always() && steps.meta.outputs.render_mode != 'preview'
-        run: python episode2_blender/publish_original_still.py --name lake-reflection
-
-      - name: Publish original storm still
-        if: always() && steps.meta.outputs.render_mode != 'preview'
-        run: python episode2_blender/publish_original_still.py --name storm
-
-      - name: Publish original shelter-build still
-        if: always() && steps.meta.outputs.render_mode != 'preview'
-        run: python episode2_blender/publish_original_still.py --name shelter-build
-
-      - name: Publish original doorway-reaction still
-        if: always() && steps.meta.outputs.render_mode != 'preview'
-        run: python episode2_blender/publish_original_still.py --name doorway-reaction
-
-      - name: Publish original santa-hat still
-        if: always() && steps.meta.outputs.render_mode != 'preview'
-        run: python episode2_blender/publish_original_still.py --name santa-hat
-
-      - name: Publish original interior-conversation still
-        if: always() && steps.meta.outputs.render_mode != 'preview'
-        run: python episode2_blender/publish_original_still.py --name interior-conversation
-
-      - name: Publish original bed-rest still
-        if: always() && steps.meta.outputs.render_mode != 'preview'
-        run: python episode2_blender/publish_original_still.py --name bed-rest
-
-      - name: Publish original cliffhanger still
-        if: always() && steps.meta.outputs.render_mode != 'preview'
-        run: python episode2_blender/publish_original_still.py --name cliffhanger
-
       - name: Publish outdoor smoke-motion keyframes
         if: always()
         run: python episode2_blender/publish_motion_sheet.py --group OUTDOOR
@@ -256,6 +216,63 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
           compression-level: 1
+
+  stage_original_stills:
+    needs: prepare
+    if: needs.prepare.result == 'success' && needs.prepare.outputs.render_mode != 'preview'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download Episode 2 preparation outputs
+        uses: actions/download-artifact@v4
+        with:
+          name: episode2-preparation
+          path: build/episode2
+      - name: Stage only original rendered stills for per-frame review
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode2-original-stills
+          path: build/episode2/test-renders/*.png
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  publish_original_stills:
+    needs: stage_original_stills
+    if: needs.stage_original_stills.result == 'success'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        name:
+          - forest
+          - forest-transition
+          - lake-reflection
+          - storm
+          - shelter-build
+          - doorway-reaction
+          - santa-hat
+          - interior-conversation
+          - bed-rest
+          - cliffhanger
+    steps:
+      - name: Check out publisher code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download staged rendered stills
+        uses: actions/download-artifact@v4
+        with:
+          name: episode2-original-stills
+          path: build/episode2/test-renders
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Pillow
+        run: python -m pip install --disable-pip-version-check Pillow==12.0.0
+      - name: Publish original rendered still
+        run: python episode2_blender/publish_original_still.py --name "${{ matrix.name }}" --frames-dir build/episode2/test-renders
 
   render_preview_chunks:
     needs: prepare
