@@ -23,11 +23,13 @@ OUTPUT_DIR = Path(os.environ.get("EP02_OUTPUT_DIR", str(PROJECT / "build")))
 FPS = 60
 FRAME_END = 12600
 WIDTH, HEIGHT = 1080, 1920
+OVERLAY_REFERENCE_LENS = 20.0
+CAMERA_LENS_KEYS = ((1,24.0),(900,24.0),(1200,20.0),(FRAME_END,20.0))
 CAPTION_POSITIONS = {
-    # These draft cues cross the character in their current compositions; use
-    # clear sky/ceiling instead, without changing dialogue or timing.
-    "We build a little shelter, just until the storm passes.": "top",
-    "Right. Sounds easy.": "top",
+    # The storm cues sit in a higher, deliberately clear band after the camera
+    # pull-back; dialogue text and timing remain untouched draft material.
+    "We build a little shelter, just until the storm passes.": "top_safe",
+    "Right. Sounds easy.": "top_safe",
     "Did you hear that?": "top",
     "Stay here.": "top",
 }
@@ -901,9 +903,12 @@ def make_caption_png(text: str, path: Path, *, title=False, position="bottom"):
     panel.alpha_composite(fg)
     x = (WIDTH-box_w)//2
     # Keep dialogue cards in a clear screen-safe area instead of over the
-    # subject. One storm cue uses the open sky; the opening title stays higher.
+    # subject. The storm captions use a higher band; other top cues retain the
+    # established offset, and the opening title stays below the top edge.
     if title:
         y = 130
+    elif position == "top_safe":
+        y = 72
     elif position == "top":
         y = 190
     else:
@@ -957,6 +962,16 @@ def attach_captions(camera, scene):
         start = frame_at(start_s)
         end = max(start, frame_at(end_s)-1)  # SRT end time is exclusive.
         animate_visibility(plane, start, end)
+        fit_camera_overlay_to_lens(plane)
+
+
+def fit_camera_overlay_to_lens(plane):
+    """Keep camera-space text on the same normalized phone-safe area while zooming."""
+    for frame, lens in CAMERA_LENS_KEYS:
+        scale = OVERLAY_REFERENCE_LENS / lens
+        plane.scale = (scale,scale,1.0)
+        plane.keyframe_insert(data_path="scale", frame=frame)
+    smooth_animation(plane)
 
 
 def attach_title(camera, scene):
@@ -983,6 +998,7 @@ def attach_title(camera, scene):
     title.hide_render = True
     title.keyframe_insert(data_path="hide_render", frame=151)
     constant_visibility(title)
+    fit_camera_overlay_to_lens(title)
     return title
 
 
@@ -1098,10 +1114,10 @@ def add_camera_path(camera):
         (4500, (3.4,19.0,1.62), (3.5,20.7,1.52)),
         (4501, (3.4,19.0,1.62), (3.5,20.7,1.52)),
         (4780, (1.7,20.4,1.68), (0,25.5,1.00)),
-        (5200, (0.0,23.0,1.68), (0,29.5,.35)),
-        (5700, (0.0,26.2,1.68), (0,29.6,.75)),
-        (6000, (0.0,28.1,1.68), (-1.2,31.0,.90)),
-        (6001, (0.0,28.1,1.68), (-1.2,31.0,.90)),
+        (5200, (0.0,21.5,1.68), (0,29.5,.35)),
+        (5700, (0.0,24.8,1.68), (0,29.6,.75)),
+        (6000, (0.0,27.5,1.68), (-1.2,31.0,.90)),
+        (6001, (0.0,27.5,1.68), (-1.2,31.0,.90)),
         (6250, (-.25,27.8,1.62), (-1.0,31.0,1.05)),
         (7000, (-.25,27.7,1.62), (-1.0,30.8,.90)),
         (7700, (.40,25.5,1.62), (-1.2,30.3,.90)),
@@ -1116,15 +1132,15 @@ def add_camera_path(camera):
         (9600, (0.0,32.8,1.62), (0,35.8,1.35)),
         (10500, (0.0,32.8,1.62), (1.25,35.8,.85)),
         (10501, (0.0,32.8,1.62), (1.25,35.0,.85)),
-        # Steve settles onto his own mattress and looks across at Herobrine;
-        # the elevated side-of-bed view keeps the full face-up pose, pillow,
-        # mattress edges and both bed outlines readable in portrait.
-        (10560, (-.35,32.5,2.00), (1.38,35.2,.55)),
-        (10650, (-1.80,32.5,2.20), (1.38,35.2,.55)),
-        (10900, (-1.80,32.5,2.20), (1.38,35.2,.55)),
-        (11990, (-1.80,32.5,2.20), (1.38,35.2,.55)),
-        (12000, (-1.80,32.5,2.20), (1.38,35.2,.55)),
-        (12001, (-1.80,32.5,2.20), (1.38,35.2,.55)),
+        # Steve settles onto his own mattress and looks across at Herobrine.
+        # Move to a raised, more side-on angle so the whole face-up silhouette,
+        # pillow, mattress edges and both bed outlines read cleanly in portrait.
+        (10560, (-.80,32.7,2.25), (1.25,35.0,.65)),
+        (10650, (-1.90,33.1,2.55), (1.25,35.0,.65)),
+        (10900, (-1.90,33.1,2.55), (1.25,35.0,.65)),
+        (11990, (-1.90,33.1,2.55), (1.25,35.0,.65)),
+        (12000, (-1.90,33.1,2.55), (1.25,35.0,.65)),
+        (12001, (-1.90,33.1,2.55), (1.25,35.0,.65)),
         # On the outside sound, Steve turns toward the shut front door. Move
         # behind the beds toward the room center, then lower the aim so the full
         # rising figure and doorway share the frame without a bed filling the
@@ -1142,6 +1158,14 @@ def add_camera_path(camera):
         rig.keyframe_insert(data_path="rotation_euler", frame=frame)
     smooth_animation(rig)
     return rig
+
+
+def animate_camera_lens(camera):
+    """Gently tighten the opening exterior to reduce dead sky and snowfield."""
+    for frame, lens in CAMERA_LENS_KEYS:
+        camera.data.lens = lens
+        camera.data.keyframe_insert(data_path="lens", frame=frame)
+    smooth_animation(camera.data)
 
 
 def animate_camera_head_motion(camera):
@@ -1477,10 +1501,15 @@ def build_episode(output_path: Path, samples=8):
     configure_render(scene, samples=samples)
     hands = create_first_person_hands(camera, mats)
     add_camera_path(camera)
+    animate_camera_lens(camera)
     animate_camera_head_motion(camera)
     animate_hero(hero)
+    # Size camera-space text against the standard 20 mm composition; only the
+    # opening exterior uses the tighter animated lens.
+    scene.frame_set(FRAME_END)
     title_card = attach_title(camera, scene)
     attach_captions(camera, scene)
+    scene.frame_set(1)
 
     # Outside is cool and readable; the shelter practical takes over inside.
     scene.render.image_settings.color_mode = "RGB"
@@ -1494,7 +1523,7 @@ def build_episode(output_path: Path, samples=8):
                 f"hide_render={title_card.hide_render}"
             )
     # Protect the exact problem beats from another accidental edge crop.
-    for frame in (2581,5200,5580,8041,9361,12450):
+    for frame in (720,2581,5200,5580,8041,9361,12450):
         assert_character_framed(scene,camera,hero["root"],frame)
     # The preview revealed face-filling shots at the doorway and final sound.
     # Keep the full figure below 90% of frame height at both revised beats.
