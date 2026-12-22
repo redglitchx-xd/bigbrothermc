@@ -22,6 +22,7 @@ FRAMES = {
     "cliffhanger-hold": 12450,
 }
 CHUNK_SIZE = 5000
+MAX_ENCODED_CHARS = 200_000
 MAX_PARTS_PER_STEP = 8
 
 
@@ -56,13 +57,13 @@ def main() -> int:
             image.save(output, format="JPEG", quality=quality, subsampling=0, optimize=True)
             encoded = base64.b64encode(output.getvalue()).decode("ascii")
             quality_used = quality
-            if len(encoded) <= 160_000:
+            if len(encoded) <= MAX_ENCODED_CHARS:
                 break
 
-    if len(encoded) > 160_000:
+    if len(encoded) > MAX_ENCODED_CHARS:
         print(
             f"::warning title=Episode 2 original still review::{args.name} frame "
-            f"{FRAMES[args.name]} exceeds the 160,000-character encoding limit ({len(encoded)} characters)"
+            f"{FRAMES[args.name]} exceeds the {MAX_ENCODED_CHARS:,}-character encoding limit ({len(encoded)} characters)"
         )
         return 0
 
