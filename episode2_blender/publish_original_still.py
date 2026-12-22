@@ -21,8 +21,8 @@ FRAMES = {
     "cliffhanger": 12180,
     "cliffhanger-hold": 12450,
 }
-CHUNK_SIZE = 5000
-MAX_ENCODED_CHARS = 200_000
+CHUNK_SIZE = 4000
+MAX_ENCODED_CHARS = 160_000
 MAX_PARTS_PER_STEP = 8
 
 
@@ -52,7 +52,7 @@ def main() -> int:
         dimensions = image.size
         encoded = ""
         quality_used = None
-        for quality in (84, 78, 72, 66, 60):
+        for quality in (84, 78, 72, 66, 60, 56, 52, 48, 44, 40):
             output = io.BytesIO()
             image.save(output, format="JPEG", quality=quality, subsampling=0, optimize=True)
             encoded = base64.b64encode(output.getvalue()).decode("ascii")
