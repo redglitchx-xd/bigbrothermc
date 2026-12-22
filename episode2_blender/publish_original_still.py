@@ -21,7 +21,7 @@ FRAMES = {
     "cliffhanger": 12180,
     "cliffhanger-hold": 12450,
 }
-CHUNK_SIZE = 4000
+CHUNK_SIZE = 5000
 MAX_PARTS_PER_STEP = 8
 
 
