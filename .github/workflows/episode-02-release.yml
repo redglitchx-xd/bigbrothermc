@@ -148,6 +148,16 @@ jobs:
             --contact-sheet build/episode2/test-renders/contact-sheet.png \
             2>&1 | tee build/episode2/test-render-audit.log
 
+      - name: Upload focused Episode 2 review stills
+        if: steps.meta.outputs.render_mode == 'review'
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode2-review-stills
+          path: build/episode2/test-renders/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
       - name: Surface smoke diagnostics in check annotations
         if: always()
         env:

@@ -678,9 +678,9 @@ def create_storm(mats):
 
     # A light, steady snowfall is present from the walk through the lake beat.
     # Each flake moves diagonally with the same prevailing wind direction.
-    for i in range(128):
+    for i in range(112):
         x, y, z = rng.uniform(-9,9), rng.uniform(-4,28), rng.uniform(2,8)
-        size = rng.uniform(.025,.060)
+        size = rng.uniform(.010,.023)
         flake = cube_mesh(
             f"Light snow particle {i:03d}", (size,size,size),
             material=mats["flake"], location=(x,y,z),
@@ -696,9 +696,9 @@ def create_storm(mats):
     # The storm ramps up over the lake/forest transition. Particles are kept
     # outside the planned shelter volume (front wall at y=32) so no snow can
     # drift through the closed interior during the later shots.
-    for i in range(210):
+    for i in range(160):
         x, y, z = rng.uniform(-9,9), rng.uniform(19,30.9), rng.uniform(1,8)
-        size = rng.uniform(.028,.075)
+        size = rng.uniform(.012,.028)
         start = rng.randint(3900,4550)
         end = 8650
         flake = cube_mesh(
@@ -1074,11 +1074,13 @@ def add_camera_path(camera):
     camera.location = (0,0,0)
     camera.rotation_euler = (0,0,0)
     shots = [
-        (1, (0,-4.2,1.62), (0,4.5,1.52)),
-        (360, (0,-2.4,1.62), (0,6.2,1.48)),
-        (900, (0,.2,1.62), (0,8.0,1.55)),
-        (1500, (0,4.6,1.62), (0,11.8,1.55)),
-        (1501, (0,4.62,1.62), (0,11.82,1.55)),
+        # A modest downward tilt keeps portrait exterior frames grounded instead
+        # of leaving a large blank band of sky above the forest path.
+        (1, (0,-4.2,1.62), (0,4.5,.82)),
+        (360, (0,-2.4,1.62), (0,6.2,.82)),
+        (900, (0,.2,1.62), (0,8.0,.82)),
+        (1500, (0,4.6,1.62), (0,11.8,.82)),
+        (1501, (0,4.62,1.62), (0,11.82,.82)),
         (1760, (0,5.7,1.62), (-3,14,.55)),
         (2050, (-.35,7.1,1.62), (0,11.4,1.0)),
         (2250, (0,8.4,1.62), (0,12.1,1.0)),
@@ -1094,16 +1096,16 @@ def add_camera_path(camera):
         (4200, (3.6,18.8,1.58), (3.5,20.7,1.52)),
         (4500, (3.4,19.0,1.62), (3.5,20.7,1.52)),
         (4501, (3.4,19.0,1.62), (3.5,20.7,1.52)),
-        (4780, (1.7,20.4,1.68), (0,25.5,1.7)),
-        (5200, (0.0,23.0,1.68), (0,29.5,1.55)),
-        (5700, (0.0,26.2,1.68), (0,29.6,1.62)),
-        (6000, (0.0,28.1,1.68), (-1.2,31.0,1.62)),
-        (6001, (0.0,28.1,1.68), (-1.2,31.0,1.62)),
-        (6250, (-.25,27.8,1.62), (-1.0,31.0,1.45)),
-        (7000, (-.25,27.7,1.62), (-1.0,30.8,1.10)),
-        (7700, (.40,25.5,1.62), (-1.2,30.3,1.05)),
-        (8041, (.40,25.5,1.62), (-1.2,30.3,1.05)),
-        (8400, (.25,26.1,1.62), (-1.0,30.6,1.05)),
+        (4780, (1.7,20.4,1.68), (0,25.5,1.20)),
+        (5200, (0.0,23.0,1.68), (0,29.5,.95)),
+        (5700, (0.0,26.2,1.68), (0,29.6,1.10)),
+        (6000, (0.0,28.1,1.68), (-1.2,31.0,1.15)),
+        (6001, (0.0,28.1,1.68), (-1.2,31.0,1.15)),
+        (6250, (-.25,27.8,1.62), (-1.0,31.0,1.05)),
+        (7000, (-.25,27.7,1.62), (-1.0,30.8,.90)),
+        (7700, (.40,25.5,1.62), (-1.2,30.3,.90)),
+        (8041, (.40,25.5,1.62), (-1.2,30.3,.90)),
+        (8400, (.25,26.1,1.62), (-1.0,30.6,.90)),
         # Hold outside the doorway instead of entering it with the lens. The
         # preview's old 2:27 waypoint put the door leaf across Steve's face.
         (8700, (0.0,26.2,1.62), (0,31.7,1.48)),
@@ -1127,10 +1129,10 @@ def add_camera_path(camera):
         # close-up at 3:23; swing to the back-left corner and leave the doorway
         # visible so the final beat reads as a suspenseful two-shot.
         (12020, (-.50,34.6,1.30), (0,31.9,1.5)),
-        (12060, (-.90,36.5,1.85), (.20,32.4,1.30)),
-        (12120, (-1.60,36.8,1.85), (.25,32.4,1.30)),
-        (12360, (-1.60,36.8,1.85), (.25,32.4,1.30)),
-        (12600, (-1.60,36.8,1.85), (.25,32.4,1.30)),
+        (12060, (.50,36.2,1.80), (.60,32.4,1.35)),
+        (12120, (1.0,36.8,1.80), (.80,32.2,1.35)),
+        (12360, (1.0,36.8,1.80), (.80,32.2,1.35)),
+        (12600, (1.0,36.8,1.80), (.80,32.2,1.35)),
     ]
     for frame, location, target in shots:
         rig.location = location
@@ -1222,7 +1224,8 @@ def animate_hero(hero):
         (10500,(1.25,35.8,.75),0), (10501,(1.25,35.8,.75),0),
         (10600,(1.25,35.8,.75),0), (11990,(1.25,35.8,.75),0),
         (12000,(1.25,35.8,.75),0), (12001,(1.25,35.8,.75),0),
-        (12240,(1.3,34.4,0),0), (12360,(1.2,33.4,0),0), (12600,(1.2,32.4,0),0),
+        (12120,(1.25,34.2,0),0), (12240,(1.3,33.6,0),0),
+        (12360,(1.2,33.4,0),0), (12600,(1.2,32.4,0),0),
     ]:
         set_key(root,frame,location=loc,rotation=(0,0,yaw))
     # Repeat grounded block-character gait only over actual travel segments;

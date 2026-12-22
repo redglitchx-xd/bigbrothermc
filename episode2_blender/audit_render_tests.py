@@ -13,12 +13,14 @@ EXPECTED = {
     "forest-transition": 2581,
     "lake-reflection": 3300,
     "storm": 5200,
+    "storm-dialogue": 5580,
     "shelter-build": 6600,
-    "doorway-reaction": 8041,
+    "doorway-reaction": 8820,
     "santa-hat": 9361,
     "interior-conversation": 11100,
-    "bed-rest": 11341,
-    "cliffhanger": 12450,
+    "bed-rest": 10860,
+    "cliffhanger": 12180,
+    "cliffhanger-hold": 12450,
 }
 
 # Extremely conservative per-shot lower bounds: the cliffhanger may be dim,
@@ -28,24 +30,28 @@ MIN_MEAN_LUMINANCE = {
     "forest-transition": 12.0,
     "lake-reflection": 8.0,
     "storm": 8.0,
+    "storm-dialogue": 8.0,
     "shelter-build": 10.0,
     "doorway-reaction": 6.0,
     "santa-hat": 6.0,
     "interior-conversation": 6.0,
     "bed-rest": 6.0,
     "cliffhanger": 4.0,
+    "cliffhanger-hold": 4.0,
 }
 MAX_NEAR_BLACK_FRACTION = {
     "forest": .96,
     "forest-transition": .96,
     "lake-reflection": .96,
     "storm": .96,
+    "storm-dialogue": .96,
     "shelter-build": .70,
     "doorway-reaction": .96,
     "santa-hat": .96,
     "interior-conversation": .96,
     "bed-rest": .96,
     "cliffhanger": .98,
+    "cliffhanger-hold": .98,
 }
 
 
@@ -115,11 +121,17 @@ def main():
 
     if args.contact_sheet and images:
         thumb_w, thumb_h = 270, 480
-        margin, label_h = 18, 32
-        sheet = Image.new("RGB", (2*thumb_w+3*margin, 3*(thumb_h+label_h)+4*margin), (24,28,34))
+        margin, label_h, columns = 18, 32, 3
+        rows = (len(images) + columns - 1) // columns
+        sheet = Image.new(
+            "RGB",
+            (columns*thumb_w+(columns+1)*margin,
+             rows*(thumb_h+label_h)+(rows+1)*margin),
+            (24,28,34),
+        )
         draw = ImageDraw.Draw(sheet)
         for index, (name, image) in enumerate(images):
-            col, row = index%2, index//2
+            col, row = index%columns, index//columns
             x, y = margin+col*(thumb_w+margin), margin+row*(thumb_h+label_h+margin)
             thumb = image.resize((thumb_w,thumb_h), Image.Resampling.LANCZOS)
             sheet.paste(thumb,(x,y))

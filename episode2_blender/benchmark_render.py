@@ -12,19 +12,21 @@ from pathlib import Path
 
 import bpy
 
-# Include the exact beats called out in the rejected preview so review frames
-# test the corrected forest composition, doorway, hat and bedtime blocking.
+# Pin review stills to the exact rejected beats, including outdoor framing,
+# the obstructing dialogue card, the doorway, bedtime, and the final reaction.
 TEST_FRAMES = {
     "forest": 720,
     "forest-transition": 2581,
     "lake-reflection": 3300,
     "storm": 5200,
+    "storm-dialogue": 5580,
     "shelter-build": 6600,
-    "doorway-reaction": 8041,
+    "doorway-reaction": 8820,
     "santa-hat": 9361,
     "interior-conversation": 11100,
-    "bed-rest": 11341,
-    "cliffhanger": 12450,
+    "bed-rest": 10860,
+    "cliffhanger": 12180,
+    "cliffhanger-hold": 12450,
 }
 TEST_CLIPS = {
     "forest-walk": (660,719),
