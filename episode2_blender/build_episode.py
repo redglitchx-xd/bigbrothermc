@@ -1124,15 +1124,14 @@ def add_camera_path(camera):
         (11990, (-1.80,32.5,2.20), (1.38,35.2,.55)),
         (12000, (-1.80,32.5,2.20), (1.38,35.2,.55)),
         (12001, (-1.80,32.5,2.20), (1.38,35.2,.55)),
-        # On the outside sound, Steve turns toward the shut front door. The
-        # old back-right camera position crowded him into an accidental extreme
-        # close-up at 3:23; swing to the back-left corner and leave the doorway
-        # visible so the final beat reads as a suspenseful two-shot.
+        # On the outside sound, Steve turns toward the shut front door. Move
+        # back to the rear corner, then lower the aim so the full rising figure
+        # and doorway share the frame instead of making a face-filling close-up.
         (12020, (-.50,34.6,1.30), (0,31.9,1.5)),
-        (12060, (.50,36.2,1.80), (.60,32.4,1.35)),
-        (12120, (1.0,36.8,1.80), (.80,32.2,1.35)),
-        (12360, (1.0,36.8,1.80), (.80,32.2,1.35)),
-        (12600, (1.0,36.8,1.80), (.80,32.2,1.35)),
+        (12060, (1.20,36.7,1.85), (.80,32.4,1.00)),
+        (12120, (1.80,37.1,1.95), (.80,32.2,.45)),
+        (12360, (1.80,37.1,1.95), (.80,32.2,.45)),
+        (12600, (1.80,37.1,1.95), (.80,32.2,.45)),
     ]
     for frame, location, target in shots:
         rig.location = location
