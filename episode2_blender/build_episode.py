@@ -24,9 +24,12 @@ FPS = 60
 FRAME_END = 12600
 WIDTH, HEIGHT = 1080, 1920
 CAPTION_POSITIONS = {
-    # The draft storm line crosses the character's legs at frame 5200; use the
-    # open sky above the subject for that cue without changing its wording.
+    # These draft cues cross the character in their current compositions; use
+    # clear sky/ceiling instead, without changing dialogue or timing.
     "We build a little shelter, just until the storm passes.": "top",
+    "Right. Sounds easy.": "top",
+    "Did you hear that?": "top",
+    "Stay here.": "top",
 }
 
 COLLECTIONS = {}
@@ -1101,9 +1104,12 @@ def add_camera_path(camera):
         (7700, (.40,25.5,1.62), (-1.2,30.3,1.05)),
         (8041, (.40,25.5,1.62), (-1.2,30.3,1.05)),
         (8400, (.25,26.1,1.62), (-1.0,30.6,1.05)),
-        (8700, (-.25,28.3,1.62), (-.75,31.0,1.55)),
-        (8701, (-.25,28.3,1.62), (-.75,31.0,1.55)),
-        (9000, (0.0,32.5,1.62), (0,34.5,1.50)),
+        # Hold outside the doorway instead of entering it with the lens. The
+        # preview's old 2:27 waypoint put the door leaf across Steve's face.
+        (8700, (0.0,26.2,1.62), (0,31.7,1.48)),
+        (8701, (0.0,26.2,1.62), (0,31.7,1.48)),
+        (9000, (0.0,28.0,1.62), (0,33.4,1.45)),
+        (9300, (0.0,31.4,1.62), (0,35.3,1.50)),
         (9600, (0.0,32.8,1.62), (0,35.8,1.35)),
         (10500, (0.0,32.8,1.62), (1.25,35.8,.85)),
         (10501, (0.0,32.8,1.62), (1.25,35.0,.85)),
@@ -1116,15 +1122,15 @@ def add_camera_path(camera):
         (11990, (-1.80,32.5,2.20), (1.38,35.2,.55)),
         (12000, (-1.80,32.5,2.20), (1.38,35.2,.55)),
         (12001, (-1.80,32.5,2.20), (1.38,35.2,.55)),
-        # On the outside sound, Steve turns toward the shut front door and
-        # settles at the back of the room. The extra distance keeps the final
-        # cliffhanger legible: show the doorway and Herobrine instead of a wall
-        # close-up with only a cropped shoulder.
+        # On the outside sound, Steve turns toward the shut front door. The
+        # old back-right camera position crowded him into an accidental extreme
+        # close-up at 3:23; swing to the back-left corner and leave the doorway
+        # visible so the final beat reads as a suspenseful two-shot.
         (12020, (-.50,34.6,1.30), (0,31.9,1.5)),
-        (12060, (1.0,36.8,1.80), (.80,31.8,1.35)),
-        (12120, (1.0,36.8,1.80), (.80,31.8,1.35)),
-        (12360, (1.0,36.8,1.80), (.80,31.8,1.35)),
-        (12600, (1.0,36.8,1.80), (.80,31.8,1.35)),
+        (12060, (-.90,36.5,1.85), (.20,32.4,1.30)),
+        (12120, (-1.60,36.8,1.85), (.25,32.4,1.30)),
+        (12360, (-1.60,36.8,1.85), (.25,32.4,1.30)),
+        (12600, (-1.60,36.8,1.85), (.25,32.4,1.30)),
     ]
     for frame, location, target in shots:
         rig.location = location
@@ -1376,8 +1382,8 @@ def configure_render(scene, samples=8):
     scene.camera.data.sensor_fit = "VERTICAL"
 
 
-def assert_character_framed(scene, camera, root, frame, *, margin=.02, extra_objects=()):
-    """Fail the scene build if Herobrine or named props leave the portrait."""
+def assert_character_framed(scene, camera, root, frame, *, margin=.02, extra_objects=(), max_height=None):
+    """Fail if Herobrine or named props leave the portrait or fill it unintentionally."""
     from bpy_extras.object_utils import world_to_camera_view
 
     scene.frame_set(frame)
@@ -1402,6 +1408,12 @@ def assert_character_framed(scene, camera, root, frame, *, margin=.02, extra_obj
         raise RuntimeError(
             f"Herobrine or a named prop is cropped at frame {frame}: normalized camera bounds "
             f"x=[{bounds[0]:.3f},{bounds[2]:.3f}], y=[{bounds[1]:.3f},{bounds[3]:.3f}]"
+        )
+    height = bounds[3] - bounds[1]
+    if max_height is not None and height > max_height:
+        raise RuntimeError(
+            f"Herobrine is framed too tightly at frame {frame}: normalized height={height:.3f}, "
+            f"maximum={max_height:.3f}"
         )
 
 
@@ -1476,6 +1488,10 @@ def build_episode(output_path: Path, samples=8):
     # Protect the exact problem beats from another accidental edge crop.
     for frame in (2581,8041,9361,12450):
         assert_character_framed(scene,camera,hero["root"],frame)
+    # The preview revealed face-filling shots at the doorway and final sound.
+    # Keep the full figure below 90% of frame height at both revised beats.
+    for frame in (8820,12180):
+        assert_character_framed(scene,camera,hero["root"],frame,max_height=.90)
     bed_props = tuple(bpy.data.objects.get(name) for name in (
         "Minecraft bed frame 2", "Minecraft bed mattress 2", "Minecraft bed pillow 2",
     ))
