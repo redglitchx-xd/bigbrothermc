@@ -12,12 +12,14 @@ FRAMES = {
     "forest-transition": 2581,
     "lake-reflection": 3300,
     "storm": 5200,
+    "storm-dialogue": 5580,
     "shelter-build": 6600,
-    "doorway-reaction": 8041,
+    "doorway-reaction": 8820,
     "santa-hat": 9361,
+    "bed-rest": 10860,
     "interior-conversation": 11100,
-    "bed-rest": 11341,
-    "cliffhanger": 12450,
+    "cliffhanger": 12180,
+    "cliffhanger-hold": 12450,
 }
 CHUNK_SIZE = 4000
 MAX_PARTS_PER_STEP = 8

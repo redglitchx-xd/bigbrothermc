@@ -312,12 +312,14 @@ jobs:
           - forest-transition
           - lake-reflection
           - storm
+          - storm-dialogue
           - shelter-build
           - doorway-reaction
           - santa-hat
-          - interior-conversation
           - bed-rest
+          - interior-conversation
           - cliffhanger
+          - cliffhanger-hold
     steps:
       - name: Check out publisher code
         uses: actions/checkout@v4

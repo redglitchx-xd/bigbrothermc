@@ -451,6 +451,7 @@ def create_ground_and_forest(mats):
         (-6,-3), (7,-2), (-8,3), (8,5), (-7,10), (7,11), (-8,18), (9,19),
         (-7,25), (8,27), (-8,32), (8,35), (-6,41), (7,44), (-12,8), (12,10),
         (-12,19), (13,22), (-12,30), (12,32), (-10,40), (11,42), (-4,46), (5,48),
+        (-3.25,29.5), (3.25,29.5),
     ]
     # Uneven branch whorls keep recognizable Minecraft spruce silhouettes
     # without giving every tree the same six horizontal stripes.
@@ -1076,11 +1077,11 @@ def add_camera_path(camera):
     shots = [
         # A modest downward tilt keeps portrait exterior frames grounded instead
         # of leaving a large blank band of sky above the forest path.
-        (1, (0,-4.2,1.62), (0,4.5,.82)),
-        (360, (0,-2.4,1.62), (0,6.2,.82)),
-        (900, (0,.2,1.62), (0,8.0,.82)),
-        (1500, (0,4.6,1.62), (0,11.8,.82)),
-        (1501, (0,4.62,1.62), (0,11.82,.82)),
+        (1, (0,-4.2,1.62), (0,4.5,.35)),
+        (360, (0,-2.4,1.62), (0,6.2,.35)),
+        (900, (0,.2,1.62), (0,8.0,.35)),
+        (1500, (0,4.6,1.62), (0,11.8,.35)),
+        (1501, (0,4.62,1.62), (0,11.82,.35)),
         (1760, (0,5.7,1.62), (-3,14,.55)),
         (2050, (-.35,7.1,1.62), (0,11.4,1.0)),
         (2250, (0,8.4,1.62), (0,12.1,1.0)),
@@ -1096,11 +1097,11 @@ def add_camera_path(camera):
         (4200, (3.6,18.8,1.58), (3.5,20.7,1.52)),
         (4500, (3.4,19.0,1.62), (3.5,20.7,1.52)),
         (4501, (3.4,19.0,1.62), (3.5,20.7,1.52)),
-        (4780, (1.7,20.4,1.68), (0,25.5,1.20)),
-        (5200, (0.0,23.0,1.68), (0,29.5,.95)),
-        (5700, (0.0,26.2,1.68), (0,29.6,1.10)),
-        (6000, (0.0,28.1,1.68), (-1.2,31.0,1.15)),
-        (6001, (0.0,28.1,1.68), (-1.2,31.0,1.15)),
+        (4780, (1.7,20.4,1.68), (0,25.5,1.00)),
+        (5200, (0.0,23.0,1.68), (0,29.5,.35)),
+        (5700, (0.0,26.2,1.68), (0,29.6,.75)),
+        (6000, (0.0,28.1,1.68), (-1.2,31.0,.90)),
+        (6001, (0.0,28.1,1.68), (-1.2,31.0,.90)),
         (6250, (-.25,27.8,1.62), (-1.0,31.0,1.05)),
         (7000, (-.25,27.7,1.62), (-1.0,30.8,.90)),
         (7700, (.40,25.5,1.62), (-1.2,30.3,.90)),
@@ -1125,13 +1126,14 @@ def add_camera_path(camera):
         (12000, (-1.80,32.5,2.20), (1.38,35.2,.55)),
         (12001, (-1.80,32.5,2.20), (1.38,35.2,.55)),
         # On the outside sound, Steve turns toward the shut front door. Move
-        # back to the rear corner, then lower the aim so the full rising figure
-        # and doorway share the frame instead of making a face-filling close-up.
+        # behind the beds toward the room center, then lower the aim so the full
+        # rising figure and doorway share the frame without a bed filling the
+        # foreground or a face-filling close-up.
         (12020, (-.50,34.6,1.30), (0,31.9,1.5)),
-        (12060, (1.20,36.7,1.85), (.80,32.4,1.00)),
-        (12120, (1.80,37.1,1.95), (.80,32.2,.45)),
-        (12360, (1.80,37.1,1.95), (.80,32.2,.45)),
-        (12600, (1.80,37.1,1.95), (.80,32.2,.45)),
+        (12060, (.60,36.7,1.95), (.70,32.4,1.00)),
+        (12120, (0.0,37.1,2.10), (.60,32.2,.45)),
+        (12360, (0.0,37.1,2.10), (.60,32.2,.45)),
+        (12600, (0.0,37.1,2.10), (.60,32.2,.45)),
     ]
     for frame, location, target in shots:
         rig.location = location
@@ -1223,8 +1225,8 @@ def animate_hero(hero):
         (10500,(1.25,35.8,.75),0), (10501,(1.25,35.8,.75),0),
         (10600,(1.25,35.8,.75),0), (11990,(1.25,35.8,.75),0),
         (12000,(1.25,35.8,.75),0), (12001,(1.25,35.8,.75),0),
-        (12120,(1.25,34.2,0),0), (12240,(1.3,33.6,0),0),
-        (12360,(1.2,33.4,0),0), (12600,(1.2,32.4,0),0),
+        (12120,(.40,34.7,0),0), (12240,(.40,33.45,0),0),
+        (12360,(.40,33.35,0),0), (12600,(.40,33.25,0),0),
     ]:
         set_key(root,frame,location=loc,rotation=(0,0,yaw))
     # Repeat grounded block-character gait only over actual travel segments;
@@ -1260,10 +1262,10 @@ def animate_hero(hero):
                          (6001,0),(7000,-.2),(8400,0),(8700,0),(8701,0),(10501,0),(12001,0),(12360,-.25),(12600,0)):
         arms[1].rotation_euler.x=angle
         arms[1].keyframe_insert(data_path="rotation_euler",index=0,frame=frame)
-    # Herobrine settles face-up along the right mattress. The mattress is
-    # extended to a full two-block length; his feet and head stay on it, his
-    # torso rests on the mattress top, and the head pivot lifts just enough to
-    # sit on the pillow rather than sink through it.
+    # Herobrine settles face-up along the right mattress, then gets clear of
+    # it and steps into the aisle before approaching the front door. This keeps
+    # his feet on the floor for the cliffhanger instead of making him appear to
+    # stand on the bed in the tight rear-camera view.
     bed_action = (
         (10400,(0,36.1,0),(0,0,0)),
         (10420,(0,36.1,.02),(-.08,0,.12)),
@@ -1276,9 +1278,12 @@ def animate_hero(hero):
         (11990,(1.25,36.05,.615),(-math.pi/2,0,math.pi)),
         (12000,(1.25,36.05,.615),(-math.pi/2,0,math.pi)),
         (12001,(1.25,36.05,.615),(-math.pi/2,0,math.pi)),
-        (12240,(1.3,34.4,0),(0,0,0)),
-        (12360,(.95,33.6,0),(0,0,0)),
-        (12600,(.8,33.2,0),(0,0,0)),
+        (12060,(1.25,35.45,.40),(-.75,0,math.pi)),
+        (12120,(.40,34.70,0),(0,0,0)),
+        (12180,(.40,33.55,0),(0,0,0)),
+        (12240,(.40,33.45,0),(0,0,0)),
+        (12360,(.40,33.35,0),(0,0,0)),
+        (12600,(.40,33.25,0),(0,0,0)),
     )
     for frame,location,rotation in bed_action:
         set_key(root,frame,location=location,rotation=rotation)
@@ -1286,8 +1291,9 @@ def animate_hero(hero):
         (10400,(0,0,1.5)), (10420,(0,-.02,1.5)), (10440,(0,-.05,1.5)),
         (10460,(0,-.10,1.5)), (10480,(0,-.18,1.5)), (10500,(0,-.245,1.5)),
         (10501,(0,-.245,1.5)), (10600,(0,-.245,1.5)), (11990,(0,-.245,1.5)),
-        (12000,(0,-.245,1.5)), (12001,(0,-.245,1.5)),
-        (12240,(0,0,1.5)), (12360,(0,0,1.5)), (12600,(0,0,1.5)),
+        (12000,(0,-.245,1.5)), (12001,(0,-.245,1.5)), (12060,(0,-.12,1.5)),
+        (12120,(0,0,1.5)), (12180,(0,0,1.5)), (12240,(0,0,1.5)),
+        (12360,(0,0,1.5)), (12600,(0,0,1.5)),
     )
     for frame,location in head_settle:
         head.location = location
@@ -1488,7 +1494,7 @@ def build_episode(output_path: Path, samples=8):
                 f"hide_render={title_card.hide_render}"
             )
     # Protect the exact problem beats from another accidental edge crop.
-    for frame in (2581,8041,9361,12450):
+    for frame in (2581,5200,5580,8041,9361,12450):
         assert_character_framed(scene,camera,hero["root"],frame)
     # The preview revealed face-filling shots at the doorway and final sound.
     # Keep the full figure below 90% of frame height at both revised beats.
