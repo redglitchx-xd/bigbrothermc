@@ -1,0 +1,149 @@
+name: Render and release Episode 02 (sounds + captions)
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'probe = build .blend + 3 test stills; full = render and publish release'
+        required: true
+        default: full
+        type: choice
+        options: [full, probe]
+      shards:
+        description: 'Number of parallel frame-render shards'
+        required: true
+        default: '8'
+      spp:
+        description: 'Cycles samples per pixel'
+        required: true
+        default: '2'
+      w:
+        description: 'Frame width (9:16)'
+        required: true
+        default: '270'
+      h:
+        description: 'Frame height (9:16)'
+        required: true
+        default: '480'
+permissions:
+  contents: write
+concurrency:
+  group: episode02-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  W: ${{ inputs.w || '270' }}
+  H: ${{ inputs.h || '480' }}
+  SPP: ${{ inputs.spp || '2' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq blender
+          blender --version | head -3
+      - name: Assemble scene and timeline
+        working-directory: episode02
+        run: blender --background --python assemble_scene.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blend
+          path: |
+            episode02/BIGBROTHERMC_Episode_02.blend
+            episode02/timeline.json
+          retention-days: 2
+      - name: Probe test stills
+        if: inputs.mode == 'probe'
+        working-directory: episode02
+        run: blender --background --python render_test.py -- 421,2131,8800
+      - uses: actions/upload-artifact@v4
+        if: inputs.mode == 'probe'
+        with:
+          name: probe-stills
+          path: episode02/renders/test/*.png
+          retention-days: 2
+
+  render:
+    if: inputs.mode == 'full'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: blend
+          path: episode02
+      - name: Install Blender
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq blender
+      - name: Render shard ${{ matrix.shard }}
+        working-directory: episode02
+        run: |
+          TOTAL=6840
+          SHARDS=${{ inputs.shards || '8' }}
+          SIZE=$(( (TOTAL + SHARDS - 1) / SHARDS ))
+          START=$(( (${{ matrix.shard }} - 1) * SIZE + 1 ))
+          END=$(( START + SIZE - 1 ))
+          if [ "$END" -gt "$TOTAL" ]; then END=$TOTAL; fi
+          echo "Shard ${{ matrix.shard }}: frames $START..$END at ${W}x${H} SPP=${SPP}"
+          blender --background --python render_range.py -- "$START" "$END"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-shard-${{ matrix.shard }}
+          path: episode02/renders/low/f*.png
+          retention-days: 2
+
+  publish:
+    if: inputs.mode == 'full'
+    needs: render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python3 -m pip install --quiet numpy pillow imageio-ffmpeg
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-shard-*
+          merge-multiple: true
+          path: episode02/renders/low
+      - name: Verify frame count
+        run: |
+          N=$(find episode02/renders/low -name 'f*.png' | wc -l)
+          echo "Frames: $N"
+          test "$N" -eq 6840
+      - name: Build captions, SFX and burn-in MP4
+        working-directory: episode02
+        run: |
+          python3 make_captions.py
+          python3 sfx02.py
+          python3 encode_preview.py
+          python3 verify.py
+          ls -lh BIGBROTHERMC_Episode_02_${W}x${H}_60fps_sounds_captions.mp4
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "episode-02-sounds-captions-${GITHUB_RUN_ID}" \
+            --target "$GITHUB_SHA" \
+            --title "I'm Not Scared of the Dark · Episode 02 · sounds + captions (voices by creator)" \
+            --notes 'Episode 02 rendered from the aligned Episode 1 winter lighting and textures. H.264 9:16, 60 fps, AAC environmental SFX and burned-in Episode 1-style captions. No dialogue voices — creator-supplied voice slots remain open in timeline.json.' \
+            "episode02/BIGBROTHERMC_Episode_02_${W}x${H}_60fps_sounds_captions.mp4" \
+            episode02/mix_episode02.m4a \
+            episode02/captions/captions.json
