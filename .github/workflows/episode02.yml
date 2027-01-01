@@ -1,6 +1,12 @@
 name: Render and release episode 02
 on:
   workflow_dispatch:
+    inputs:
+      shard_run_id:
+        description: 'Reuse shard artifacts from a previous run instead of re-rendering'
+        required: false
+        default: ''
+        type: string
   push:
     branches: [main, "arena/**"]
     paths:
@@ -48,7 +54,7 @@ jobs:
       - run: node --check episode02/scene2.js && node --check episode02/render_ep02.cjs
       - run: MODE=test FFMPEG=ffmpeg node episode02/render_ep02.cjs
   render:
-    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || contains(github.event.head_commit.message || '', '[render-ep02]')
+    if: (github.event_name == 'workflow_dispatch' && inputs.shard_run_id == '') || github.ref == 'refs/heads/main' || contains(github.event.head_commit.message || '', '[render-ep02]')
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     strategy:
@@ -81,7 +87,7 @@ jobs:
           retention-days: 7
   assemble:
     needs: render
-    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || contains(github.event.head_commit.message || '', '[render-ep02]')
+    if: always() && (needs.render.result == 'success' || needs.render.result == 'skipped') && (github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || contains(github.event.head_commit.message || '', '[render-ep02]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -99,6 +105,8 @@ jobs:
           pattern: episode-02-part-*
           path: parts
           merge-multiple: true
+          run-id: ${{ inputs.shard_run_id || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Join shards and mux the SFX master
         run: |
           ls -la parts/

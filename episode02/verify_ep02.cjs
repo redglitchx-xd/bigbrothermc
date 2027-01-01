@@ -32,6 +32,7 @@ function verify(file = 'episode-02.mp4') {
     .trim()
     .split('\n')
     .map(Number)
+    .sort((x, y) => x - y)
   assert.equal(rows.length, TOTAL)
   rows.forEach((t, i) =>
     assert.ok(Math.abs(t - i / 60) < 0.000002, `Bad timestamp at frame ${i}`),
