@@ -4,7 +4,7 @@ import sys
 import time
 import bpy
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
 bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, "BIGBROTHERMC_Episode_02.blend"))
 sc = bpy.context.scene
 spp = int(os.environ.get("SPP", "4"))

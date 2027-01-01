@@ -8,7 +8,7 @@ import sys
 import time
 import bpy
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
 args = sys.argv[sys.argv.index("--") + 1:]
 start, end = int(args[0]), int(args[1])
 W, H, SPP = int(os.environ.get("W", "270")), int(os.environ.get("H", "480")), int(os.environ.get("SPP", "2"))

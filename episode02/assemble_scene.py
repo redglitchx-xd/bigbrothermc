@@ -4,8 +4,13 @@ snow, corruption reflection cue, keyframed animation, render settings, and the .
 Usage:  python assemble_scene.py
 Writes: BIGBROTHERMC_Episode_02.blend, timeline.json
 """
-import bpy, math, json, os, random
+import bpy, math, json, os, random, sys
 from mathutils import Vector
+# Blender --python mode does not put the script's directory on sys.path; add it so
+# `import build_scene` works when assembling from the command line / CI.
+_HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
 import build_scene as bs
 from build_scene import (F, FPS, END_F, END_T, DIG, DIRS, SHOTS, DIALOGUE, TIMELINE_OUT, BLEND_OUT,
                          seg_pos, smooth, key, linearize, empty, mesh_object, box_quads, coll, put,
