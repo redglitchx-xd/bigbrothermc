@@ -53,10 +53,13 @@ jobs:
       - name: Assemble scene and timeline
         working-directory: episode02
         run: |
-          blender --background --python-exit-code 1 --python assemble_scene.py 2>&1 | tee /tmp/assemble.log || {
-            grep -E -A 4 -i 'traceback|error|exception' /tmp/assemble.log | tail -n 20 | sed 's/^/::error::/' || true
-            exit 1
-          }
+          set -o pipefail
+          blender --version | head -3
+          blender --background --python-exit-code 1 --python assemble_scene.py 2>&1 | tee /tmp/assemble.log || true
+          echo "---- assemble log tail ----"
+          tail -n 50 /tmp/assemble.log
+          grep -n -i -E 'traceback|error|exception|assert' /tmp/assemble.log | tail -n 15 | sed 's/^/::error::/' || true
+          test -f BIGBROTHERMC_Episode_02.blend || { echo "::error::BIGBROTHERMC_Episode_02.blend was not produced"; exit 1; }
           ls -lh BIGBROTHERMC_Episode_02.blend timeline.json
       - uses: actions/upload-artifact@v4
         with:
@@ -110,7 +113,12 @@ jobs:
           END=$(( START + SIZE - 1 ))
           if [ "$END" -gt "$TOTAL" ]; then END=$TOTAL; fi
           echo "Shard ${{ matrix.shard }}: frames $START..$END at ${W}x${H} SPP=${SPP}"
-          blender --background --python render_range.py -- "$START" "$END"
+          set -o pipefail
+          blender --background --python-exit-code 1 --python render_range.py -- "$START" "$END" 2>&1 | tee /tmp/shard.log || true
+          tail -n 20 /tmp/shard.log
+          grep -n -i -E 'traceback|error|exception|assert' /tmp/shard.log | tail -n 10 | sed 's/^/::error::/' || true
+          test -d renders/low || { echo "::error::no frames rendered"; exit 1; }
+          ls renders/low | wc -l
       - uses: actions/upload-artifact@v4
         with:
           name: frames-shard-${{ matrix.shard }}
