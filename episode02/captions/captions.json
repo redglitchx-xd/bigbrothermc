@@ -1,0 +1,102 @@
+[
+  {
+    "id": "D01",
+    "speaker": "HEROBRINE",
+    "start_s": 1.0,
+    "end_s": 9.5,
+    "text": "Look up at the treetops. The snow is picking up, and those clouds are coming in fast. We should head back before this turns into a storm.",
+    "png": "/home/user/bigbrothermc/episode02/captions/D01.png",
+    "width": 223,
+    "height": 140
+  },
+  {
+    "id": "D02",
+    "speaker": "STEVE",
+    "start_s": 10.5,
+    "end_s": 14.5,
+    "text": "It's just a little snow, relax. I'm not scared of the dark.",
+    "png": "/home/user/bigbrothermc/episode02/captions/D02.png",
+    "width": 223,
+    "height": 62
+  },
+  {
+    "id": "D03",
+    "speaker": "HEROBRINE",
+    "start_s": 17.5,
+    "end_s": 21.0,
+    "text": "Fine. Let's warm up by the fire first. Then you can look at the lake.",
+    "png": "/home/user/bigbrothermc/episode02/captions/D03.png",
+    "width": 223,
+    "height": 62
+  },
+  {
+    "id": "D04",
+    "speaker": "STEVE",
+    "start_s": 30.5,
+    "end_s": 34.0,
+    "text": "Herobrine! Come here, quick. Did you see that in the ice?",
+    "png": "/home/user/bigbrothermc/episode02/captions/D04.png",
+    "width": 223,
+    "height": 62
+  },
+  {
+    "id": "D05",
+    "speaker": "HEROBRINE",
+    "start_s": 35.5,
+    "end_s": 38.0,
+    "text": "See what? I'm right here, little brother. Take a breath.",
+    "png": "/home/user/bigbrothermc/episode02/captions/D05.png",
+    "width": 223,
+    "height": 62
+  },
+  {
+    "id": "D06",
+    "speaker": "STEVE",
+    "start_s": 39.0,
+    "end_s": 42.0,
+    "text": "My reflection didn't move right. Just for a second.",
+    "png": "/home/user/bigbrothermc/episode02/captions/D06.png",
+    "width": 223,
+    "height": 62
+  },
+  {
+    "id": "D07",
+    "speaker": "HEROBRINE",
+    "start_s": 43.5,
+    "end_s": 52.0,
+    "text": "It's probably the light on the ice. We can't go back through the forest in this. There's a hill past the trees. We'll dig in, and you stay close to me.",
+    "png": "/home/user/bigbrothermc/episode02/captions/D07.png",
+    "width": 223,
+    "height": 140
+  },
+  {
+    "id": "D08",
+    "speaker": "STEVE",
+    "start_s": 90.0,
+    "end_s": 94.5,
+    "text": "I was scared back there. At the lake, I really was.",
+    "png": "/home/user/bigbrothermc/episode02/captions/D08.png",
+    "width": 223,
+    "height": 62
+  },
+  {
+    "id": "D09",
+    "speaker": "HEROBRINE",
+    "start_s": 96.0,
+    "end_s": 103.0,
+    "text": "I know. It's okay to be scared. I'm here for you, little brother. Now get some sleep.",
+    "png": "/home/user/bigbrothermc/episode02/captions/D09.png",
+    "width": 223,
+    "height": 81
+  },
+  {
+    "id": "D10",
+    "speaker": "STEVE",
+    "start_s": 103.5,
+    "end_s": 105.0,
+    "text": "Night, Herobrine.",
+    "png": "/home/user/bigbrothermc/episode02/captions/D10.png",
+    "width": 223,
+    "height": 23
+  }
+]
