@@ -52,7 +52,12 @@ jobs:
           blender --version | head -3
       - name: Assemble scene and timeline
         working-directory: episode02
-        run: blender --background --python assemble_scene.py
+        run: |
+          blender --background --python-exit-code 1 --python assemble_scene.py 2>&1 | tee /tmp/assemble.log || {
+            grep -E -A 4 -i 'traceback|error|exception' /tmp/assemble.log | tail -n 20 | sed 's/^/::error::/' || true
+            exit 1
+          }
+          ls -lh BIGBROTHERMC_Episode_02.blend timeline.json
       - uses: actions/upload-artifact@v4
         with:
           name: blend
@@ -63,7 +68,12 @@ jobs:
       - name: Probe test stills
         if: inputs.mode == 'probe' || contains(github.event.head_commit.message, '[ep02-probe]')
         working-directory: episode02
-        run: blender --background --python render_test.py -- 421,2131,8800
+        run: |
+          blender --background --python-exit-code 1 --python render_test.py -- 421,2131,5400 2>&1 | tee /tmp/probe.log || {
+            grep -E -A 4 -i 'traceback|error|exception' /tmp/probe.log | tail -n 20 | sed 's/^/::error::/' || true
+            exit 1
+          }
+          ls -lh renders/test/*.png
       - uses: actions/upload-artifact@v4
         if: inputs.mode == 'probe' || contains(github.event.head_commit.message, '[ep02-probe]')
         with:

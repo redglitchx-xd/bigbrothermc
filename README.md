@@ -2,6 +2,17 @@
 
 A one-minute 9:16 Three.js short for TikTok. Prior cuts remain available in GitHub Releases. The browser renders a live WebGL 2 scene, not a video element. The idle player shows a separate posed view of the same rigs, channel and forest; Play starts Steve's POV at frame 0. The final shot switches to an external camera.
 
+## Episode 02 · I'm Not Scared of the Dark (sounds + captions)
+
+`episode02/` continues the series in the same 9:16 winter look as Episode 1, with **voices intentionally omitted** — the creator supplies dialogue audio, so this cut contains only environmental sounds and captions.
+
+- **Lighting parity:** `assemble_scene.py` starts from Episode 1's winter-twilight values (`scene.js` / `twilight.js`): valley-mist fill `0xd6c8db`, warm ambient `0xffcfbb` at 0.24, key sun `0xffbf86` at `3.95 - 0.01*t` from the same direction in Blender Z-up coordinates. The storm (42 s) and night (86 s) beats dim that same palette rather than switching themes, and warm campfire/torch/furnace lights carry the shelter scenes.
+- **Texture parity:** every shared PNG in `episode02/textures/` is byte-identical to `textures/` (Steve and Herobrine skins, snowy ground, grass_block_snow, spruce, cobblestone, stone, ice, snow, campfire, iron pickaxe, torch, snowman). Extra textures use the same supplied asset packs for the shelter props (bed, furnace, crafting table, door, lantern, gravel, packed ice).
+- **Captions:** `captions/captions.json` plus `captions/D01.png`–`D10.png` are built by `python3 make_captions.py` from `textures/ascii.png` with Episode 1's 8×8 glyph atlas, 120 px wrap measure, `#150e12` outline, white Steve / `#9af9ff` Herobrine colours, and 82.9% frame width. Caption timing matches `timeline.json` (10 cues over 114 s), with no overlapping lines.
+- **Sounds:** `python3 sfx02.py` builds a 114 s, 44.1 kHz stereo SFX-only master (`sfx_episode02.wav`) plus compact `mix_episode02.m4a` / `mix_episode02.mp3` using a fixed seed: wind and snowfall, snow/wood footsteps, campfire crackle, frozen-lake creaks, 29 pickaxe contacts timed to the dig schedule, door creak/latch, furnace hum, thunder and the unexplained doorway noise. No music, no dialogue tracks. `sfx_log.json` lists every cue.
+- **Review and final burn:** `captions_sfx_reference.mp4` is a lightweight 270×480 slate with the exact captions and SFX so the timing and mix can be checked before voices are added. Once the Blender 3D frames are rendered (`render_low.py`), `FRAMES=renders/low python3 encode_preview.py` burns the same captions and SFX into the finished 60 fps video. `python3 verify.py` checks caption timing/tiles, audio duration/content and the absence of voice files.
+- **Dialogue slots:** `timeline.json` keeps all 10 lines with `"audio": null`; add your own voice files to those time windows to complete the episode.
+
 ## Play
 
 Use Node 22 and run `npm ci` then `npm start`. Open `http://localhost:8080/` in a WebGL 2 browser. The player uses the soundtrack clock to seek the 60 Hz timeline, so a slower GPU can skip preview frames without delaying dialogue. Use Space or Play/Pause, drag the timeline, or use Restart, Mute, CC and Fullscreen. Captions and sound are always included in the export.
