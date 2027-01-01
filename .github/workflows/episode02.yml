@@ -1,5 +1,7 @@
 name: Render and release Episode 02 (sounds + captions)
 on:
+  push:
+    branches: ["arena/**"]
   workflow_dispatch:
     inputs:
       mode:
@@ -59,18 +61,18 @@ jobs:
             episode02/timeline.json
           retention-days: 2
       - name: Probe test stills
-        if: inputs.mode == 'probe'
+        if: inputs.mode == 'probe' || contains(github.event.head_commit.message, '[ep02-probe]')
         working-directory: episode02
         run: blender --background --python render_test.py -- 421,2131,8800
       - uses: actions/upload-artifact@v4
-        if: inputs.mode == 'probe'
+        if: inputs.mode == 'probe' || contains(github.event.head_commit.message, '[ep02-probe]')
         with:
           name: probe-stills
           path: episode02/renders/test/*.png
           retention-days: 2
 
   render:
-    if: inputs.mode == 'full'
+    if: inputs.mode == 'full' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[render-ep02]'))
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 340
@@ -106,7 +108,7 @@ jobs:
           retention-days: 2
 
   publish:
-    if: inputs.mode == 'full'
+    if: inputs.mode == 'full' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[render-ep02]'))
     needs: render
     runs-on: ubuntu-24.04
     timeout-minutes: 60
