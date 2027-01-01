@@ -157,3 +157,5 @@ main().catch((e) => {
   console.error(e)
   process.exitCode = 1
 })
+
+// Full renders run in four parallel CI shards - see .github/workflows/episode02.yml
