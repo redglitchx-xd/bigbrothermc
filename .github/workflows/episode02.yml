@@ -1,0 +1,126 @@
+name: Render and release episode 02
+on:
+  workflow_dispatch:
+    inputs:
+      shard_run_id:
+        description: 'Reuse shard artifacts from a previous run instead of re-rendering'
+        required: false
+        default: ''
+        type: string
+  push:
+    branches: [main, "arena/**"]
+    paths:
+      - episode02.html
+      - episode02/scene2.js
+      - episode02/walk2.js
+      - episode02/twilight2.js
+      - episode02/render_ep02.cjs
+      - episode02/verify_ep02.cjs
+      - episode02/mix_episode02.m4a
+      - episode02/captions/**
+      - episode02/textures/**
+      - scene.js
+      - twilight.js
+      - winter.js
+      - effects.js
+      - walk.js
+      - models.js
+      - reflection.js
+      - captions.js
+      - textures/**
+      - package.json
+      - package-lock.json
+      - .github/workflows/episode02.yml
+permissions:
+  contents: write
+concurrency:
+  group: episode02-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  probe:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message || '', '[ep02-probe]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libnss3
+      - run: npm ci
+      - run: node --check episode02/scene2.js && node --check episode02/render_ep02.cjs
+      - run: MODE=test FFMPEG=ffmpeg node episode02/render_ep02.cjs
+  render:
+    if: (github.event_name == 'workflow_dispatch' && inputs.shard_run_id == '') || github.ref == 'refs/heads/main' || contains(github.event.head_commit.message || '', '[render-ep02]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { label: 0, start: 0, end: 2249 }
+          - { label: 1, start: 2250, end: 4499 }
+          - { label: 2, start: 4500, end: 6749 }
+          - { label: 3, start: 6750, end: 8999 }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libnss3
+      - run: npm ci
+      - name: Scene, seek and caption self-test
+        run: MODE=test FFMPEG=ffmpeg node episode02/render_ep02.cjs
+      - name: Render shard ${{ matrix.label }} (frames ${{ matrix.start }}-${{ matrix.end }})
+        run: MODE=shard START=${{ matrix.start }} END=${{ matrix.end }} WIDTH=1080 FFMPEG=ffmpeg THREADS=2 node episode02/render_ep02.cjs
+      - run: mv episode-02-part.mp4 episode-02-part-${{ matrix.label }}.mp4 && ls -la episode-02-part-${{ matrix.label }}.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: episode-02-part-${{ matrix.label }}
+          path: episode-02-part-${{ matrix.label }}.mp4
+          retention-days: 7
+  assemble:
+    needs: render
+    if: always() && (needs.render.result == 'success' || needs.render.result == 'skipped') && (github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || contains(github.event.head_commit.message || '', '[render-ep02]'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: episode-02-part-*
+          path: parts
+          merge-multiple: true
+          run-id: ${{ inputs.shard_run_id || github.run_id }}
+          github-token: ${{ github.token }}
+      - name: Join shards and mux the SFX master
+        run: |
+          ls -la parts/
+          for i in 0 1 2 3; do echo "file '$PWD/parts/episode-02-part-$i.mp4'"; done > parts.txt
+          ffmpeg -y -v error -f concat -safe 0 -i parts.txt -c copy episode-02-video.mp4
+          ffmpeg -y -v error -i episode-02-video.mp4 -i episode02/mix_episode02.m4a -c:v copy -c:a copy -movflags +faststart episode-02.mp4
+          ffprobe -v error -show_format -show_streams episode-02.mp4
+      - name: Verify the joined master
+        run: FFPROBE=ffprobe node episode02/verify_ep02.cjs episode-02.mp4
+      - name: Publish verified MP4
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "episode-02-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --target "$GITHUB_SHA" --title 'Episode 02 · I'\''m Not Scared of the Dark · sounds + captions · 1080×1920 60 fps' \
+            --notes '150 seconds of Three.js animation in the Episode 1 engine. H.264, AAC, 9,000 frames. Sound effects and captions only — dialogue audio intentionally omitted for creator-supplied voices (see episode02/timeline.json).' \
+            episode-02.mp4 episode-02.json

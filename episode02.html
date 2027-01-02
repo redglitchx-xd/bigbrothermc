@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Episode 02 · I'm Not Scared of the Dark · BigBrotherMC</title>
+    <link rel="icon" href="textures/grass_block_side.png" />
+    <script type="importmap">
+      { "imports": { "three": "./node_modules/three/build/three.module.js" } }
+    </script>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: #141615;
+        color: #f7f5ee;
+        font: 16px system-ui, sans-serif;
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+      }
+      .frame {
+        position: relative;
+        height: min(100vh, 177.78vw);
+        aspect-ratio: 9 / 16;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        image-rendering: pixelated;
+      }
+      /* Caption placement identical to Episode 1 (style.css). */
+      #caption {
+        position: absolute;
+        width: 82.895%;
+        left: 6.58%;
+        bottom: 25.5%;
+        pointer-events: none;
+      }
+      #caption canvas { height: auto; }
+      #fade {
+        position: absolute;
+        inset: 0;
+        background: #000;
+        opacity: 0;
+        pointer-events: none;
+      }
+      #loading {
+        position: absolute;
+        inset: 48% 0 auto;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <canvas aria-label="BigBrotherMC Episode 02 in WebGL"></canvas>
+      <div id="caption"></div>
+      <div id="fade"></div>
+      <div id="loading">Building world…</div>
+    </div>
+    <script type="module">
+      await import('./episode02/scene2.js')
+      document.querySelector('#loading').hidden = true
+      window.draw(0)
+    </script>
+  </body>
+</html>

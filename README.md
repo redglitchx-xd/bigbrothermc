@@ -2,6 +2,15 @@
 
 A one-minute 9:16 Three.js short for TikTok. Prior cuts remain available in GitHub Releases. The browser renders a live WebGL 2 scene, not a video element. The idle player shows a separate posed view of the same rigs, channel and forest; Play starts Steve's POV at frame 0. The final shot switches to an external camera.
 
+## Episode 02 · I'm Not Scared of the Dark (sounds + captions)
+
+Episode 02 is rendered by the same Three.js engine as Episode 1 — `episode02/scene2.js` reuses Ep1's terrain, character rigs (`models.js`), gait/track system (`walk2.js`), twilight shader and caption atlas, extended with storm/night lighting beats and a diggable shelter hill. Open `episode02.html` in a WebGL 2 browser to play it live, or render it offline exactly like Episode 1:
+
+- **Offline render:** `MODE=full FFmpeg=ffmpeg node episode02/render_ep02.cjs` draws all 6,840 frames (114 s at 60 fps) at 1080×1920 in headless Chromium and pipes PNGs to FFmpeg (H.264 CRF 15), muxing the AAC SFX master. `MODE=test` runs seek-determinism and caption asserts; `MODE=shard START=… END=…` renders a frame range to `episode-02-part.mp4` for parallel rendering. `node episode02/verify_ep02.cjs` checks H.264/AAC, 1080×1920, 60 fps, 6,840 frames and every frame's PTS.
+- **GitHub:** `.github/workflows/episode02.yml` renders four frame-range shards in parallel (`[render-ep02]` in a commit message, manual dispatch, or a push to `main`), joins them, muxes `episode02/mix_episode02.m4a`, verifies the result and publishes `episode-02.mp4` + `episode-02.json` to a new GitHub Release. `[ep02-probe]` runs only the `MODE=test` self-test.
+- **Dialogue:** voices are **intentionally omitted** — the creator supplies dialogue audio. `episode02/timeline.json` keeps all 10 lines with `"audio": null`; the finished cut carries only environmental sounds (wind, footsteps, campfire, lake ice, 29 timed pickaxe hits, door, thunder, the doorway knock) and burnt-in captions. `python3 episode02/sfx02.py` rebuilds the 114 s stereo SFX master (`mix_episode02.m4a`); `sfx_log.json` lists every cue. Captions use Ep1's 8×8 glyph atlas (`textures/ascii.png`): white Steve / cyan Herobrine, same placement and sizing as Episode 1.
+- **Lighting/textures:** identical Ep1 palette (valley-mist fog `0xd6c8db`, warm ambient `0xffcfbb` @ 0.24, sun `0xffbf86` at `3.95 − 0.01·t`) dimmed by the storm (42 s) and night (86 s) beats in `twilight2.js`; every texture is from the supplied packs in `textures/` and `episode02/textures/` — nothing is authored or replaced.
+
 ## Play
 
 Use Node 22 and run `npm ci` then `npm start`. Open `http://localhost:8080/` in a WebGL 2 browser. The player uses the soundtrack clock to seek the 60 Hz timeline, so a slower GPU can skip preview frames without delaying dialogue. Use Space or Play/Pause, drag the timeline, or use Restart, Mute, CC and Fullscreen. Captions and sound are always included in the export.

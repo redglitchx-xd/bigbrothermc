@@ -1,0 +1,447 @@
+[
+  {
+    "start_s": 1.0,
+    "file": "step1.ogg",
+    "gain": 0.3
+  },
+  {
+    "start_s": 1.9,
+    "file": "step2.ogg",
+    "gain": 0.3
+  },
+  {
+    "start_s": 2.4,
+    "file": "lavapop.ogg",
+    "gain": 0.3
+  },
+  {
+    "start_s": 2.7,
+    "file": "step3.ogg",
+    "gain": 0.3
+  },
+  {
+    "start_s": 3.1,
+    "file": "crackle2.ogg",
+    "gain": 0.3
+  },
+  {
+    "start_s": 3.6,
+    "file": "step1.ogg",
+    "gain": 0.3
+  },
+  {
+    "start_s": 5.2,
+    "file": "step2.ogg",
+    "gain": 0.3
+  },
+  {
+    "start_s": 6.7,
+    "file": "lavapop.ogg",
+    "gain": 0.35
+  },
+  {
+    "start_s": 7.8,
+    "file": "step3.ogg",
+    "gain": 0.3
+  },
+  {
+    "start_s": 7.9,
+    "file": "crackle3.ogg",
+    "gain": 0.3
+  },
+  {
+    "start_s": 10.4,
+    "file": "crackle2.ogg",
+    "gain": 0.25
+  },
+  {
+    "start_s": 11.2,
+    "file": "lavapop.ogg",
+    "gain": 0.3
+  },
+  {
+    "start_s": 14.8,
+    "file": "lavapop.ogg",
+    "gain": 0.25
+  },
+  {
+    "start_s": 16.6,
+    "file": "snow1.ogg",
+    "gain": 0.45
+  },
+  {
+    "start_s": 17.12,
+    "file": "snow2.ogg",
+    "gain": 0.45
+  },
+  {
+    "start_s": 17.64,
+    "file": "snow3.ogg",
+    "gain": 0.45
+  },
+  {
+    "start_s": 18.16,
+    "file": "snow4.ogg",
+    "gain": 0.45
+  },
+  {
+    "start_s": 18.68,
+    "file": "snow1.ogg",
+    "gain": 0.45
+  },
+  {
+    "start_s": 19.2,
+    "file": "snow2.ogg",
+    "gain": 0.45
+  },
+  {
+    "start_s": 19.72,
+    "file": "snow3.ogg",
+    "gain": 0.45
+  },
+  {
+    "start_s": 20.24,
+    "file": "snow4.ogg",
+    "gain": 0.45
+  },
+  {
+    "start_s": 20.76,
+    "file": "snow1.ogg",
+    "gain": 0.45
+  },
+  {
+    "start_s": 21.28,
+    "file": "snow2.ogg",
+    "gain": 0.45
+  },
+  {
+    "start_s": 21.8,
+    "file": "snow3.ogg",
+    "gain": 0.45
+  },
+  {
+    "start_s": 22.32,
+    "file": "snow4.ogg",
+    "gain": 0.45
+  },
+  {
+    "start_s": 22.84,
+    "file": "snow1.ogg",
+    "gain": 0.45
+  },
+  {
+    "start_s": 23.36,
+    "file": "snow2.ogg",
+    "gain": 0.45
+  },
+  {
+    "start_s": 23.88,
+    "file": "snow3.ogg",
+    "gain": 0.45
+  },
+  {
+    "start_s": 24.4,
+    "file": "snow4.ogg",
+    "gain": 0.45
+  },
+  {
+    "start_s": 24.92,
+    "file": "snow1.ogg",
+    "gain": 0.45
+  },
+  {
+    "start_s": 25.44,
+    "file": "snow2.ogg",
+    "gain": 0.45
+  },
+  {
+    "start_s": 25.96,
+    "file": "snow3.ogg",
+    "gain": 0.45
+  },
+  {
+    "start_s": 26.48,
+    "file": "snow4.ogg",
+    "gain": 0.45
+  },
+  {
+    "start_s": 27.0,
+    "file": "snow1.ogg",
+    "gain": 0.45
+  },
+  {
+    "start_s": 27.52,
+    "file": "snow2.ogg",
+    "gain": 0.45
+  },
+  {
+    "start_s": 28.04,
+    "file": "snow3.ogg",
+    "gain": 0.45
+  },
+  {
+    "start_s": 31.55,
+    "file": "glass1.ogg",
+    "gain": 0.85
+  },
+  {
+    "start_s": 31.62,
+    "file": "break1.ogg",
+    "gain": 0.5
+  },
+  {
+    "start_s": 34.35,
+    "file": "glass3.ogg",
+    "gain": 0.85
+  },
+  {
+    "start_s": 34.42,
+    "file": "break1.ogg",
+    "gain": 0.5
+  },
+  {
+    "start_s": 36.0,
+    "file": "step1.ogg",
+    "gain": 0.4
+  },
+  {
+    "start_s": 37.2,
+    "file": "step2.ogg",
+    "gain": 0.4
+  },
+  {
+    "start_s": 46.2,
+    "file": "step1.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 46.64,
+    "file": "step2.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 47.08,
+    "file": "step3.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 47.52,
+    "file": "step1.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 47.96,
+    "file": "step2.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 48.4,
+    "file": "step3.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 48.84,
+    "file": "step1.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 49.28,
+    "file": "step2.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 49.72,
+    "file": "step3.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 50.0,
+    "file": "thunder1.ogg",
+    "gain": 0.9
+  },
+  {
+    "start_s": 50.16,
+    "file": "step1.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 50.6,
+    "file": "step2.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 51.04,
+    "file": "step3.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 51.48,
+    "file": "step1.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 51.92,
+    "file": "step2.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 52.36,
+    "file": "step3.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 52.8,
+    "file": "step1.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 53.24,
+    "file": "step2.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 53.68,
+    "file": "step3.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 54.12,
+    "file": "step1.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 54.56,
+    "file": "step2.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 55.0,
+    "file": "step3.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 55.44,
+    "file": "step1.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 55.88,
+    "file": "step2.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 56.32,
+    "file": "step3.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 56.76,
+    "file": "step1.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 57.2,
+    "file": "step2.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 57.55,
+    "file": "thunder2.ogg",
+    "gain": 0.8
+  },
+  {
+    "start_s": 57.64,
+    "file": "step3.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 58.08,
+    "file": "step1.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 58.52,
+    "file": "step2.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 58.96,
+    "file": "step3.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 59.4,
+    "file": "step1.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 60.3,
+    "file": "open.ogg",
+    "gain": 0.85
+  },
+  {
+    "start_s": 62.65,
+    "file": "thunder3.ogg",
+    "gain": 1.0
+  },
+  {
+    "start_s": 63.35,
+    "file": "close2.ogg",
+    "gain": 0.95
+  },
+  {
+    "start_s": 63.8,
+    "file": "step2.ogg",
+    "gain": 0.22
+  },
+  {
+    "start_s": 64.6,
+    "file": "step1.ogg",
+    "gain": 0.22
+  },
+  {
+    "start_s": 65.5,
+    "file": "step3.ogg",
+    "gain": 0.2
+  },
+  {
+    "start_s": 95.75,
+    "file": "place1.ogg",
+    "gain": 0.55
+  },
+  {
+    "start_s": 102.15,
+    "file": "add_candle1.ogg",
+    "gain": 0.6
+  },
+  {
+    "start_s": 115.05,
+    "file": "eat1.ogg",
+    "gain": 0.75
+  },
+  {
+    "start_s": 116.25,
+    "file": "eat2.ogg",
+    "gain": 0.7
+  },
+  {
+    "start_s": 118.55,
+    "file": "burp.ogg",
+    "gain": 0.6
+  },
+  {
+    "start_s": 130.65,
+    "file": "thunder2.ogg",
+    "gain": 0.5
+  },
+  {
+    "start_s": 137.25,
+    "file": "thunder1.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 139.3,
+    "file": "click.ogg",
+    "gain": 0.3
+  }
+]
