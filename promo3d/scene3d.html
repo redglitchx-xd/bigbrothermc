@@ -36,7 +36,6 @@ const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 22
 
 // ---- lights: warm sunset key + orange rim + lantern/campfire points ----
 scene.add(new THREE.HemisphereLight(0x8fb4ff, 0x55702e, 0.45))
-scene.add(new THREE.AmbientLight(0xffe0b8, 0.12))
 const sun = new THREE.DirectionalLight(0xffe3b0, 1.5)
 sun.position.set(6, 10, 8)
 sun.castShadow = true
@@ -46,9 +45,6 @@ sun.shadow.camera.top = 12; sun.shadow.camera.bottom = -6
 sun.shadow.camera.far = 45
 sun.shadow.bias = -0.0004
 scene.add(sun)
-const rim = new THREE.DirectionalLight(0xff9a55, 0.85)
-rim.position.set(-6, 5, -9)
-scene.add(rim)
 
 const mgr = new THREE.LoadingManager()
 const tl = new THREE.TextureLoader(mgr)
@@ -120,9 +116,6 @@ function glowSprite(color, scale, opacity) {
   return s
 }
 {
-  const halo = glowSprite(0xffab52, 14, 0.5); halo.position.set(-9, 5.2, -29)
-  halo.material.fog = false
-  scene.add(halo)
 }
 // dusk clouds
 {
@@ -254,19 +247,16 @@ const ironMat = new THREE.MeshLambertMaterial({ color: 0x3a3a40 })
 function lampPost(x, z, withLight, kind) {
   const g = new THREE.Group()
   const gy = groundH(x, z)
-  const post = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.1, 0.18), planksMat)
-  post.position.y = 1.05; post.castShadow = true; g.add(post)
-  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.14, 0.14), planksMat)
-  arm.position.set(0.22, 2.02, 0); arm.castShadow = true; g.add(arm)
+  const post = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.6, 0.22), planksMat)
+  post.position.y = 1.3; post.castShadow = true; g.add(post)
   const headMat = kind === 'glow' ? glowstoneMat : lanternBlockMat
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.36, 0.36), headMat)
-  head.position.set(0.48, 1.68, 0); g.add(head)
-  const cap = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.07, 0.44), ironMat)
-  cap.position.set(0.48, 1.9, 0); g.add(cap)
-  const glow = glowSprite(0xffb45c, 1.5, 0.5); glow.position.set(0.48, 1.68, 0); g.add(glow)
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.52, 0.52), headMat)
+  head.position.y = 2.86; head.castShadow = true; g.add(head)
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.09, 0.62), ironMat)
+  cap.position.y = 3.16; g.add(cap)
   if (withLight) {
     const pl = new THREE.PointLight(0xffa640, 5, 9, 1.8)
-    pl.position.set(0.48, 1.68, 0); g.add(pl)
+    pl.position.y = 2.86; g.add(pl)
   }
   g.position.set(x, gy, z)
   g.rotation.y = rnd() * Math.PI * 2
@@ -301,9 +291,6 @@ function stringLights(a, b, sag, n) {
     const gl = glowSprite(col, 0.65, 0.55); gl.position.copy(bulb.position); scene.add(gl)
   }
 }
-stringLights(new THREE.Vector3(-6.5, 5.6, -5.5), new THREE.Vector3(6.8, 5.8, -6.0), 1.15, 25)
-stringLights(new THREE.Vector3(6.8, 5.8, -6.0), new THREE.Vector3(4.9, 2.6, -1.1), 0.55, 11)
-stringLights(new THREE.Vector3(-5.4, 4.6, -2.8), new THREE.Vector3(-4.1, 2.5, -2.4), 0.4, 7)
 
 // ---- campfire ----
 {
@@ -327,7 +314,6 @@ stringLights(new THREE.Vector3(-5.4, 4.6, -2.8), new THREE.Vector3(-4.1, 2.5, -2
     const f = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.95), fireMat)
     f.position.y = 0.55; f.rotation.y = ry; g.add(f)
   }
-  const fglow = glowSprite(0xff8a30, 1.9, 0.5); fglow.position.y = 0.6; g.add(fglow)
   const pl = new THREE.PointLight(0xff8a30, 7, 9, 1.8); pl.position.y = 1.0; g.add(pl)
   g.position.set(-4.3, groundH(-4.3, -3.8), -3.8)
   scene.add(g)
@@ -380,24 +366,6 @@ function crossPlant(x, z, w, h, mat, seedRot) {
     scene.add(g)
   }
 }
-// fireflies + pollen sparkles
-{
-  const fr = seeded(4242)
-  for (let i = 0; i < 65; i++) {
-    const s = glowSprite(0xd8ff9a, 0.07 + fr() * 0.1, 0.35 + fr() * 0.5)
-    s.position.set((fr() - 0.5) * 20, 0.3 + fr() * 2.6, -10 + fr() * 12)
-    scene.add(s)
-  }
-  for (let i = 0; i < 18; i++) {
-    const m = new THREE.SpriteMaterial({ map: sparkleTex, color: 0xffffff, transparent: true,
-      opacity: 0.45 + fr() * 0.3, depthWrite: false })
-    const s = new THREE.Sprite(m)
-    s.scale.setScalar(0.16 + fr() * 0.16)
-    s.position.set((fr() - 0.5) * 18, 0.5 + fr() * 3.2, -9 + fr() * 11)
-    scene.add(s)
-  }
-}
-
 // ---- Herobrine (skin UV boxes, straw summer hat, held lantern) ----
 function faceTex(x, y, w, h) {
   const t = skinTex.clone()
@@ -414,6 +382,15 @@ function part(w, h, d, f) {
   m.castShadow = true
   return m
 }
+function partOV(w, h, d, f, ov) {
+  const m = part(w, h, d, f)
+  const mats = [ov.right, ov.left, ov.top, ov.bottom, ov.front, ov.back].map(([x, y, fw, fh]) =>
+    new THREE.MeshLambertMaterial({ map: faceTex(x, y, fw, fh), alphaTest: 0.5 }))
+  const o = new THREE.Mesh(new THREE.BoxGeometry(w + 0.05, h + 0.05, d + 0.05), mats)
+  o.castShadow = true
+  m.add(o)
+  return m
+}
 const S = 0.1
 const HEAD = { right:[0,8,8,8], front:[8,8,8,8], left:[16,8,8,8], back:[24,8,8,8], top:[8,0,8,8], bottom:[16,0,8,8] }
 const TORSO = { right:[16,20,4,12], front:[20,20,8,12], left:[28,20,4,12], back:[32,20,8,12], top:[20,16,8,4], bottom:[28,16,8,4] }
@@ -421,6 +398,13 @@ const ARMR = { right:[40,20,4,12], front:[44,20,4,12], left:[48,20,4,12], back:[
 const ARML = { right:[32,52,4,12], front:[36,52,4,12], left:[40,52,4,12], back:[44,52,4,12], top:[36,48,4,4], bottom:[40,48,4,4] }
 const LEGR = { right:[4,20,4,12], front:[8,20,4,12], left:[12,20,4,12], back:[16,20,4,12], top:[8,16,4,4], bottom:[12,16,4,4] }
 const LEGL = { right:[20,52,4,12], front:[24,52,4,12], left:[28,52,4,12], back:[32,52,4,12], top:[24,48,4,4], bottom:[28,48,4,4] }
+// layer 2 (overlay) regions of the 64x64 skin
+const HEADOV = { right:[32,8,8,8], front:[40,8,8,8], left:[48,8,8,8], back:[56,8,8,8], top:[40,0,8,8], bottom:[48,0,8,8] }
+const TORSOOV = { right:[16,36,4,12], front:[20,36,8,12], left:[28,36,4,12], back:[32,36,8,12], top:[20,32,8,4], bottom:[28,32,8,4] }
+const ARMROV = { right:[40,36,4,12], front:[44,36,4,12], left:[48,36,4,12], back:[52,36,4,12], top:[44,32,4,4], bottom:[48,32,4,4] }
+const LEGROV = { right:[4,36,4,12], front:[8,36,4,12], left:[12,36,4,12], back:[16,36,4,12], top:[4,32,4,4], bottom:[8,32,4,4] }
+const LEGLOV = { right:[4,52,4,12], front:[8,52,4,12], left:[12,52,4,12], back:[16,52,4,12], top:[8,48,4,4], bottom:[12,48,4,4] }
+const ARMLOV = { right:[48,52,4,12], front:[52,52,4,12], left:[56,52,4,12], back:[60,52,4,12], top:[52,48,4,4], bottom:[56,48,4,4] }
 
 function buildLantern() {
   const g = new THREE.Group()
@@ -430,50 +414,59 @@ function buildLantern() {
   cap.position.y = 0.25; g.add(cap)
   const base = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.07, 0.42), ironMat)
   base.position.y = -0.25; g.add(base)
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.025, 6, 12), ironMat)
-  ring.position.y = 0.36; g.add(ring)
-  const gl = glowSprite(0xffb45c, 1.35, 0.55); g.add(gl)
   const pl = new THREE.PointLight(0xffa640, 5, 8.5, 1.8); g.add(pl)
   return g
 }
 
 function buildHerobrine() {
   const g = new THREE.Group()
-  const legR = part(4*S, 12*S, 4*S, LEGR); legR.position.set(-2*S, 6*S, 0)
-  const legL = part(4*S, 12*S, 4*S, LEGL); legL.position.set(2*S, 6*S, 0)
-  const torso = part(8*S, 12*S, 4*S, TORSO); torso.position.set(0, 18*S, 0)
-  const head = part(8*S, 8*S, 8*S, HEAD); head.position.set(0, 28*S, 0)
+  const legR = partOV(4*S, 12*S, 4*S, LEGR, LEGROV); legR.position.set(-2*S, 6*S, 0)
+  const legL = partOV(4*S, 12*S, 4*S, LEGL, LEGLOV); legL.position.set(2*S, 6*S, 0)
+  const torso = partOV(8*S, 12*S, 4*S, TORSO, TORSOOV); torso.position.set(0, 18*S, 0)
+  const head = partOV(8*S, 8*S, 8*S, HEAD, HEADOV); head.position.set(0, 28*S, 0)
+  // slight eye glow: planes exactly over the skin's white eye pixels (cols 1-2 & 5-6, row 4)
+  const eyeGlowMat = new THREE.MeshBasicMaterial({ color: 0xe9e2cc })
+  for (const ex of [-0.25, 0.15]) {
+    const eye = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.1), eyeGlowMat)
+    eye.position.set(ex, -0.05, 0.403)
+    head.add(eye)
+  }
   g.add(legR, legL, torso, head)
-  // summer straw hat (child of head so it follows the head tilt)
+  // Farmer hat from summer.zip: models/item/carved_pumpkin/farmer.json built with farmer.png
+  const hatTex = loadTex('textures/farmer_hat.png')
+  function hatFaceMat(uv) {
+    const t = hatTex.clone()
+    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping
+    t.repeat.set((uv[2] - uv[0]) / 32, (uv[3] - uv[1]) / 32)
+    t.offset.set(uv[0] / 32, 1 - uv[3] / 32)
+    t.needsUpdate = true
+    return new THREE.MeshLambertMaterial({ map: t, alphaTest: 0.5 })
+  }
+  function hatElement(from, to, faces) {
+    const size = [(to[0] - from[0]) * S, Math.max(0.05, (to[1] - from[1]) * S), (to[2] - from[2]) * S]
+    const m = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]),
+      [hatFaceMat(faces.east), hatFaceMat(faces.west), hatFaceMat(faces.up),
+       hatFaceMat(faces.down), hatFaceMat(faces.south), hatFaceMat(faces.north)])
+    m.position.set(((from[0] + to[0]) / 2 - 8) * S, ((from[1] + to[1]) / 2) * S, ((from[2] + to[2]) / 2 - 8) * S)
+    m.castShadow = true
+    return m
+  }
   const hat = new THREE.Group()
-  const brimMats = [
-    new THREE.MeshLambertMaterial({ map: haySide }),
-    new THREE.MeshLambertMaterial({ map: haySide }),
-    new THREE.MeshLambertMaterial({ map: hayTop }),
-    new THREE.MeshLambertMaterial({ map: haySide }),
-  ]
-  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.60, 0.67, 0.06, 28), brimMats)
-  brim.position.y = 0.03
-  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.405, 0.425, 0.13, 28),
-    new THREE.MeshLambertMaterial({ map: redWool }))
-  band.position.y = 0.125
-  const crownMats = [
-    new THREE.MeshLambertMaterial({ map: haySide }),
-    new THREE.MeshLambertMaterial({ map: haySide }),
-    new THREE.MeshLambertMaterial({ map: hayTop }),
-    new THREE.MeshLambertMaterial({ map: haySide }),
-  ]
-  const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.40, 0.30, 28), crownMats)
-  crown.position.y = 0.24
-  hat.add(brim, band, crown)
-  hat.traverse((o) => { if (o.isMesh) o.castShadow = true })
+  // UVs matched to farmer.png layout (crown-top square / side band / round brim);
+  // the JSON UV rects point at transparent texels of its own texture.
+  hat.add(hatElement([0, 0, 0], [16, 0, 16], {
+    north: [8, 11, 16, 12], east: [0, 11, 8, 12], south: [16, 11, 24, 12], west: [24, 11, 32, 12],
+    up: [0, 12, 16, 28], down: [0, 12, 16, 28] }))
+  hat.add(hatElement([4, 0, 4], [12, 4, 12], {
+    north: [8, 8, 16, 12], east: [0, 8, 8, 12], south: [16, 8, 24, 12], west: [24, 8, 32, 12],
+    up: [8, 0, 16, 8], down: [8, 0, 16, 8] }))
   hat.position.y = 0.40
   hat.rotation.x = -0.03
   head.add(hat)
   // arms with held lanterns (visibility toggled per shot)
-  function makeArm(f, sx) {
+  function makeArm(f, ov, sx) {
     const arm = new THREE.Group(); arm.position.set(sx * 6 * S, 24 * S, 0)
-    const mesh = part(4*S, 12*S, 4*S, f); mesh.position.y = -6 * S
+    const mesh = partOV(4*S, 12*S, 4*S, f, ov); mesh.position.y = -6 * S
     arm.add(mesh); arm.rotation.z = sx * 0.07
     const lant = buildLantern()
     lant.position.set(0, -1.42, 0.04)
@@ -482,8 +475,8 @@ function buildHerobrine() {
     g.add(arm)
     return arm
   }
-  const armR = makeArm(ARMR, -1)
-  const armL = makeArm(ARML, 1)
+  const armR = makeArm(ARMR, ARMROV, -1)
+  const armL = makeArm(ARML, ARMLOV, 1)
   g.userData = { armR, armL, head }
   return g
 }
