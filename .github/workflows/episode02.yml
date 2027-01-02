@@ -13,7 +13,6 @@ on:
       - episode02.html
       - episode02/scene2.js
       - episode02/walk2.js
-      - episode02/twilight2.js
       - episode02/render_ep02.cjs
       - episode02/verify_ep02.cjs
       - episode02/mix_episode02.m4a

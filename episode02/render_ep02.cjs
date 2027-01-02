@@ -60,7 +60,7 @@ async function main() {
       const first = await sample(0)
       const lake = await sample(1900)
       const ending = await sample(8999)
-      await page.evaluate(() => window.draw(240))
+      await page.evaluate(() => window.draw(1062))
       assert.equal(
         await page.locator('#caption').textContent(),
         'Still at the generator, little brother?',
@@ -77,7 +77,7 @@ async function main() {
       for (const i of [600, 1500, 2000, 2700, 3300, 4200, 4800, 5520, 6300, 7200, 8400, 8999])
         assert.notEqual(await sample(i), first)
       await eqFrame(await sample(0), first, 'Scene must be independent of render order')
-      await page.evaluate(() => window.draw(6360))
+      await page.evaluate(() => window.draw(6168))
       assert.equal(
         await page.locator('#caption').textContent(),
         'Happy New Year, little brother.',

@@ -1,16 +1,92 @@
 import * as T from 'three'
-// Episode 2 gait: Episode 1's arc-length walker (walk.js) generalized to any
-// route table. Arc length, not elapsed time, drives each half-stride; easing
-// happens only at stops, keeping one continuous tangent and constant speed
-// between waypoints. The same timeline is sampled on every seek.
-export function makeGait(routesRaw) {
-  const routes = routesRaw.map(([a, b, points, steps]) => {
-    const path = new T.CatmullRomCurve3(points.map(([x, z]) => new T.Vector3(x, 0, z)))
-    const length = path.getLength()
-    return { a, b, path, length, steps: steps || Math.max(2, Math.round(length / 1.1)) }
-  })
-  return function gait(t) {
-    const { a, b, path, steps } = routes.find((r) => t <= r.b) || routes.at(-1)
+// Episode 02 gait: Episode 1's arc-length walker (walk.js) with Ep2 routes.
+// Arc length, not elapsed time, drives each half-stride. Ease only at stops,
+// keeping a continuous tangent and constant speed between path waypoints.
+const heroRoutes = [
+  // Herobrine walks in from the left foreground to the generator.
+  [
+    9,
+    14.5,
+    [
+      [-2.6, 2.2],
+      [-1.75, 0.7],
+      [-1.35, -0.35],
+    ],
+    6,
+  ],
+  // Together to the frozen lake as the storm breaks.
+  [
+    40.5,
+    48,
+    [
+      [-1.35, -0.35],
+      [-2.6, -4.5],
+      [-4.0, -9.0],
+      [-4.7, -11.9],
+    ],
+    16,
+  ],
+  // The run back to the lean-to shelter by the campfire.
+  [
+    62,
+    69.5,
+    [
+      [-4.7, -11.9],
+      [-2.8, -12.6],
+      [0.2, -10.2],
+      [2.0, -8.0],
+      [2.05, -6.85],
+    ],
+    12,
+  ],
+]
+const steveRoutes = [
+  // Stationary at the generator for the POV opening.
+  [
+    0,
+    41,
+    [
+      [0, 2.45],
+      [0.01, 2.44],
+    ],
+    1,
+  ],
+  [
+    41,
+    48.5,
+    [
+      [0.01, 2.44],
+      [-1.2, 0.6],
+      [-2.5, -4.2],
+      [-3.7, -8.8],
+      [-4.05, -10.9],
+    ],
+    16,
+  ],
+  [
+    62.5,
+    70,
+    [
+      [-4.05, -10.9],
+      [-2.4, -12.2],
+      [0.4, -10.0],
+      [2.6, -8.2],
+      [3.35, -6.85],
+    ],
+    13,
+  ],
+]
+function makeGait(routes) {
+  const paths = routes.map(([a, b, points, steps]) => ({
+    a,
+    b,
+    steps,
+    path: new T.CatmullRomCurve3(
+      points.map(([x, z]) => new T.Vector3(x, 0, z)),
+    ),
+  }))
+  return (t) => {
+    const { a, b, path, steps } = paths.find((r) => t <= r.b) || paths.at(-1)
     const u = T.MathUtils.clamp((t - a) / (b - a), 0, 1),
       d = Math.min(0.22, 0.42 / (b - a))
     const p =
@@ -35,52 +111,10 @@ export function makeGait(routesRaw) {
       z,
       stride,
       swingFoot,
-      moving: u > 0 && u < 1,
       heading: Math.atan2(dir.x, dir.z),
       lift: 0.042 * Math.sin(phase) ** 2,
     }
   }
 }
-
-// Smoothstep-interpolated position track used for short repositioning moves
-// (digging stances, steps into the shelter). Phase is arc length travelled,
-// so a seek never depends on previously drawn frames.
-export function makeTrack(list) {
-  // list: [[t, x, z], ...] sorted by t
-  const segLen = []
-  let total = 0
-  for (let i = 1; i < list.length; i++) {
-    const l = Math.hypot(list[i][1] - list[i - 1][1], list[i][2] - list[i - 1][2])
-    segLen.push(l)
-    total += l
-  }
-  const smooth = (x) => {
-    x = Math.max(0, Math.min(1, x))
-    return x * x * (3 - 2 * x)
-  }
-  return function track(t) {
-    if (t <= list[0][0]) return { x: list[0][1], z: list[0][2], phase: 0, moving: false }
-    let travelled = 0
-    for (let i = 1; i < list.length; i++) {
-      const [t1, x1, z1] = list[i],
-        [t0, x0, z0] = list[i - 1]
-      if (t <= t1) {
-        const u = smooth((t - t0) / (t1 - t0)),
-          travelledHere = travelled + segLen[i - 1] * u
-        const phase = (travelledHere / 1.1) * Math.PI
-        return {
-          x: x0 + (x1 - x0) * u,
-          z: z0 + (z1 - z0) * u,
-          phase,
-          stride:
-            ((0.42 * Math.asin(0.96 * Math.sin(phase))) / Math.asin(0.96)) *
-            Math.min(1, segLen[i - 1] / 0.3),
-          moving: segLen[i - 1] > 0.01 && t > t0 && t < t1,
-        }
-      }
-      travelled += segLen[i - 1]
-    }
-    const last = list.at(-1)
-    return { x: last[1], z: last[2], phase: (total / 1.1) * Math.PI, stride: 0, moving: false }
-  }
-}
+export const gaitH = makeGait(heroRoutes)
+export const gaitS = makeGait(steveRoutes)
