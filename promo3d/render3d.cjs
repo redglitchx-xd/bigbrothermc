@@ -7,17 +7,14 @@ const assert = require('node:assert/strict')
 const server = require('../server.cjs')()
 
 const SHOTS = [
-  ['pfp', 1024, 1024],
-  ['wideR', 2560, 1440],
-  ['wideL', 2560, 1440],
-  ['poster', 1080, 1920],
+  ['tilt', 1024, 1024],
+  ['wideTR', 2560, 1440],
+  ['wideTL', 2560, 1440],
+  ['posterT', 1080, 1920],
 ]
 
 async function main() {
-  const browser = await chromium.launch({
-    args: c.args,
-    executablePath: await c.executablePath(),
-  })
+  const exe = await c.executablePath()
   try {
     server.listen(0, '127.0.0.1')
     await once(server, 'listening')
@@ -25,6 +22,7 @@ async function main() {
     const only = process.env.SHOTS ? process.env.SHOTS.split(',') : null
     for (const [name, w, h] of SHOTS) {
       if (only && !only.includes(name)) continue
+      const browser = await chromium.launch({ args: c.args, executablePath: exe })
       const page = await browser.newPage({ viewport: { width: w, height: h } })
       const errors = []
       page.on('pageerror', (e) => errors.push(e.message))
@@ -37,9 +35,9 @@ async function main() {
       console.log(name, w + 'x' + h, fs.statSync(out).size, errors.length ? 'ERRORS: ' + errors.join(' | ') : 'ok')
       assert.equal(errors.length, 0, name + ' page errors')
       await page.close()
+      await browser.close()
     }
   } finally {
-    await browser.close()
     server.close()
   }
 }

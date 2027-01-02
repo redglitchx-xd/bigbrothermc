@@ -105,6 +105,7 @@ function buildHerobrine() {
   const armLMesh = part(4*S, 12*S, 4*S, ARML); armLMesh.position.y = -6*S
   armL.add(armLMesh); armL.rotation.z = 0.07
   g.add(armR, armL)
+  g.userData = { armR, armL, head }
   // summer straw hat: wide brim + crown + red band (pack hay / red wool textures)
   const hat = new THREE.Group()
   const brimMats = [
@@ -213,16 +214,30 @@ function placeCam(target, dist, azDeg, elDeg, fov) {
   camera.aspect = innerWidth / innerHeight
   camera.updateProjectionMatrix()
 }
-if (shot === 'pfp') {
-  placeCam(new THREE.Vector3(0, 2.72, 0), 3.1, 22, 7, 40)
-} else if (shot === 'wideR') {
-  hero.position.x = 1.5
-  placeCam(new THREE.Vector3(0, 2.95, 0), 7.4, 25, 9, 42)
-} else if (shot === 'wideL') {
-  hero.position.x = -1.5
-  placeCam(new THREE.Vector3(0, 2.95, 0), 7.4, -25, 9, 42)
-} else { // poster
-  placeCam(new THREE.Vector3(0, 2.05, 0), 8.1, 23, 8, 42)
+const U = hero.userData
+if (shot === 'tilt') {            // pfp: reference-style tilted head close-up
+  hero.rotation.z = -0.30; hero.rotation.y = 0.12; hero.position.y = 0.25
+  U.head.rotation.z = -0.10
+  U.armL.rotation.x = -1.15; U.armL.rotation.z = 0.30
+  U.armR.rotation.x = 0.30
+  placeCam(new THREE.Vector3(0.50, 2.90, 0), 3.15, 20, 6, 42)
+} else if (shot === 'wideTR') {   // YouTube: hero large right, tilted
+  hero.position.x = 1.6
+  hero.rotation.z = -0.20; hero.rotation.y = 0.12
+  U.head.rotation.z = -0.08
+  U.armL.rotation.x = -0.85; U.armL.rotation.z = 0.22
+  placeCam(new THREE.Vector3(0.85, 2.6, 0), 6.0, 24, 10, 42)
+} else if (shot === 'wideTL') {   // TikTok: hero large left, tilted (mirror)
+  hero.position.x = -1.6
+  hero.rotation.z = 0.20; hero.rotation.y = -0.12
+  U.head.rotation.z = 0.08
+  U.armR.rotation.x = -0.85; U.armR.rotation.z = -0.22
+  placeCam(new THREE.Vector3(-0.85, 2.6, 0), 6.0, -24, 10, 42)
+} else {                          // posterT: vertical, hero center tilted
+  hero.rotation.z = -0.16; hero.rotation.y = 0.12
+  U.head.rotation.z = -0.07
+  U.armL.rotation.x = -0.7; U.armL.rotation.z = 0.18
+  placeCam(new THREE.Vector3(0.15, 2.5, 0), 7.3, 22, 9, 42)
 }
 
 let rendered = false
