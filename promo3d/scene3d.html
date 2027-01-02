@@ -2,8 +2,8 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Herobrine 3D promo</title>
-<style>html,body{margin:0;padding:0;overflow:hidden;background:#79a6ff}canvas{display:block}</style>
+<title>Herobrine 3D promo — summer evening</title>
+<style>html,body{margin:0;padding:0;overflow:hidden;background:#2e4a7d}canvas{display:block}</style>
 <script type="importmap">
   { "imports": { "three": "../node_modules/three/build/three.module.js" } }
 </script>
@@ -13,13 +13,15 @@
 import * as THREE from 'three'
 
 const params = new URLSearchParams(location.search)
-const shot = params.get('shot') || 'pfp'
+const shot = params.get('shot') || 'tilt'
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
 renderer.setPixelRatio(1)
 renderer.setSize(innerWidth, innerHeight)
 renderer.shadowMap.enabled = true
 renderer.shadowMap.type = THREE.PCFSoftShadowMap
+renderer.toneMapping = THREE.ACESFilmicToneMapping
+renderer.toneMappingExposure = 1.06
 document.body.appendChild(renderer.domElement)
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight
@@ -28,46 +30,375 @@ addEventListener('resize', () => {
 })
 
 const scene = new THREE.Scene()
-scene.background = new THREE.Color(0x79a6ff)
-scene.fog = new THREE.Fog(0xa8c8f0, 20, 52)
+scene.fog = new THREE.Fog(0xc98d76, 20, 58)
 
-const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 120)
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 220)
 
-scene.add(new THREE.HemisphereLight(0xcfe5ff, 0x8a7a5a, 0.95))
-scene.add(new THREE.AmbientLight(0xffffff, 0.28))
-const sun = new THREE.DirectionalLight(0xfff2d8, 1.7)
-sun.position.set(6, 11, 7)
+// ---- lights: warm sunset key + orange rim + lantern/campfire points ----
+scene.add(new THREE.HemisphereLight(0x8fb4ff, 0x55702e, 0.45))
+scene.add(new THREE.AmbientLight(0xffe0b8, 0.12))
+const sun = new THREE.DirectionalLight(0xffe3b0, 1.5)
+sun.position.set(6, 10, 8)
 sun.castShadow = true
 sun.shadow.mapSize.set(2048, 2048)
-sun.shadow.camera.left = -9; sun.shadow.camera.right = 9
-sun.shadow.camera.top = 10; sun.shadow.camera.bottom = -4
-sun.shadow.camera.far = 40
+sun.shadow.camera.left = -13; sun.shadow.camera.right = 13
+sun.shadow.camera.top = 12; sun.shadow.camera.bottom = -6
+sun.shadow.camera.far = 45
 sun.shadow.bias = -0.0004
 scene.add(sun)
+const rim = new THREE.DirectionalLight(0xff9a55, 0.85)
+rim.position.set(-6, 5, -9)
+scene.add(rim)
 
 const mgr = new THREE.LoadingManager()
 const tl = new THREE.TextureLoader(mgr)
-function loadTex(path, rx = 1, ry = 1) {
+function loadTex(path) {
   const t = tl.load(path)
   t.magFilter = THREE.NearestFilter
   t.minFilter = THREE.NearestFilter
   t.generateMipmaps = false
   t.colorSpace = THREE.SRGBColorSpace
-  if (rx !== 1 || ry !== 1) {
-    t.wrapS = t.wrapT = THREE.RepeatWrapping
-    t.repeat.set(rx, ry)
-  }
   return t
 }
 const skinTex = loadTex('textures/skin.png')
-const hayTop = loadTex('textures/hay_top.png', 3, 3)
-const haySide = loadTex('textures/hay_side.png', 4, 1)
-const redWool = loadTex('textures/red_wool.png', 4, 1)
-const grassTex = loadTex('textures/grass.png', 60, 60)
+const hayTop = loadTex('textures/hay_top.png'); hayTop.wrapS = hayTop.wrapT = THREE.RepeatWrapping; hayTop.repeat.set(3, 3)
+const haySide = loadTex('textures/hay_side.png'); haySide.wrapS = haySide.wrapT = THREE.RepeatWrapping; haySide.repeat.set(4, 1)
+const redWool = loadTex('textures/red_wool.png'); redWool.wrapS = redWool.wrapT = THREE.RepeatWrapping; redWool.repeat.set(4, 1)
+const grassTopTex = loadTex('textures/grass.png')
+const grassSideTex = loadTex('textures/grass_side.png')
+const dirtTex = loadTex('textures/dirt_t.png')
 const leavesTex = loadTex('textures/leaves.png')
-const logTex = loadTex('textures/oak_log.png', 1, 2)
+const spruceTex = loadTex('textures/spruce_leaves_t.png')
+const spruceDarkTex = loadTex('textures/spruce_dark.png')
+const oakLogTex = loadTex('textures/oak_log.png')
+const spruceLogTex = loadTex('textures/spruce_log.png')
+const planksTex = loadTex('textures/oak_planks.png')
+const lanternTex = loadTex('textures/lantern.png')
+const glowstoneTex = loadTex('textures/glowstone.png')
+const campfireFireTex = loadTex('textures/campfire_fire.png')
+const glowTex = loadTex('textures/glow.png')
+const sparkleTex = loadTex('textures/sparkle.png')
 const sunflowerTex = loadTex('textures/sunflower.png')
 
+function seeded(seed) {
+  let s = seed
+  return () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648 }
+}
+const rnd = seeded(20270102)
+
+// ---- sky dome: dusk gradient + early stars (canvas) ----
+{
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512
+  const g = c.getContext('2d')
+  const grad = g.createLinearGradient(0, 0, 0, 512)
+  grad.addColorStop(0.00, '#0a1430')
+  grad.addColorStop(0.25, '#1d3464')
+  grad.addColorStop(0.34, '#33508c')
+  grad.addColorStop(0.40, '#6d5f9e')
+  grad.addColorStop(0.45, '#c96a68')
+  grad.addColorStop(0.50, '#ff9e5e')
+  grad.addColorStop(0.54, '#c98a72')
+  grad.addColorStop(0.65, '#4a3a52')
+  grad.addColorStop(1.00, '#241d31')
+  g.fillStyle = grad; g.fillRect(0, 0, 1024, 512)
+  const sr = seeded(99)
+  for (let i = 0; i < 260; i++) {
+    g.fillStyle = `rgba(255,255,255,${0.25 + sr() * 0.65})`
+    g.fillRect(sr() * 1024, sr() * 170, sr() < 0.12 ? 2 : 1, sr() < 0.12 ? 2 : 1)
+  }
+  const skyTex = new THREE.CanvasTexture(c)
+  skyTex.colorSpace = THREE.SRGBColorSpace
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(85, 32, 18),
+    new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false }))
+  scene.add(sky)
+}
+// square setting sun + halo
+function glowSprite(color, scale, opacity) {
+  const m = new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, opacity,
+    blending: THREE.AdditiveBlending, depthWrite: false })
+  const s = new THREE.Sprite(m); s.scale.setScalar(scale)
+  return s
+}
+{
+  const halo = glowSprite(0xffab52, 14, 0.5); halo.position.set(-9, 5.2, -29)
+  halo.material.fog = false
+  scene.add(halo)
+}
+// dusk clouds
+{
+  const cm = new THREE.MeshBasicMaterial({ color: 0xbd8f7d, fog: false, transparent: true, opacity: 0.8 })
+  const mk = (x, y, z, s) => {
+    const g = new THREE.Group()
+    const a = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.8, 2.2), cm); g.add(a)
+    const b = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.7, 1.8), cm); b.position.set(-1.2, 0.7, 0); g.add(b)
+    const d = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.6, 1.5), cm); d.position.set(1.8, -0.6, 0); g.add(d)
+    g.position.set(x, y, z); g.scale.setScalar(s)
+    scene.add(g)
+  }
+  mk(-9, 15, -44, 1.2); mk(13, 16, -48, 1.5)
+}
+
+// ---- terrain: voxel grass blocks with terraced back/sides, dirt path ----
+function groundH(x, z) {
+  let h = 0
+  if (z < -10) h = 1
+  if (z < -13) h = 2
+  if (Math.abs(x) > 10) h += 1
+  return h
+}
+const PATH = [[0.6, 7], [0.4, 3.5], [-0.6, 0.5], [-2.2, -1.4], [-4.3, -3.8], [-4.4, -5.5], [-4.8, -8.5], [-5.2, -11]]
+function distToPath(x, z) {
+  let dmin = 1e9
+  for (let i = 0; i < PATH.length - 1; i++) {
+    const [ax, az] = PATH[i], [bx, bz] = PATH[i + 1]
+    const dx = bx - ax, dz = bz - az
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)))
+    const d = Math.hypot(x - (ax + dx * t), z - (az + dz * t))
+    dmin = Math.min(dmin, d)
+  }
+  return dmin
+}
+const grassTopMat = new THREE.MeshLambertMaterial({ map: grassTopTex })
+const grassSideMat = new THREE.MeshLambertMaterial({ map: grassSideTex })
+const dirtMat = new THREE.MeshLambertMaterial({ map: dirtTex })
+const cubeGeo = new THREE.BoxGeometry(1, 1, 1)
+{
+  const topMats = [grassSideMat, grassSideMat, grassTopMat, dirtMat, grassSideMat, grassSideMat]
+  const pathMats = [dirtMat, dirtMat, dirtMat, dirtMat, dirtMat, dirtMat]
+  for (let x = -13; x <= 13; x++) {
+    for (let z = -15; z <= 6; z++) {
+      const h = groundH(x, z)
+      const onPath = distToPath(x, z) < 0.85
+      for (let y = 0; y <= h; y++) {
+        const top = y === h
+        const m = new THREE.Mesh(cubeGeo, top && onPath ? pathMats : (top ? topMats : dirtMat))
+        m.position.set(x, y - 0.5, z)
+        m.receiveShadow = true
+        scene.add(m)
+      }
+    }
+  }
+}
+
+// ---- distant hills + silhouetted spruce tree line ----
+{
+  const ridge = new THREE.Mesh(new THREE.BoxGeometry(60, 1.6, 4),
+    new THREE.MeshLambertMaterial({ color: 0x2c4038 }))
+  ridge.position.set(0, 1.2, -28); scene.add(ridge)
+  const farGround = new THREE.Mesh(new THREE.BoxGeometry(80, 1, 18),
+    new THREE.MeshLambertMaterial({ color: 0x2e4a30 }))
+  farGround.position.set(0, 1.4, -23.5); scene.add(farGround)
+  for (const sx of [-1, 1]) {
+    const side = new THREE.Mesh(new THREE.BoxGeometry(34, 1, 46),
+      new THREE.MeshLambertMaterial({ color: 0x2e4a30 }))
+    side.position.set(sx * 29, 0.45, -6); scene.add(side)
+  }
+  const darkMat = new THREE.MeshLambertMaterial({ map: spruceDarkTex, color: 0x9db3ad, flatShading: true })
+  const trunkMat = new THREE.MeshLambertMaterial({ color: 0x3a2c22 })
+  for (let x = -22; x <= 22; x += 2.3) {
+    const s = 0.7 + rnd() * 0.5
+    const g = new THREE.Group()
+    const tr = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.6, 0.4), trunkMat); tr.position.y = 0.8; g.add(tr)
+    const c1 = new THREE.Mesh(new THREE.ConeGeometry(1.7, 3.6, 7), darkMat)
+    c1.position.y = 2.9; g.add(c1)
+    const c2 = new THREE.Mesh(new THREE.ConeGeometry(1.05, 2.4, 7), darkMat)
+    c2.position.y = 5.1; g.add(c2)
+    g.position.set(x + (rnd() - 0.5) * 0.9, 1.5, -21.5 - rnd() * 2.5)
+    g.scale.setScalar(s)
+    scene.add(g)
+  }
+}
+
+// ---- trees ----
+const oakLeafMat = new THREE.MeshLambertMaterial({ map: leavesTex })
+const spruceLeafMat = new THREE.MeshLambertMaterial({ map: spruceTex, flatShading: true })
+const oakTrunkMat = new THREE.MeshLambertMaterial({ map: oakLogTex })
+const spruceTrunkMat = new THREE.MeshLambertMaterial({ map: spruceLogTex })
+function oakTree(x, z, s) {
+  const g = new THREE.Group()
+  const trunk = new THREE.Mesh(new THREE.BoxGeometry(0.55, 3.1, 0.55), oakTrunkMat)
+  trunk.position.y = 1.55; trunk.castShadow = true; g.add(trunk)
+  const blobs = [[0, 4.5, 0, 2.7], [-0.9, 3.9, 0.3, 1.8], [0.9, 4.0, -0.3, 1.9], [0.2, 5.6, 0.1, 1.9], [-0.5, 5.0, -0.8, 1.6]]
+  for (const [bx, by, bz, bs] of blobs) {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(bs, bs * 0.85, bs), oakLeafMat)
+    b.position.set(bx, by, bz); b.castShadow = true; g.add(b)
+  }
+  g.position.set(x, groundH(x, z), z); g.scale.setScalar(s)
+  scene.add(g)
+  return g
+}
+function spruceTree(x, z, s) {
+  const g = new THREE.Group()
+  const trunk = new THREE.Mesh(new THREE.BoxGeometry(0.45, 2.0, 0.45), spruceTrunkMat)
+  trunk.position.y = 1.0; trunk.castShadow = true; g.add(trunk)
+  for (const [r, h, y] of [[1.55, 2.7, 2.3], [1.12, 2.3, 4.0], [0.68, 1.9, 5.6]]) {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 8), spruceLeafMat)
+    cone.position.y = y; cone.castShadow = true; g.add(cone)
+  }
+  g.position.set(x, groundH(x, z), z); g.scale.setScalar(s)
+  scene.add(g)
+  return g
+}
+spruceTree(-6.5, -5.5, 1.15); spruceTree(6.8, -6.0, 1.2)
+spruceTree(-8.5, -9.0, 1.3); spruceTree(8.8, -9.5, 1.35)
+spruceTree(-4.8, -11.5, 1.25); spruceTree(5.2, -12.0, 1.45)
+spruceTree(-9.8, -3.5, 0.95); spruceTree(10.2, -4.5, 1.0)
+oakTree(-5.4, -2.8, 0.95); oakTree(5.8, -3.4, 1.0)
+oakTree(-7.4, -0.8, 0.85); oakTree(7.8, -7.5, 1.15)
+
+// ---- lamp posts (planks + hanging lantern / glowstone) ----
+const planksMat = new THREE.MeshLambertMaterial({ map: planksTex })
+const lanternBlockMat = new THREE.MeshLambertMaterial({ map: lanternTex, emissive: 0xff9a30, emissiveMap: lanternTex, emissiveIntensity: 1.3 })
+const glowstoneMat = new THREE.MeshLambertMaterial({ map: glowstoneTex, emissive: 0xffb84d, emissiveMap: glowstoneTex, emissiveIntensity: 1.1 })
+const ironMat = new THREE.MeshLambertMaterial({ color: 0x3a3a40 })
+function lampPost(x, z, withLight, kind) {
+  const g = new THREE.Group()
+  const gy = groundH(x, z)
+  const post = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.1, 0.18), planksMat)
+  post.position.y = 1.05; post.castShadow = true; g.add(post)
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.14, 0.14), planksMat)
+  arm.position.set(0.22, 2.02, 0); arm.castShadow = true; g.add(arm)
+  const headMat = kind === 'glow' ? glowstoneMat : lanternBlockMat
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.36, 0.36), headMat)
+  head.position.set(0.48, 1.68, 0); g.add(head)
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.07, 0.44), ironMat)
+  cap.position.set(0.48, 1.9, 0); g.add(cap)
+  const glow = glowSprite(0xffb45c, 1.5, 0.5); glow.position.set(0.48, 1.68, 0); g.add(glow)
+  if (withLight) {
+    const pl = new THREE.PointLight(0xffa640, 5, 9, 1.8)
+    pl.position.set(0.48, 1.68, 0); g.add(pl)
+  }
+  g.position.set(x, gy, z)
+  g.rotation.y = rnd() * Math.PI * 2
+  scene.add(g)
+  return g
+}
+lampPost(-4.1, -2.4, true, 'lantern')
+lampPost(4.0, -3.8, true, 'lantern')
+lampPost(-1.7, -6.6, false, 'lantern')
+lampPost(4.9, -1.1, false, 'glow')
+lampPost(-6.1, -6.2, false, 'glow')
+
+// ---- string lights between trees/posts ----
+const bulbColors = [0xffc46b, 0xff9a5c, 0xffe08a, 0xffc46b, 0xa8e6ff, 0xffb3d9]
+function stringLights(a, b, sag, n) {
+  const mid = a.clone().lerp(b, 0.5); mid.y -= sag
+  const curve = new THREE.QuadraticBezierCurve3(a, mid, b)
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 32, 0.018, 5),
+    new THREE.MeshBasicMaterial({ color: 0x1a1410 }))
+  scene.add(tube)
+  for (let i = 1; i < n; i++) {
+    const p = curve.getPoint(i / n)
+    const col = bulbColors[i % bulbColors.length]
+    const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.13, 0.1),
+      new THREE.MeshBasicMaterial({ color: col }))
+    bulb.position.copy(p); bulb.position.y -= 0.1
+    scene.add(bulb)
+    const drop = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.08, 0.03),
+      new THREE.MeshBasicMaterial({ color: 0x1a1410 }))
+    drop.position.copy(p); drop.position.y -= 0.02
+    scene.add(drop)
+    const gl = glowSprite(col, 0.65, 0.55); gl.position.copy(bulb.position); scene.add(gl)
+  }
+}
+stringLights(new THREE.Vector3(-6.5, 5.6, -5.5), new THREE.Vector3(6.8, 5.8, -6.0), 1.15, 25)
+stringLights(new THREE.Vector3(6.8, 5.8, -6.0), new THREE.Vector3(4.9, 2.6, -1.1), 0.55, 11)
+stringLights(new THREE.Vector3(-5.4, 4.6, -2.8), new THREE.Vector3(-4.1, 2.5, -2.4), 0.4, 7)
+
+// ---- campfire ----
+{
+  const g = new THREE.Group()
+  const stoneMat = new THREE.MeshLambertMaterial({ color: 0x8a8a90 })
+  for (let i = 0; i < 8; i++) {
+    const a = i / 8 * Math.PI * 2
+    const st = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.22, 0.3), stoneMat)
+    st.position.set(Math.cos(a) * 0.62, 0.1, Math.sin(a) * 0.62)
+    st.rotation.y = a; st.castShadow = true; g.add(st)
+  }
+  for (let i = 0; i < 4; i++) {
+    const a = i / 4 * Math.PI * 2 + 0.4
+    const log = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.05, 0.16), oakTrunkMat)
+    log.position.set(Math.cos(a) * 0.22, 0.32, Math.sin(a) * 0.22)
+    log.rotation.set(Math.sin(a) * 0.62, 0, -Math.cos(a) * 0.62)
+    log.castShadow = true; g.add(log)
+  }
+  const fireMat = new THREE.MeshBasicMaterial({ map: campfireFireTex, alphaTest: 0.3, side: THREE.DoubleSide })
+  for (const ry of [0, Math.PI / 3, 2 * Math.PI / 3]) {
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.95), fireMat)
+    f.position.y = 0.55; f.rotation.y = ry; g.add(f)
+  }
+  const fglow = glowSprite(0xff8a30, 1.9, 0.5); fglow.position.y = 0.6; g.add(fglow)
+  const pl = new THREE.PointLight(0xff8a30, 7, 9, 1.8); pl.position.y = 1.0; g.add(pl)
+  g.position.set(-4.3, groundH(-4.3, -3.8), -3.8)
+  scene.add(g)
+}
+
+// ---- flowers, grass tufts, sunflowers, firefly bushes ----
+const flowerMats = {}
+for (const n of ['poppy', 'dandelion', 'cornflower', 'azure_bluet', 'oxeye_daisy', 'allium']) {
+  flowerMats[n] = new THREE.MeshLambertMaterial({ map: loadTex(`textures/${n}.png`), alphaTest: 0.45, side: THREE.DoubleSide })
+}
+flowerMats['short_grass'] = new THREE.MeshLambertMaterial({ map: loadTex('textures/short_grass_t.png'), alphaTest: 0.45, side: THREE.DoubleSide })
+flowerMats['tall_grass_top'] = new THREE.MeshLambertMaterial({ map: loadTex('textures/tall_grass_t.png'), alphaTest: 0.45, side: THREE.DoubleSide })
+const bushMat = new THREE.MeshLambertMaterial({ map: loadTex('textures/firefly_bush.png'),
+  emissiveMap: loadTex('textures/firefly_bush_emissive.png'), emissive: 0xbbee77, emissiveIntensity: 0.9,
+  alphaTest: 0.4, side: THREE.DoubleSide })
+function crossPlant(x, z, w, h, mat, seedRot) {
+  const g = new THREE.Group()
+  for (const ry of [seedRot, seedRot + Math.PI / 2]) {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat)
+    p.position.y = h / 2; p.rotation.y = ry; g.add(p)
+  }
+  g.position.set(x, groundH(x, z), z)
+  scene.add(g)
+}
+{
+  const fr = seeded(777)
+  const kinds = ['short_grass', 'short_grass', 'short_grass', 'poppy', 'dandelion', 'cornflower',
+    'azure_bluet', 'oxeye_daisy', 'allium', 'tall_grass_top', 'short_grass']
+  for (let i = 0; i < 130; i++) {
+    const x = (fr() - 0.5) * 22, z = -12 + fr() * 16.5
+    if (distToPath(x, z) < 0.75) continue
+    if (Math.abs(x) < 2.4 && z > -3.2) continue           // hero clearing
+    if (Math.hypot(x + 4.3, z + 3.8) < 1.1) continue       // campfire
+    const kind = kinds[Math.floor(fr() * kinds.length)]
+    const tall = kind === 'tall_grass_top'
+    const h = tall ? 0.95 : (kind === 'short_grass' ? 0.42 : 0.62)
+    crossPlant(x, z, tall ? 0.8 : 0.55, h, flowerMats[kind], fr() * Math.PI)
+  }
+  for (const [x, z] of [[-3.4, -4.3], [3.7, -4.7], [-5.9, -6.6], [6.3, -2.3], [-2.3, -7.6], [2.2, -8.4]]) {
+    const g = new THREE.Group()
+    const stem = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.5, 0.07),
+      new THREE.MeshLambertMaterial({ color: 0x3f7a26 }))
+    stem.position.y = 0.75; stem.castShadow = true; g.add(stem)
+    const m = new THREE.MeshLambertMaterial({ map: sunflowerTex, alphaTest: 0.4, side: THREE.DoubleSide })
+    for (const ry of [0, Math.PI / 2]) {
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), m)
+      p.position.y = 1.85; p.rotation.y = ry; g.add(p)
+    }
+    g.position.set(x, groundH(x, z), z)
+    scene.add(g)
+  }
+}
+// fireflies + pollen sparkles
+{
+  const fr = seeded(4242)
+  for (let i = 0; i < 65; i++) {
+    const s = glowSprite(0xd8ff9a, 0.07 + fr() * 0.1, 0.35 + fr() * 0.5)
+    s.position.set((fr() - 0.5) * 20, 0.3 + fr() * 2.6, -10 + fr() * 12)
+    scene.add(s)
+  }
+  for (let i = 0; i < 18; i++) {
+    const m = new THREE.SpriteMaterial({ map: sparkleTex, color: 0xffffff, transparent: true,
+      opacity: 0.45 + fr() * 0.3, depthWrite: false })
+    const s = new THREE.Sprite(m)
+    s.scale.setScalar(0.16 + fr() * 0.16)
+    s.position.set((fr() - 0.5) * 18, 0.5 + fr() * 3.2, -9 + fr() * 11)
+    scene.add(s)
+  }
+}
+
+// ---- Herobrine (skin UV boxes, straw summer hat, held lantern) ----
 function faceTex(x, y, w, h) {
   const t = skinTex.clone()
   t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping
@@ -91,6 +422,21 @@ const ARML = { right:[32,52,4,12], front:[36,52,4,12], left:[40,52,4,12], back:[
 const LEGR = { right:[4,20,4,12], front:[8,20,4,12], left:[12,20,4,12], back:[16,20,4,12], top:[8,16,4,4], bottom:[12,16,4,4] }
 const LEGL = { right:[20,52,4,12], front:[24,52,4,12], left:[28,52,4,12], back:[32,52,4,12], top:[24,48,4,4], bottom:[28,48,4,4] }
 
+function buildLantern() {
+  const g = new THREE.Group()
+  const cube = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.42, 0.36), lanternBlockMat)
+  g.add(cube)
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.08, 0.44), ironMat)
+  cap.position.y = 0.25; g.add(cap)
+  const base = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.07, 0.42), ironMat)
+  base.position.y = -0.25; g.add(base)
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.025, 6, 12), ironMat)
+  ring.position.y = 0.36; g.add(ring)
+  const gl = glowSprite(0xffb45c, 1.35, 0.55); g.add(gl)
+  const pl = new THREE.PointLight(0xffa640, 5, 8.5, 1.8); g.add(pl)
+  return g
+}
+
 function buildHerobrine() {
   const g = new THREE.Group()
   const legR = part(4*S, 12*S, 4*S, LEGR); legR.position.set(-2*S, 6*S, 0)
@@ -98,15 +444,7 @@ function buildHerobrine() {
   const torso = part(8*S, 12*S, 4*S, TORSO); torso.position.set(0, 18*S, 0)
   const head = part(8*S, 8*S, 8*S, HEAD); head.position.set(0, 28*S, 0)
   g.add(legR, legL, torso, head)
-  const armR = new THREE.Group(); armR.position.set(-6*S, 24*S, 0)
-  const armRMesh = part(4*S, 12*S, 4*S, ARMR); armRMesh.position.y = -6*S
-  armR.add(armRMesh); armR.rotation.z = -0.07
-  const armL = new THREE.Group(); armL.position.set(6*S, 24*S, 0)
-  const armLMesh = part(4*S, 12*S, 4*S, ARML); armLMesh.position.y = -6*S
-  armL.add(armLMesh); armL.rotation.z = 0.07
-  g.add(armR, armL)
-  g.userData = { armR, armL, head }
-  // summer straw hat: wide brim + crown + red band (pack hay / red wool textures)
+  // summer straw hat (child of head so it follows the head tilt)
   const hat = new THREE.Group()
   const brimMats = [
     new THREE.MeshLambertMaterial({ map: haySide }),
@@ -116,8 +454,7 @@ function buildHerobrine() {
   ]
   const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.60, 0.67, 0.06, 28), brimMats)
   brim.position.y = 0.03
-  const band = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.405, 0.425, 0.13, 28),
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.405, 0.425, 0.13, 28),
     new THREE.MeshLambertMaterial({ map: redWool }))
   band.position.y = 0.125
   const crownMats = [
@@ -130,79 +467,31 @@ function buildHerobrine() {
   crown.position.y = 0.24
   hat.add(brim, band, crown)
   hat.traverse((o) => { if (o.isMesh) o.castShadow = true })
-  hat.position.y = 32 * S
+  hat.position.y = 0.40
   hat.rotation.x = -0.03
-  g.add(hat)
+  head.add(hat)
+  // arms with held lanterns (visibility toggled per shot)
+  function makeArm(f, sx) {
+    const arm = new THREE.Group(); arm.position.set(sx * 6 * S, 24 * S, 0)
+    const mesh = part(4*S, 12*S, 4*S, f); mesh.position.y = -6 * S
+    arm.add(mesh); arm.rotation.z = sx * 0.07
+    const lant = buildLantern()
+    lant.position.set(0, -1.42, 0.04)
+    arm.add(lant)
+    arm.userData.lantern = lant
+    g.add(arm)
+    return arm
+  }
+  const armR = makeArm(ARMR, -1)
+  const armL = makeArm(ARML, 1)
+  g.userData = { armR, armL, head }
   return g
 }
 
 const hero = buildHerobrine()
 scene.add(hero)
 
-// ground
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(90, 90),
-  new THREE.MeshLambertMaterial({ map: grassTex }))
-ground.rotation.x = -Math.PI / 2
-ground.receiveShadow = true
-scene.add(ground)
-
-// trees
-function tree(x, z, s) {
-  const g = new THREE.Group()
-  const trunk = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.8, 0.55),
-    new THREE.MeshLambertMaterial({ map: logTex }))
-  trunk.position.y = 1.4; trunk.castShadow = true
-  const c1 = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.7, 2.3),
-    new THREE.MeshLambertMaterial({ map: leavesTex }))
-  c1.position.y = 3.6; c1.castShadow = true
-  const c2 = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.2, 1.5),
-    new THREE.MeshLambertMaterial({ map: leavesTex }))
-  c2.position.set(0.3, 4.8, 0.2); c2.castShadow = true
-  g.add(trunk, c1, c2)
-  g.position.set(x, 0, z); g.scale.setScalar(s)
-  scene.add(g)
-}
-tree(-4.4, -3.6, 1.0); tree(4.8, -4.6, 1.15); tree(-5.6, 1.8, 0.8)
-
-// sunflowers (crossed texture planes on stems)
-function sunflower(x, z, s) {
-  const g = new THREE.Group()
-  const stem = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.25, 0.07),
-    new THREE.MeshLambertMaterial({ color: 0x3f7a26 }))
-  stem.position.y = 0.62; stem.castShadow = true
-  g.add(stem)
-  const mat = new THREE.MeshLambertMaterial({ map: sunflowerTex, alphaTest: 0.4, side: THREE.DoubleSide })
-  for (const ry of [0, Math.PI / 2]) {
-    const p = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.95), mat)
-    p.position.y = 1.5; p.rotation.y = ry; p.castShadow = true
-    g.add(p)
-  }
-  g.position.set(x, 0, z); g.scale.setScalar(s)
-  scene.add(g)
-}
-sunflower(-2.4, -1.3, 1.0); sunflower(2.6, -1.7, 1.1); sunflower(3.3, -0.7, 0.8)
-
-// blocky clouds + square sun
-const cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff })
-function cloud(x, y, z, s) {
-  const g = new THREE.Group()
-  const a = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.55, 1.3), cloudMat); g.add(a)
-  const b = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.5, 1.1), cloudMat)
-  b.position.set(-0.4, 0.5, 0); g.add(b)
-  g.position.set(x, y, z); g.scale.setScalar(s)
-  scene.add(g)
-}
-cloud(-5, 7.2, -13, 1.0); cloud(4.5, 8.2, -15, 1.3); cloud(0, 9, -18, 1.6)
-const sunSq = new THREE.Mesh(new THREE.PlaneGeometry(3, 3),
-  new THREE.MeshBasicMaterial({ color: 0xffeeaa, fog: false }))
-sunSq.position.set(-10.5, 7.6, -17)
-const sunIn = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.9),
-  new THREE.MeshBasicMaterial({ color: 0xfff6cc, fog: false }))
-sunIn.position.set(-10.5, 7.6, -16.9)
-scene.add(sunSq, sunIn)
-
-// camera presets per shot
+// ---- camera presets per shot ----
 function placeCam(target, dist, azDeg, elDeg, fov) {
   const az = azDeg * Math.PI / 180, el = elDeg * Math.PI / 180
   camera.fov = fov
@@ -215,29 +504,38 @@ function placeCam(target, dist, azDeg, elDeg, fov) {
   camera.updateProjectionMatrix()
 }
 const U = hero.userData
-if (shot === 'tilt') {            // pfp: reference-style tilted head close-up
+if (shot === 'tilt') {            // pfp: tilted close-up, raised arm, lantern low
   hero.rotation.z = -0.30; hero.rotation.y = 0.12; hero.position.y = 0.25
   U.head.rotation.z = -0.10
-  U.armL.rotation.x = -1.15; U.armL.rotation.z = 0.30
-  U.armR.rotation.x = 0.30
-  placeCam(new THREE.Vector3(0.50, 2.90, 0), 3.15, 20, 6, 42)
-} else if (shot === 'wideTR') {   // YouTube: hero large right, tilted
-  hero.position.x = 1.6
-  hero.rotation.z = -0.20; hero.rotation.y = 0.12
+  U.armL.rotation.x = -2.55; U.armL.rotation.z = 0.35
+  U.armR.rotation.x = -0.55; U.armR.rotation.z = -0.30
+  U.armL.userData.lantern.visible = false
+  U.armR.userData.lantern.visible = false   // pfp: clean close-up, no cropped lantern
+  placeCam(new THREE.Vector3(0.30, 2.85, 0), 3.5, 19, 4, 42)
+} else if (shot === 'wideTR') {   // YouTube: hero right, lantern in right hand
+  hero.position.x = 1.7; hero.position.y = 0.1
+  hero.rotation.z = -0.19; hero.rotation.y = 0.12
   U.head.rotation.z = -0.08
-  U.armL.rotation.x = -0.85; U.armL.rotation.z = 0.22
-  placeCam(new THREE.Vector3(0.85, 2.6, 0), 6.0, 24, 10, 42)
-} else if (shot === 'wideTL') {   // TikTok: hero large left, tilted (mirror)
-  hero.position.x = -1.6
-  hero.rotation.z = 0.20; hero.rotation.y = -0.12
+  U.armL.rotation.x = -1.25; U.armL.rotation.z = 0.25
+  U.armR.rotation.x = -0.45; U.armR.rotation.z = -0.15
+  U.armL.userData.lantern.visible = false
+  placeCam(new THREE.Vector3(0.65, 2.65, 0), 6.1, 23, 5, 42)
+} else if (shot === 'wideTL') {   // TikTok: hero left, lantern in left hand
+  hero.position.x = -1.7; hero.position.y = 0.1
+  hero.rotation.z = 0.19; hero.rotation.y = -0.12
   U.head.rotation.z = 0.08
-  U.armR.rotation.x = -0.85; U.armR.rotation.z = -0.22
-  placeCam(new THREE.Vector3(-0.85, 2.6, 0), 6.0, -24, 10, 42)
-} else {                          // posterT: vertical, hero center tilted
+  U.armR.rotation.x = -1.25; U.armR.rotation.z = -0.25
+  U.armL.rotation.x = -0.45; U.armL.rotation.z = 0.15
+  U.armR.userData.lantern.visible = false
+  placeCam(new THREE.Vector3(-0.65, 2.65, 0), 6.1, -23, 5, 42)
+} else {                          // posterT: vertical center hero
+  hero.position.x = 0.15; hero.position.y = 0.1
   hero.rotation.z = -0.16; hero.rotation.y = 0.12
   U.head.rotation.z = -0.07
-  U.armL.rotation.x = -0.7; U.armL.rotation.z = 0.18
-  placeCam(new THREE.Vector3(0.15, 2.5, 0), 7.3, 22, 9, 42)
+  U.armL.rotation.x = -1.0; U.armL.rotation.z = 0.2
+  U.armR.rotation.x = -0.55; U.armR.rotation.z = -0.15
+  U.armL.userData.lantern.visible = false
+  placeCam(new THREE.Vector3(0.1, 2.55, 0), 7.4, 21, 5, 42)
 }
 
 let rendered = false
