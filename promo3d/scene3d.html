@@ -1,0 +1,239 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Herobrine 3D promo</title>
+<style>html,body{margin:0;padding:0;overflow:hidden;background:#79a6ff}canvas{display:block}</style>
+<script type="importmap">
+  { "imports": { "three": "../node_modules/three/build/three.module.js" } }
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three'
+
+const params = new URLSearchParams(location.search)
+const shot = params.get('shot') || 'pfp'
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
+renderer.setPixelRatio(1)
+renderer.setSize(innerWidth, innerHeight)
+renderer.shadowMap.enabled = true
+renderer.shadowMap.type = THREE.PCFSoftShadowMap
+document.body.appendChild(renderer.domElement)
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight
+  camera.updateProjectionMatrix()
+  renderer.setSize(innerWidth, innerHeight)
+})
+
+const scene = new THREE.Scene()
+scene.background = new THREE.Color(0x79a6ff)
+scene.fog = new THREE.Fog(0xa8c8f0, 20, 52)
+
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 120)
+
+scene.add(new THREE.HemisphereLight(0xcfe5ff, 0x8a7a5a, 0.95))
+scene.add(new THREE.AmbientLight(0xffffff, 0.28))
+const sun = new THREE.DirectionalLight(0xfff2d8, 1.7)
+sun.position.set(6, 11, 7)
+sun.castShadow = true
+sun.shadow.mapSize.set(2048, 2048)
+sun.shadow.camera.left = -9; sun.shadow.camera.right = 9
+sun.shadow.camera.top = 10; sun.shadow.camera.bottom = -4
+sun.shadow.camera.far = 40
+sun.shadow.bias = -0.0004
+scene.add(sun)
+
+const mgr = new THREE.LoadingManager()
+const tl = new THREE.TextureLoader(mgr)
+function loadTex(path, rx = 1, ry = 1) {
+  const t = tl.load(path)
+  t.magFilter = THREE.NearestFilter
+  t.minFilter = THREE.NearestFilter
+  t.generateMipmaps = false
+  t.colorSpace = THREE.SRGBColorSpace
+  if (rx !== 1 || ry !== 1) {
+    t.wrapS = t.wrapT = THREE.RepeatWrapping
+    t.repeat.set(rx, ry)
+  }
+  return t
+}
+const skinTex = loadTex('textures/skin.png')
+const hayTop = loadTex('textures/hay_top.png', 3, 3)
+const haySide = loadTex('textures/hay_side.png', 4, 1)
+const redWool = loadTex('textures/red_wool.png', 4, 1)
+const grassTex = loadTex('textures/grass.png', 60, 60)
+const leavesTex = loadTex('textures/leaves.png')
+const logTex = loadTex('textures/oak_log.png', 1, 2)
+const sunflowerTex = loadTex('textures/sunflower.png')
+
+function faceTex(x, y, w, h) {
+  const t = skinTex.clone()
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping
+  t.repeat.set(w / 64, h / 64)
+  t.offset.set(x / 64, 1 - (y + h) / 64)
+  t.needsUpdate = true
+  return t
+}
+function part(w, h, d, f) {
+  const mats = [f.right, f.left, f.top, f.bottom, f.front, f.back].map(([x, y, fw, fh]) =>
+    new THREE.MeshLambertMaterial({ map: faceTex(x, y, fw, fh) }))
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats)
+  m.castShadow = true
+  return m
+}
+const S = 0.1
+const HEAD = { right:[0,8,8,8], front:[8,8,8,8], left:[16,8,8,8], back:[24,8,8,8], top:[8,0,8,8], bottom:[16,0,8,8] }
+const TORSO = { right:[16,20,4,12], front:[20,20,8,12], left:[28,20,4,12], back:[32,20,8,12], top:[20,16,8,4], bottom:[28,16,8,4] }
+const ARMR = { right:[40,20,4,12], front:[44,20,4,12], left:[48,20,4,12], back:[52,20,4,12], top:[44,16,4,4], bottom:[48,16,4,4] }
+const ARML = { right:[32,52,4,12], front:[36,52,4,12], left:[40,52,4,12], back:[44,52,4,12], top:[36,48,4,4], bottom:[40,48,4,4] }
+const LEGR = { right:[4,20,4,12], front:[8,20,4,12], left:[12,20,4,12], back:[16,20,4,12], top:[8,16,4,4], bottom:[12,16,4,4] }
+const LEGL = { right:[20,52,4,12], front:[24,52,4,12], left:[28,52,4,12], back:[32,52,4,12], top:[24,48,4,4], bottom:[28,48,4,4] }
+
+function buildHerobrine() {
+  const g = new THREE.Group()
+  const legR = part(4*S, 12*S, 4*S, LEGR); legR.position.set(-2*S, 6*S, 0)
+  const legL = part(4*S, 12*S, 4*S, LEGL); legL.position.set(2*S, 6*S, 0)
+  const torso = part(8*S, 12*S, 4*S, TORSO); torso.position.set(0, 18*S, 0)
+  const head = part(8*S, 8*S, 8*S, HEAD); head.position.set(0, 28*S, 0)
+  g.add(legR, legL, torso, head)
+  const armR = new THREE.Group(); armR.position.set(-6*S, 24*S, 0)
+  const armRMesh = part(4*S, 12*S, 4*S, ARMR); armRMesh.position.y = -6*S
+  armR.add(armRMesh); armR.rotation.z = -0.07
+  const armL = new THREE.Group(); armL.position.set(6*S, 24*S, 0)
+  const armLMesh = part(4*S, 12*S, 4*S, ARML); armLMesh.position.y = -6*S
+  armL.add(armLMesh); armL.rotation.z = 0.07
+  g.add(armR, armL)
+  // summer straw hat: wide brim + crown + red band (pack hay / red wool textures)
+  const hat = new THREE.Group()
+  const brimMats = [
+    new THREE.MeshLambertMaterial({ map: haySide }),
+    new THREE.MeshLambertMaterial({ map: haySide }),
+    new THREE.MeshLambertMaterial({ map: hayTop }),
+    new THREE.MeshLambertMaterial({ map: haySide }),
+  ]
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.60, 0.67, 0.06, 28), brimMats)
+  brim.position.y = 0.03
+  const band = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.405, 0.425, 0.13, 28),
+    new THREE.MeshLambertMaterial({ map: redWool }))
+  band.position.y = 0.125
+  const crownMats = [
+    new THREE.MeshLambertMaterial({ map: haySide }),
+    new THREE.MeshLambertMaterial({ map: haySide }),
+    new THREE.MeshLambertMaterial({ map: hayTop }),
+    new THREE.MeshLambertMaterial({ map: haySide }),
+  ]
+  const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.40, 0.30, 28), crownMats)
+  crown.position.y = 0.24
+  hat.add(brim, band, crown)
+  hat.traverse((o) => { if (o.isMesh) o.castShadow = true })
+  hat.position.y = 32 * S
+  hat.rotation.x = -0.03
+  g.add(hat)
+  return g
+}
+
+const hero = buildHerobrine()
+scene.add(hero)
+
+// ground
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(90, 90),
+  new THREE.MeshLambertMaterial({ map: grassTex }))
+ground.rotation.x = -Math.PI / 2
+ground.receiveShadow = true
+scene.add(ground)
+
+// trees
+function tree(x, z, s) {
+  const g = new THREE.Group()
+  const trunk = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.8, 0.55),
+    new THREE.MeshLambertMaterial({ map: logTex }))
+  trunk.position.y = 1.4; trunk.castShadow = true
+  const c1 = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.7, 2.3),
+    new THREE.MeshLambertMaterial({ map: leavesTex }))
+  c1.position.y = 3.6; c1.castShadow = true
+  const c2 = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.2, 1.5),
+    new THREE.MeshLambertMaterial({ map: leavesTex }))
+  c2.position.set(0.3, 4.8, 0.2); c2.castShadow = true
+  g.add(trunk, c1, c2)
+  g.position.set(x, 0, z); g.scale.setScalar(s)
+  scene.add(g)
+}
+tree(-4.4, -3.6, 1.0); tree(4.8, -4.6, 1.15); tree(-5.6, 1.8, 0.8)
+
+// sunflowers (crossed texture planes on stems)
+function sunflower(x, z, s) {
+  const g = new THREE.Group()
+  const stem = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.25, 0.07),
+    new THREE.MeshLambertMaterial({ color: 0x3f7a26 }))
+  stem.position.y = 0.62; stem.castShadow = true
+  g.add(stem)
+  const mat = new THREE.MeshLambertMaterial({ map: sunflowerTex, alphaTest: 0.4, side: THREE.DoubleSide })
+  for (const ry of [0, Math.PI / 2]) {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.95), mat)
+    p.position.y = 1.5; p.rotation.y = ry; p.castShadow = true
+    g.add(p)
+  }
+  g.position.set(x, 0, z); g.scale.setScalar(s)
+  scene.add(g)
+}
+sunflower(-2.4, -1.3, 1.0); sunflower(2.6, -1.7, 1.1); sunflower(3.3, -0.7, 0.8)
+
+// blocky clouds + square sun
+const cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff })
+function cloud(x, y, z, s) {
+  const g = new THREE.Group()
+  const a = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.55, 1.3), cloudMat); g.add(a)
+  const b = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.5, 1.1), cloudMat)
+  b.position.set(-0.4, 0.5, 0); g.add(b)
+  g.position.set(x, y, z); g.scale.setScalar(s)
+  scene.add(g)
+}
+cloud(-5, 7.2, -13, 1.0); cloud(4.5, 8.2, -15, 1.3); cloud(0, 9, -18, 1.6)
+const sunSq = new THREE.Mesh(new THREE.PlaneGeometry(3, 3),
+  new THREE.MeshBasicMaterial({ color: 0xffeeaa, fog: false }))
+sunSq.position.set(-10.5, 7.6, -17)
+const sunIn = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.9),
+  new THREE.MeshBasicMaterial({ color: 0xfff6cc, fog: false }))
+sunIn.position.set(-10.5, 7.6, -16.9)
+scene.add(sunSq, sunIn)
+
+// camera presets per shot
+function placeCam(target, dist, azDeg, elDeg, fov) {
+  const az = azDeg * Math.PI / 180, el = elDeg * Math.PI / 180
+  camera.fov = fov
+  camera.position.set(
+    target.x + dist * Math.sin(az) * Math.cos(el),
+    target.y + dist * Math.sin(el),
+    target.z + dist * Math.cos(az) * Math.cos(el))
+  camera.lookAt(target)
+  camera.aspect = innerWidth / innerHeight
+  camera.updateProjectionMatrix()
+}
+if (shot === 'pfp') {
+  placeCam(new THREE.Vector3(0, 2.72, 0), 3.1, 22, 7, 40)
+} else if (shot === 'wideR') {
+  hero.position.x = 1.5
+  placeCam(new THREE.Vector3(0, 2.95, 0), 7.4, 25, 9, 42)
+} else if (shot === 'wideL') {
+  hero.position.x = -1.5
+  placeCam(new THREE.Vector3(0, 2.95, 0), 7.4, -25, 9, 42)
+} else { // poster
+  placeCam(new THREE.Vector3(0, 2.05, 0), 8.1, 23, 8, 42)
+}
+
+let rendered = false
+function finish() {
+  if (rendered) return
+  rendered = true
+  renderer.render(scene, camera)
+  window.__ready = true
+}
+mgr.onLoad = finish
+setTimeout(finish, 9000)
+</script>
+</body>
+</html>
