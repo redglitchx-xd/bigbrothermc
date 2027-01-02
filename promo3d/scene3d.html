@@ -36,6 +36,7 @@ const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 22
 
 // ---- lights: warm sunset key + orange rim + lantern/campfire points ----
 scene.add(new THREE.HemisphereLight(0x8fb4ff, 0x55702e, 0.45))
+scene.add(new THREE.AmbientLight(0xffe0b8, 0.14))
 const sun = new THREE.DirectionalLight(0xffe3b0, 1.5)
 sun.position.set(6, 10, 8)
 sun.castShadow = true
@@ -45,6 +46,9 @@ sun.shadow.camera.top = 12; sun.shadow.camera.bottom = -6
 sun.shadow.camera.far = 45
 sun.shadow.bias = -0.0004
 scene.add(sun)
+const rim = new THREE.DirectionalLight(0xff9a55, 0.85)
+rim.position.set(-6, 5, -9)
+scene.add(rim)
 
 const mgr = new THREE.LoadingManager()
 const tl = new THREE.TextureLoader(mgr)
@@ -116,6 +120,9 @@ function glowSprite(color, scale, opacity) {
   return s
 }
 {
+  const halo = glowSprite(0xffab52, 14, 0.5); halo.position.set(-9, 5.2, -29)
+  halo.material.fog = false
+  scene.add(halo)
 }
 // dusk clouds
 {
@@ -254,6 +261,7 @@ function lampPost(x, z, withLight, kind) {
   head.position.y = 2.86; head.castShadow = true; g.add(head)
   const cap = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.09, 0.62), ironMat)
   cap.position.y = 3.16; g.add(cap)
+  const glow = glowSprite(0xffb45c, 1.5, 0.5); glow.position.y = 2.86; g.add(glow)
   if (withLight) {
     const pl = new THREE.PointLight(0xffa640, 5, 9, 1.8)
     pl.position.y = 2.86; g.add(pl)
@@ -292,6 +300,10 @@ function stringLights(a, b, sag, n) {
   }
 }
 
+stringLights(new THREE.Vector3(-6.5, 5.6, -5.5), new THREE.Vector3(6.8, 5.8, -6.0), 1.15, 25)
+stringLights(new THREE.Vector3(6.8, 5.8, -6.0), new THREE.Vector3(4.9, 2.6, -1.1), 0.55, 11)
+stringLights(new THREE.Vector3(-5.4, 4.6, -2.8), new THREE.Vector3(-4.1, 2.5, -2.4), 0.4, 7)
+
 // ---- campfire ----
 {
   const g = new THREE.Group()
@@ -314,6 +326,7 @@ function stringLights(a, b, sag, n) {
     const f = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.95), fireMat)
     f.position.y = 0.55; f.rotation.y = ry; g.add(f)
   }
+  const fglow = glowSprite(0xff8a30, 1.9, 0.5); fglow.position.y = 0.6; g.add(fglow)
   const pl = new THREE.PointLight(0xff8a30, 7, 9, 1.8); pl.position.y = 1.0; g.add(pl)
   g.position.set(-4.3, groundH(-4.3, -3.8), -3.8)
   scene.add(g)
@@ -366,6 +379,24 @@ function crossPlant(x, z, w, h, mat, seedRot) {
     scene.add(g)
   }
 }
+// fireflies + pollen sparkles
+{
+  const fr = seeded(4242)
+  for (let i = 0; i < 65; i++) {
+    const s = glowSprite(0xd8ff9a, 0.07 + fr() * 0.1, 0.35 + fr() * 0.5)
+    s.position.set((fr() - 0.5) * 20, 0.3 + fr() * 2.6, -10 + fr() * 12)
+    scene.add(s)
+  }
+  for (let i = 0; i < 18; i++) {
+    const m = new THREE.SpriteMaterial({ map: sparkleTex, color: 0xffffff, transparent: true,
+      opacity: 0.45 + fr() * 0.3, depthWrite: false })
+    const s = new THREE.Sprite(m)
+    s.scale.setScalar(0.16 + fr() * 0.16)
+    s.position.set((fr() - 0.5) * 18, 0.5 + fr() * 3.2, -9 + fr() * 11)
+    scene.add(s)
+  }
+}
+
 // ---- Herobrine (skin UV boxes, straw summer hat, held lantern) ----
 function faceTex(x, y, w, h) {
   const t = skinTex.clone()
@@ -414,6 +445,7 @@ function buildLantern() {
   cap.position.y = 0.25; g.add(cap)
   const base = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.07, 0.42), ironMat)
   base.position.y = -0.25; g.add(base)
+  const gl = glowSprite(0xffb45c, 1.35, 0.55); g.add(gl)
   const pl = new THREE.PointLight(0xffa640, 5, 8.5, 1.8); g.add(pl)
   return g
 }
