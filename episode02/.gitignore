@@ -1,0 +1,7 @@
+*.blend
+*.blend1
+renders/
+captions/_slate.png
+__pycache__/
+# The compact captions + SFX reference cut is a delivered asset (root .gitignore ignores *.mp4).
+!captions_sfx_reference.mp4
