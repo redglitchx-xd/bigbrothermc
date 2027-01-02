@@ -116,8 +116,8 @@ scene.add(sun.target)
 // +x east, -z north. All story ground is y=0 (set pieces flattened):
 // generator clearing (-14,0) with snowman (-11,2.2) + campfire (-12.3,-1.8),
 // frozen lake centred (10,-10) radii 9x7, shelter hill west (-17,10).
-const LAKE = (x, z) => ((x - 10) / 9) ** 2 + ((z + 10) / 7) ** 2 < 1
-const LAKE_RIM = (x, z) => ((x - 10) / 10.1) ** 2 + ((z + 10) / 8.1) ** 2 < 1 && !LAKE(x, z)
+const LAKE = (x, z) => ((x - 10) / 11) ** 2 + ((z + 10) / 8.5) ** 2 < 1
+const LAKE_RIM = (x, z) => ((x - 10) / 12.1) ** 2 + ((z + 10) / 9.6) ** 2 < 1 && !LAKE(x, z)
 const HILL = (x, z) => Math.hypot(x + 17, z - 10) < 8.2
 const ROOM = (cx, cz) => cx >= -19 && cx <= -15 && cz >= 8 && cz <= 12
 const TUNNEL = (cx, cz) => cx >= -14 && cx <= -9 && cz >= 10 && cz <= 11
@@ -139,6 +139,10 @@ function cellTop(cx, cz) {
   // Flatten set-piece clearings.
   const flat0 = (px, pz, r) => { const d = Math.hypot(x - px, z - pz); return 1 - smooth((d - r * 0.55) / (r * 0.6)) }
   h = Math.round(h * (1 - Math.max(flat0(-13.5, 0.5, 7), flat0(4.5, -3.5, 6), flat0(-11, 9.5, 5) * (x < -7 ? 1 : 0))))
+  // Herobrine entrance path: keep it walkable/flat so he reads against the snow.
+  const abx = 3.6, abz = 8.6, tt = Math.max(0, Math.min(1, ((x + 16.5) * abx + (z + 9.5) * abz) / (abx * abx + abz * abz)))
+  const dp = Math.hypot(x - (-16.5 + abx * tt), z - (-9.5 + abz * tt))
+  h = Math.round(h * smooth((dp - 1.2) / 1.8))
   if (LAKE_RIM(x, z)) h = 0
   return Math.max(-1, Math.min(5, h))
 }
@@ -643,20 +647,7 @@ const steveEye = mesh(plane, flat(0xffffff), -0.125, 0.21875, 0.253, steve.head)
 steveEye.scale.set(0.125, 0.0625, 1)
 steveEye.visible = false
 const steveEyeGlow = mesh(plane, new T.MeshBasicMaterial({ map: haloMap, color: 0xd8f4ff, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }), -0.125, 0.21875, 0.254, steve.head)
-steveEyeGlow.scale.set(0.2, 0.13, 1)
-const reflCanvas = document.createElement('canvas'); reflCanvas.width = reflCanvas.height = 128
-const rc = reflCanvas.getContext('2d')
-const px = (x, y, w, h, c) => { rc.fillStyle = c; rc.fillRect(x * 16, y * 16, w * 16, h * 16) }
-for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) px(x, y, 1, 1, '#b0825a')
-for (let x = 0; x < 8; x++) { px(x, 0, 1, 1, '#2e2119'); px(x, 1, 1, 1, '#3a2a1c') }
-px(0, 2, 1, 1, '#3a2a1c'); px(7, 2, 1, 1, '#3a2a1c'); px(0, 3, 1, 1, '#3a2a1c'); px(7, 3, 1, 1, '#3a2a1c')
-px(1, 3, 2, 1, '#ffffff')
-px(5, 3, 1, 1, '#463c8a'); px(6, 3, 1, 1, '#ffffff')
-px(3, 4, 2, 1, '#9a6f4b'); px(3, 5, 2, 1, '#6e4a33'); px(2, 5, 1, 1, '#8a5f42'); px(5, 5, 1, 1, '#8a5f42')
-rc.globalCompositeOperation = 'destination-in'; rc.beginPath(); rc.roundRect(2, 2, 124, 124, 26); rc.fill()
-const reflFaceTex = new T.CanvasTexture(reflCanvas); reflFaceTex.wrapT = T.RepeatWrapping; reflFaceTex.repeat.y = -1; reflFaceTex.offset.y = 1
-const reflFace = mesh(new T.PlaneGeometry(0.62, 0.62).rotateX(-PI / 2), new T.MeshBasicMaterial({ map: reflFaceTex, color: 0xdcebf8, transparent: true, opacity: 0, depthWrite: false }), 6.15, 0.025, -5.1)
-reflFace.rotation.y = -0.73; reflFace.renderOrder = 4
+steveEyeGlow.scale.set(0.25, 0.16, 1)
 // Pickaxe gripped on Herobrine's right hand (Episode 1 grip: handle at (3,12)).
 const heroPick = heldItem(tex.iron_pickaxe, hero.arms[0], 3, 12, 0.72)
 heroPick.position.set(0, -0.64, 0.04)
@@ -699,22 +690,22 @@ function makeMover(list) {
 }
 const steveMover = makeMover([
   [0, -13.2, 1.6], [9, -12.7, 1.2], [16, -12.7, 1.2], [29, 3.8, -3.0], [35, 3.8, -3.0],
-  [38, 6.8, -5.8], [46, 6.8, -5.8], [50, -0.5, 2.8], [55, -7.5, 8.6], [60, -11.8, 10.3],
+  [38, 8.2, -6.8], [46, 8.2, -6.8], [50, -0.5, 2.8], [55, -7.5, 8.6], [60, -11.8, 10.3],
   [63.5, -15.9, 10.6], [67, -15.95, 10.9], [92, -15.95, 10.9], [96, -15.9, 11.15], [100, -15.95, 10.55],
   [118, -15.95, 10.55], [123, -16.95, 11.1], [150, -16.95, 11.1],
 ])
 const heroMover = makeMover([
-  [0, -16.5, -9.5], [9, -12.9, -0.9], [16, -12.9, -0.9], [29, 7.0, -3.9], [46, 7.0, -3.9],
+  [0, -16.5, -9.5], [9, -12.9, -0.9], [16, -12.9, -0.9], [29, 6.15, -4.35], [44, 6.15, -4.35], [46, 7.3, -5.2],
   [50.5, -1.0, 3.2], [55.5, -7.8, 8.8], [60, -12.0, 10.3], [63.5, -16.3, 11.0],
   [65, -15.85, 9.3], [67, -17.9, 9.4], [92, -17.9, 9.4], [94, -18.25, 10.35], [96, -17.25, 11.2], [98.5, -17.05, 11.2],
   [101.5, -17.0, 11.2], [104, -17.0, 11.2], [108, -18.25, 10.35], [112, -17.9, 9.4], [150, -17.9, 9.4],
 ])
 const steveFace = (t) => keysA(t, [
-  [0, 2.5], [8.5, 2.5], [11, 3.02], [29, 1.15], [38, 2.41], [46, 2.41], [63, -2.2],
+  [0, 2.5], [8.5, 2.5], [11, 3.02], [29, 1.15], [38, 2.6], [46, 2.6], [63, -2.2],
   [67, -2.23], [92, -2.23], [100, -1.57], [118, -1.57], [123, -0.6], [130, -0.6], [136, 2.14], [150, 2.14],
 ])
 const heroFace = (t) => keysA(t, [
-  [0, 0.8], [9, -0.12], [14, -0.12], [16, 1.95], [29, 1.95], [32, -1.98], [44, -1.98], [46, 2.6],
+  [0, 0.8], [9, -0.12], [14, -0.12], [16, 1.95], [29, 1.95], [32, 2.45], [44, 2.45], [46, 2.6],
   [63, -2.04], [67, 0.75], [92, 0.75], [98.5, -2.8], [101, -2.9], [104, -3.0], [112, 1.84], [150, 1.84],
 ])
 function facingOf(mv, t, faceFn) {
@@ -786,7 +777,7 @@ for (let i = 0; i < 16; i++) {
   chips.push(m)
 }
 const rings = TAPS.map(() => {
-  const m = mesh(new T.RingGeometry(0.1, 0.3, 28), new T.MeshBasicMaterial({ color: 0xdff2ff, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide }), 6.22, 0.03, -4.23)
+  const m = mesh(new T.RingGeometry(0.1, 0.3, 28), new T.MeshBasicMaterial({ color: 0xdff2ff, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide }), 6.69, 0.03, -5.01)
   m.rotation.x = -PI / 2
   m.visible = false
   return m
@@ -808,12 +799,12 @@ const SHOTS = [
   [0, 16, [[0, -6.2, 2.35, 8.4], [16, -9.4, 2.15, 6.0]], [[0, -13.4, 1.05, 0.0], [16, -12.9, 1.0, 0.5]], 62],
   [16, 30, [[16, -9.0, 2.6, 5.4], [23, -4.6, 2.35, 2.6], [30, 2.6, 2.0, 0.2]], [[16, -11.8, 1.1, 0.3], [23, -1.8, 1.05, -2.0], [30, 4.9, 1.0, -4.3]], 60],
   [30, 35.5, [[30, 8.6, 1.7, -1.0], [35.5, 8.1, 1.6, -1.6]], [[30, 5.9, 0.9, -4.3], [35.5, 5.8, 0.9, -4.2]], 58],
-  [35.5, 46, [[35.5, 3.5, 1.75, -2.2], [41, 3.9, 1.62, -2.6], [46, 4.0, 1.6, -2.7]], [[35.5, 6.2, 0.05, -5.3], [46, 6.3, 0.05, -5.35]], 66],
+  [35.5, 46, [[35.5, 7.3, 0.95, -2.45], [41, 7.48, 0.85, -2.69], [46, 7.55, 0.82, -2.76]], [[35.5, 8.5, -0.62, -7.0], [46, 8.53, -0.66, -7.03]], 74],
   [46, 60, [[46, 8.8, 2.0, -0.5], [52, 1.5, 2.2, 5.5], [57, -6.0, 2.1, 11.5], [60, -10.8, 1.9, 13.6]], [[46, 5.2, 1.1, -4.6], [52, -1.5, 1.1, 2.5], [57, -8.5, 1.1, 9.0], [60, -13, 1.2, 10.5]], 64],
   [60, 66, [[60, -17.6, 2.1, 8.85], [66, -17.5, 2.0, 9.0]], [[60, -16.2, 1.05, 10.5], [66, -16.3, 1.05, 10.7]], 62],
   [66, 80, [[66, -15.95, 1.85, 8.9], [80, -16.0, 1.8, 9.05]], [[66, -15.95, 1.32, 10.85], [80, -16.0, 1.34, 10.9]], 50],
   [80, 92, [[80, -15.9, 2.0, 11.9], [92, -15.95, 1.95, 11.8]], [[80, -17.9, 1.25, 9.45], [92, -17.95, 1.28, 9.5]], 58],
-  [92, 118, [[92, -16.05, 2.05, 8.95], [105, -16.1, 2.0, 9.1], [118, -16.15, 1.95, 9.2]], [[92, -17.15, 1.0, 10.6], [105, -17.1, 0.95, 10.65], [118, -17.1, 1.0, 10.65]], 60],
+  [92, 118, [[92, -16.0, 2.18, 8.82], [105, -16.05, 2.12, 8.95], [118, -16.1, 2.08, 9.05]], [[92, -17.16, 1.08, 10.52], [105, -17.12, 1.05, 10.58], [118, -17.12, 1.08, 10.6]], 66],
   [118, 150, [[118, -15.85, 2.05, 11.25], [132, -15.9, 1.95, 10.9], [139, -15.75, 1.88, 10.45], [150, -15.72, 1.88, 10.35]], [[118, -16.7, 1.05, 11.0], [132, -16.85, 1.2, 11.1], [139, -16.9, 1.48, 11.15], [150, -16.9, 1.48, 11.15]], [[118, 56], [139, 52], [150, 52]]],
 ]
 const _look = new T.Vector3()
@@ -957,7 +948,7 @@ function animate(t) {
       c.visible = show
       if (!show) continue
       const a = i * 2.39996
-      c.position.set(6.22 + cos(a) * age * 1.7, 0.05 + age * (1.5 + (i % 4) * 0.35) - 5.2 * age * age, -4.23 + sin(a) * age * 1.7)
+      c.position.set(6.69 + cos(a) * age * 1.7, 0.05 + age * (1.5 + (i % 4) * 0.35) - 5.2 * age * age, -5.01 + sin(a) * age * 1.7)
       c.rotation.set(i + age * 11, i * 2, age * 7)
     }
   })
@@ -966,8 +957,7 @@ function animate(t) {
   const twistEye = t >= 139.35 && t < 141.9 && !(t >= 140.05 && t < 140.18) && !(t >= 141.05 && t < 141.16)
   steveEye.visible = reflEye || twistEye
   steveEyeGlow.visible = steveEye.visible
-  steveEyeGlow.material.opacity = twistEye ? 0.4 : reflEye ? 0.22 : 0
-  reflFace.material.opacity = reflEye ? 0.68 : 0
+  steveEyeGlow.material.opacity = twistEye ? 0.4 : reflEye ? 0.34 : 0
   // Breath puffs.
   const breath = (arr, mv, face, off) => {
     arr.forEach((s, i) => {
