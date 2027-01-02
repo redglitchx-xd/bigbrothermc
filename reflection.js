@@ -1,6 +1,8 @@
 import { BufferGeometry, Float32BufferAttribute, PlaneGeometry } from 'three'
 import { Reflector } from './node_modules/three/examples/jsm/objects/Reflector.js'
 
+export const lakeBoost = { value: 0 }
+
 // One horizontal mirror pass for a contiguous body of water. The oblique
 // near plane in Reflector excludes the bottom of the channel. Blend the
 // reflected world over the animated pack texture, not a painted sky map.
@@ -71,8 +73,8 @@ export function frozenLake(scene, cells, iceMap) {
   const geometry = new BufferGeometry()
   geometry.setAttribute('position', new Float32BufferAttribute(positions, 3))
   const surface = new Reflector(geometry, {
-    textureWidth: 288,
-    textureHeight: 512,
+    textureWidth: 576,
+    textureHeight: 1024,
     multisample: 0,
     clipBias: 0.001,
     shader: {
@@ -80,6 +82,7 @@ export function frozenLake(scene, cells, iceMap) {
       uniforms: {
         ...Reflector.ReflectorShader.uniforms,
         frost: { value: null },
+        uBoost: lakeBoost,
       },
       vertexShader: `uniform mat4 textureMatrix;
         varying vec4 projected;
@@ -89,20 +92,20 @@ export function frozenLake(scene, cells, iceMap) {
           world=(modelMatrix*vec4(position,1.)).xyz;
           gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
         }`,
-      fragmentShader: `uniform sampler2D tDiffuse, frost;
+      fragmentShader: `uniform sampler2D tDiffuse, frost;uniform float uBoost;
         varying vec4 projected;
         varying vec3 world;
         void main(){
           vec2 uv=projected.xy/projected.w;
           vec2 stepUV=1.35/vec2(textureSize(tDiffuse,0));
-          vec3 reflected=texture2D(tDiffuse,uv).rgb*4.;
+          vec3 reflected=texture2D(tDiffuse,uv).rgb*4.*(1.+uBoost*.6);
           reflected+=texture2D(tDiffuse,uv+stepUV).rgb;
           reflected+=texture2D(tDiffuse,uv-stepUV).rgb;
           reflected+=texture2D(tDiffuse,uv+vec2(stepUV.x,-stepUV.y)).rgb;
           reflected+=texture2D(tDiffuse,uv+vec2(-stepUV.x,stepUV.y)).rgb;
           float grain=texture2D(frost,fract(vec2(world.x,-world.z)+.5)).g;
           float grazing=1.-abs(normalize(cameraPosition-world).y);
-          float strength=mix(.25,.35,clamp(grazing*grazing-.32*grain,0.,1.));
+          float strength=clamp(mix(.25,.35,clamp(grazing*grazing-.32*grain,0.,1.))+uBoost*.4,0.,.85);
           gl_FragColor=vec4(reflected*.125,strength);
           #include <colorspace_fragment>
         }`,
@@ -120,4 +123,5 @@ export function frozenLake(scene, cells, iceMap) {
     polygonOffsetUnits: -1,
   })
   scene.add(surface)
+  return surface
 }

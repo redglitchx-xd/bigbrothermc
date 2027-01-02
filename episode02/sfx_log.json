@@ -335,9 +335,9 @@
     "gain": 0.65
   },
   {
-    "start_s": 70.4,
-    "file": "open.ogg",
-    "gain": 0.7
+    "start_s": 70.2,
+    "file": "step3.ogg",
+    "gain": 0.65
   },
   {
     "start_s": 70.5,
@@ -345,9 +345,79 @@
     "gain": 0.85
   },
   {
+    "start_s": 70.6,
+    "file": "step1.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 71.0,
+    "file": "step2.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 71.3,
+    "file": "open.ogg",
+    "gain": 0.7
+  },
+  {
+    "start_s": 71.4,
+    "file": "step3.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 71.8,
+    "file": "step1.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 72.2,
+    "file": "step2.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 72.6,
+    "file": "step3.ogg",
+    "gain": 0.65
+  },
+  {
     "start_s": 73.0,
+    "file": "step1.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 73.4,
+    "file": "step2.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 73.8,
+    "file": "step3.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 74.2,
+    "file": "step1.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 74.6,
+    "file": "step2.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 75.0,
+    "file": "step3.ogg",
+    "gain": 0.65
+  },
+  {
+    "start_s": 75.2,
     "file": "close2.ogg",
     "gain": 0.8
+  },
+  {
+    "start_s": 75.4,
+    "file": "step1.ogg",
+    "gain": 0.65
   },
   {
     "start_s": 99.7,

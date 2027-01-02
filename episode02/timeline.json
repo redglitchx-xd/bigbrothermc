@@ -1,6 +1,6 @@
 {
   "title": "I'M NOT SCARED OF THE DARK",
-  "episode": "BIGBROTHERMC Episode 02 (v2 remake)",
+  "episode": "BIGBROTHERMC Episode 02 (v5: mountain house)",
   "fps": 60,
   "duration_s": 150.0,
   "frames": 9000,
@@ -27,32 +27,35 @@
     {
       "id": "S4_storm_run",
       "start_s": 62,
-      "end_s": 70.5
+      "end_s": 82
     },
     {
-      "id": "S5_shelter_entry",
-      "start_s": 70.5,
-      "end_s": 84
-    },
-    {
-      "id": "S6_confession",
-      "start_s": 84,
+      "id": "S5_house_wide",
+      "start_s": 82,
       "end_s": 96
     },
     {
-      "id": "S7_cake",
+      "id": "S6_cake",
       "start_s": 96,
-      "end_s": 127
+      "end_s": 124
     },
     {
-      "id": "S8_twist_outro",
-      "start_s": 127,
+      "id": "S7_twist_outro",
+      "start_s": 124,
       "end_s": 150
     }
   ],
   "dialogue": [
     {
       "id": "D01",
+      "speaker": "STEVE",
+      "start_s": 2.5,
+      "end_s": 5.0,
+      "text": "Come on... just a little more.",
+      "audio": null
+    },
+    {
+      "id": "D02",
       "speaker": "HEROBRINE",
       "start_s": 16.3,
       "end_s": 19.1,
@@ -60,7 +63,7 @@
       "audio": null
     },
     {
-      "id": "D02",
+      "id": "D03",
       "speaker": "STEVE",
       "start_s": 19.4,
       "end_s": 21.4,
@@ -68,7 +71,7 @@
       "audio": null
     },
     {
-      "id": "D03",
+      "id": "D04",
       "speaker": "HEROBRINE",
       "start_s": 38.0,
       "end_s": 40.3,
@@ -76,7 +79,7 @@
       "audio": null
     },
     {
-      "id": "D04",
+      "id": "D05",
       "speaker": "STEVE",
       "start_s": 49.0,
       "end_s": 51.3,
@@ -84,7 +87,7 @@
       "audio": null
     },
     {
-      "id": "D05",
+      "id": "D06",
       "speaker": "STEVE",
       "start_s": 52.0,
       "end_s": 55.6,
@@ -92,7 +95,7 @@
       "audio": null
     },
     {
-      "id": "D06",
+      "id": "D07",
       "speaker": "HEROBRINE",
       "start_s": 56.0,
       "end_s": 58.4,
@@ -100,15 +103,23 @@
       "audio": null
     },
     {
-      "id": "D07",
+      "id": "D08",
       "speaker": "STEVE",
-      "start_s": 73.0,
-      "end_s": 75.8,
-      "text": "Inside. Now, don't let go!",
+      "start_s": 63.5,
+      "end_s": 65.8,
+      "text": "Herobrine! Wait up!",
       "audio": null
     },
     {
-      "id": "D08",
+      "id": "D09",
+      "speaker": "HEROBRINE",
+      "start_s": 75.5,
+      "end_s": 78.8,
+      "text": "I built this place. For nights like this.",
+      "audio": null
+    },
+    {
+      "id": "D10",
       "speaker": "STEVE",
       "start_s": 84.0,
       "end_s": 86.6,
@@ -116,7 +127,7 @@
       "audio": null
     },
     {
-      "id": "D09",
+      "id": "D11",
       "speaker": "HEROBRINE",
       "start_s": 87.0,
       "end_s": 89.8,
@@ -124,7 +135,7 @@
       "audio": null
     },
     {
-      "id": "D10",
+      "id": "D12",
       "speaker": "HEROBRINE",
       "start_s": 101.5,
       "end_s": 104.2,
@@ -132,7 +143,7 @@
       "audio": null
     },
     {
-      "id": "D11",
+      "id": "D13",
       "speaker": "STEVE",
       "start_s": 107.0,
       "end_s": 109.8,
@@ -140,11 +151,27 @@
       "audio": null
     },
     {
-      "id": "D12",
+      "id": "D14",
       "speaker": "HEROBRINE",
-      "start_s": 124.0,
-      "end_s": 126.6,
+      "start_s": 121.5,
+      "end_s": 123.8,
+      "text": "Eat up, little brother.",
+      "audio": null
+    },
+    {
+      "id": "D15",
+      "speaker": "HEROBRINE",
+      "start_s": 126.0,
+      "end_s": 128.6,
       "text": "Best storm ever, huh?",
+      "audio": null
+    },
+    {
+      "id": "D16",
+      "speaker": "STEVE",
+      "start_s": 133.0,
+      "end_s": 135.6,
+      "text": "The storm stopped...",
       "audio": null
     }
   ],
@@ -552,9 +579,9 @@
       "source": "SoundPack.zip (real Minecraft sounds)"
     },
     {
-      "file": "open.ogg",
-      "start_s": 70.4,
-      "gain": 0.7,
+      "file": "step3.ogg",
+      "start_s": 70.2,
+      "gain": 0.65,
       "source": "SoundPack.zip (real Minecraft sounds)"
     },
     {
@@ -564,9 +591,93 @@
       "source": "SoundPack.zip (real Minecraft sounds)"
     },
     {
-      "file": "close2.ogg",
+      "file": "step1.ogg",
+      "start_s": 70.6,
+      "gain": 0.65,
+      "source": "SoundPack.zip (real Minecraft sounds)"
+    },
+    {
+      "file": "step2.ogg",
+      "start_s": 71.0,
+      "gain": 0.65,
+      "source": "SoundPack.zip (real Minecraft sounds)"
+    },
+    {
+      "file": "open.ogg",
+      "start_s": 71.3,
+      "gain": 0.7,
+      "source": "SoundPack.zip (real Minecraft sounds)"
+    },
+    {
+      "file": "step3.ogg",
+      "start_s": 71.4,
+      "gain": 0.65,
+      "source": "SoundPack.zip (real Minecraft sounds)"
+    },
+    {
+      "file": "step1.ogg",
+      "start_s": 71.8,
+      "gain": 0.65,
+      "source": "SoundPack.zip (real Minecraft sounds)"
+    },
+    {
+      "file": "step2.ogg",
+      "start_s": 72.2,
+      "gain": 0.65,
+      "source": "SoundPack.zip (real Minecraft sounds)"
+    },
+    {
+      "file": "step3.ogg",
+      "start_s": 72.6,
+      "gain": 0.65,
+      "source": "SoundPack.zip (real Minecraft sounds)"
+    },
+    {
+      "file": "step1.ogg",
       "start_s": 73.0,
+      "gain": 0.65,
+      "source": "SoundPack.zip (real Minecraft sounds)"
+    },
+    {
+      "file": "step2.ogg",
+      "start_s": 73.4,
+      "gain": 0.65,
+      "source": "SoundPack.zip (real Minecraft sounds)"
+    },
+    {
+      "file": "step3.ogg",
+      "start_s": 73.8,
+      "gain": 0.65,
+      "source": "SoundPack.zip (real Minecraft sounds)"
+    },
+    {
+      "file": "step1.ogg",
+      "start_s": 74.2,
+      "gain": 0.65,
+      "source": "SoundPack.zip (real Minecraft sounds)"
+    },
+    {
+      "file": "step2.ogg",
+      "start_s": 74.6,
+      "gain": 0.65,
+      "source": "SoundPack.zip (real Minecraft sounds)"
+    },
+    {
+      "file": "step3.ogg",
+      "start_s": 75.0,
+      "gain": 0.65,
+      "source": "SoundPack.zip (real Minecraft sounds)"
+    },
+    {
+      "file": "close2.ogg",
+      "start_s": 75.2,
       "gain": 0.8,
+      "source": "SoundPack.zip (real Minecraft sounds)"
+    },
+    {
+      "file": "step1.ogg",
+      "start_s": 75.4,
+      "gain": 0.65,
       "source": "SoundPack.zip (real Minecraft sounds)"
     },
     {

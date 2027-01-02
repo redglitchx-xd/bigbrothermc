@@ -1,4 +1,5 @@
 import * as T from 'three'
+export const nightMix = { value: 0 }
 // Sunset follows the same direction as the key light. Use screen-independent
 // angular coordinates so a turn or a change in lens never moves the sun.
 export function twilight(scene, renderer, sun, leaves, plants, lava) {
@@ -9,10 +10,10 @@ export function twilight(scene, renderer, sun, leaves, plants, lava) {
     new T.ShaderMaterial({
       side: T.BackSide,
       depthWrite: false,
-      uniforms: { time, direction },
+      uniforms: { time, direction, uNight: nightMix },
       vertexShader: `varying vec3 ray;
   void main(){ray=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);}`,
-      fragmentShader: `varying vec3 ray;uniform float time;uniform vec3 direction;
+      fragmentShader: `uniform float uNight;varying vec3 ray;uniform float time;uniform vec3 direction;
   float hash(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.21);}
   void main(){
     vec3 d=normalize(ray);float y=max(0.,d.y);
@@ -29,6 +30,7 @@ export function twilight(scene, renderer, sun, leaves, plants, lava) {
     c=mix(c,vec3(1.,.68,.53),step(.7,noise)*.28*smoothstep(.14,.35,r)*smoothstep(.02,.18,y)*(1.-smoothstep(.37,.8,y)));
     vec2 cell=(d.xz/(y+.12))*80.;
     if(hash(floor(cell))>.994 &&length(fract(cell)-.5)<.13)c+=vec3(.44)*smoothstep(.4,.8,y);
+    c*=1.-.92*uNight;
     gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>
   }`,
@@ -83,6 +85,7 @@ export function valleyMist(materials) {
     mat.customProgramCacheKey = () => key + ':valley'
     mat.onBeforeCompile = (s, r) => {
       previous.call(mat, s, r)
+      s.uniforms.uNight = nightMix
       s.vertexShader =
         'varying vec3 airPos;\n' +
         s.vertexShader.replace(
@@ -95,7 +98,7 @@ export function valleyMist(materials) {
  airPos=(modelMatrix*air).xyz;`,
         )
       s.fragmentShader =
-        'varying vec3 airPos;\n' +
+        'uniform float uNight;varying vec3 airPos;\n' +
         s.fragmentShader.replace(
           '#include <fog_fragment>',
           `
@@ -106,7 +109,7 @@ export function valleyMist(materials) {
  vec3 veil=mix(vec3(.69,.76,.90),vec3(1.,.78,.63),scatter);
  float density=.39*smoothstep(5.,33.,dist)+.19*low*smoothstep(7.,26.,dist);
  density=mix(density,.98,smoothstep(32.,91.,dist));
- gl_FragColor.rgb=mix(gl_FragColor.rgb,veil,density);`,
+ gl_FragColor.rgb=mix(gl_FragColor.rgb,veil*(1.-.9*uNight),density);`,
         )
     }
   }

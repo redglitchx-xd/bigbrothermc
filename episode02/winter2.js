@@ -301,7 +301,7 @@ export function winter(scene, hero, tex, ramp, glow) {
         -0.054,
       )
     }
-    torch.visible = t >= 70.5
+    torch.visible = false
     const set = ramp(t, 70.5, 71.1)
     torch.scale.setScalar(set)
     torch.position.set(1.6, 0, -5.95)

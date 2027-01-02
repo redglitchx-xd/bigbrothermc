@@ -28,7 +28,7 @@ events = [
     ("glass3.ogg", 35.75, 0.85), ("break1.ogg", 35.82, 0.5),
     ("lavapop.ogg", 2.4, 0.3), ("lavapop.ogg", 6.7, 0.35), ("lavapop.ogg", 11.2, 0.3), ("lavapop.ogg", 14.8, 0.25),
     ("crackle2.ogg", 3.1, 0.3), ("crackle3.ogg", 7.9, 0.3), ("crackle2.ogg", 10.4, 0.25),
-    ("open.ogg", 70.4, 0.7), ("close2.ogg", 73.0, 0.8),
+    ("open.ogg", 71.3, 0.7), ("close2.ogg", 75.2, 0.8),
     ("place1.ogg", 99.7, 0.6),
     ("add_candle1.ogg", 103.9, 0.6),
     ("eat1.ogg", 112.7, 0.75), ("eat2.ogg", 113.9, 0.7), ("burp.ogg", 116.3, 0.6),
@@ -47,7 +47,7 @@ while t < 48.2:
     events.append((f"step{(i % 3) + 1}.ogg", round(t, 2), 0.6)); t += 0.45; i += 1
 t = 62.2
 i = 0
-while t < 70.0:
+while t < 75.6:
     events.append((f"step{(i % 3) + 1}.ogg", round(t, 2), 0.65)); t += 0.4; i += 1
 events.sort(key=lambda e: e[1])
 for f, _, _ in events:
@@ -61,11 +61,11 @@ for k, f in enumerate(amb_in):
     args += ["-i", os.path.join(SND, f)]
 fc = ";".join([
     "[0:a]asplit=2[ra][rb]",
-    "[ra]atrim=0:66,afade=t=in:st=43.5:d=8.5,afade=t=out:st=63:d=3,volume=0.85[rainOut]",
-    "[rb]lowpass=f=900,afade=t=in:st=66:d=2.5,afade=t=out:st=146.5:d=3.5,volume=0.5[rainIn]",
-    "[1:a]afade=t=in:st=47:d=9,afade=t=out:st=68:d=2.5,volume=0.5[rain2]",
+    "[ra]atrim=0:80,afade=t=in:st=43.5:d=8.5,afade=t=out:st=73:d=3,volume=0.85[rainOut]",
+    "[rb]lowpass=f=900,afade=t=in:st=76:d=2.5,afade=t=out:st=146.5:d=3.5,volume=0.5[rainIn]",
+    "[1:a]afade=t=in:st=47:d=9,afade=t=out:st=76:d=2.5,volume=0.5[rain2]",
     "[2:a]afade=t=in:st=0:d=1.2,afade=t=out:st=146.5:d=3.5,volume=0.4[camp]",
-    "[3:a]afade=t=in:st=70.5:d=3,afade=t=out:st=146.5:d=3.5,volume=0.5[furn1]",
+    "[3:a]afade=t=in:st=74:d=3,afade=t=out:st=146.5:d=3.5,volume=0.5[furn1]",
     "[4:a]afade=t=in:st=74:d=4,afade=t=out:st=146.5:d=3.5,volume=0.25[furn2]",
     "[5:a]asplit=2[ca][cb]",
     "[ca]atrim=0:6.5,afade=t=in:st=1.2:d=2.2,afade=t=out:st=3.6:d=2.9,volume=0.55,adelay=53200:all=1[caveA]",
@@ -99,27 +99,31 @@ print(f"wrote {m4a} ({os.path.getsize(m4a)} bytes) and {mp3}")
 
 # ---------------------------------------------------------------- timeline.json + log
 lines = [
+    (2.5, 5.0, "STEVE", "Come on... just a little more."),
     (16.3, 19.1, "HEROBRINE", "Still at the generator, little brother?"),
     (19.4, 21.4, "STEVE", "The snowman missed you."),
     (38.0, 40.3, "HEROBRINE", "Storm's coming. To the lake, quick."),
     (49.0, 51.3, "STEVE", "First snow on the ice. Look closer."),
     (52.0, 55.6, "STEVE", "Herobrine... my reflection. My eye is white."),
     (56.0, 58.4, "HEROBRINE", "I see it. Stay close to me."),
-    (73.0, 75.8, "STEVE", "Inside. Now, don't let go!"),
+    (63.5, 65.8, "STEVE", "Herobrine! Wait up!"),
+    (75.5, 78.8, "HEROBRINE", "I built this place. For nights like this."),
     (84.0, 86.6, "STEVE", "I lied before. I was scared."),
     (87.0, 89.8, "HEROBRINE", "I know, little brother. I'm here."),
     (101.5, 104.2, "HEROBRINE", "Happy New Year, little brother."),
     (107.0, 109.8, "STEVE", "Happy New Year, Herobrine."),
-    (124.0, 126.6, "HEROBRINE", "Best storm ever, huh?"),
+    (121.5, 123.8, "HEROBRINE", "Eat up, little brother."),
+    (126.0, 128.6, "HEROBRINE", "Best storm ever, huh?"),
+    (133.0, 135.6, "STEVE", "The storm stopped..."),
 ]
 shots = [
     ("S1_generator_opening", 0, 40.5), ("S2_walk_to_lake", 40.5, 48), ("S3_reflection", 48, 62),
-    ("S4_storm_run", 62, 70.5), ("S5_shelter_entry", 70.5, 84), ("S6_confession", 84, 96),
-    ("S7_cake", 96, 127), ("S8_twist_outro", 127, 150),
+    ("S4_storm_run", 62, 82), ("S5_house_wide", 82, 96), ("S6_cake", 96, 124),
+    ("S7_twist_outro", 124, 150),
 ]
 timeline = {
     "title": "I'M NOT SCARED OF THE DARK",
-    "episode": "BIGBROTHERMC Episode 02 (v2 remake)",
+    "episode": "BIGBROTHERMC Episode 02 (v5: mountain house)",
     "fps": 60, "duration_s": DUR, "frames": 9000, "resolution": [1080, 1920],
     "shots": [{"id": s, "start_s": a, "end_s": b} for s, a, b in shots],
     "dialogue": [

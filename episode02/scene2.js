@@ -3,7 +3,7 @@ import { gaitH, gaitS } from './walk2.js'
 import { part, heldItem } from '../models.js'
 import { waterSurface, frozenLake } from '../reflection.js'
 import { effects } from './effects2.js'
-import { twilight, valleyMist } from '../twilight.js'
+import { twilight, valleyMist, nightMix } from '../twilight.js'
 import { subtitle } from '../captions.js'
 import * as T from 'three'
 const canvas = document.querySelector('canvas'),
@@ -51,7 +51,7 @@ const flat = (color) => new T.MeshBasicMaterial({ color }),
 const tex = {},
   loader = new T.TextureLoader()
 await Promise.all(
-  'santa snow_golem generic_5 splash_1 ice spruce_log spruce_leaves powder campfire_fire campfire_log campfire_log_lit lava_flow torch flame big_smoke_2 snow grass grass_block_snow winter_ground oak_leaves_side oak_leaves_top iron_pickaxe water_bucket lava_bucket Steve herobrine dirt stone cobblestone oak_log oak_log_top water_still lava_still destroy_stage_0 destroy_stage_1 destroy_stage_2 destroy_stage_3 destroy_stage_4 destroy_stage_5 destroy_stage_6 destroy_stage_7 destroy_stage_8 destroy_stage_9 oak_planks spruce_planks'
+  'santa snow_golem generic_5 splash_1 ice spruce_log spruce_leaves powder campfire_fire campfire_log campfire_log_lit lava_flow torch flame big_smoke_2 snow grass grass_block_snow winter_ground oak_leaves_side oak_leaves_top iron_pickaxe water_bucket lava_bucket Steve herobrine dirt stone cobblestone oak_log oak_log_top water_still lava_still destroy_stage_0 destroy_stage_1 destroy_stage_2 destroy_stage_3 destroy_stage_4 destroy_stage_5 destroy_stage_6 destroy_stage_7 destroy_stage_8 destroy_stage_9 oak_planks spruce_planks cake_side cake_top cake_bottom cake_inner glass'
     .split(' ')
     .map(async (n) => {
       const m = (tex[n] = await loader.loadAsync('textures/' + n + '.png'))
@@ -127,7 +127,7 @@ function frozen(x, z) {
 }
 function height(x, z) {
   const r = Math.hypot(x, z)
-  if (r <= 7 || frozen(x, z)) return 0
+  if (r <= 7) return 0
   const ridge =
     0.53 +
     0.19 * cos(0.15 * x + 0.062 * z) +
@@ -135,7 +135,34 @@ function height(x, z) {
     0.07 * cos(0.39 * z + 0.53 * x)
   const valley = ramp(Math.abs(x - 0.16 * z), 3, 23)
   const hills = Math.min(6, (r - 7) * (0.06 + 0.25 * valley) * ridge)
-  return Math.floor(hills + ramp(r, 19, 73) * (8 + valley * 23) * ridge)
+  const y0 = hills + ramp(r, 19, 73) * (8 + valley * 23) * ridge
+  // Herobrine's house shelf: a flat terrace (top y = 3) cut into the
+  // mountain above the lake; its apron slopes down to the ice.
+  const pd = ((x + 12.5) / 6) ** 2 + ((z + 22) / 5) ** 2
+  if (pd < 1.6) {
+    const k = ramp(pd, 0.55, 1.6)
+    return Math.round(y0 * k + 3 * (1 - k))
+  }
+  if (frozen(x, z)) return 0
+  return Math.floor(y0)
+}
+// Smooth ground height for actors: the same field without the voxel
+// rounding, so the run up the terrace apron climbs without popping.
+function heightSmooth(x, z) {
+  const pd = ((x + 12.5) / 6) ** 2 + ((z + 22) / 5) ** 2
+  if (pd >= 1.6) return height(x, z)
+  const r = Math.hypot(x, z)
+  if (r <= 7) return 0
+  const ridge =
+    0.53 +
+    0.19 * cos(0.15 * x + 0.062 * z) +
+    0.13 * sin(0.28 * x - 0.17 * z) +
+    0.07 * cos(0.39 * z + 0.53 * x)
+  const valley = ramp(Math.abs(x - 0.16 * z), 3, 23)
+  const hills = Math.min(6, (r - 7) * (0.06 + 0.25 * valley) * ridge)
+  const y0 = hills + ramp(r, 19, 73) * (8 + valley * 23) * ridge
+  const k = ramp(pd, 0.55, 1.6)
+  return y0 * k + 3 * (1 - k)
 }
 const plants = [
   lit(tex.grass, 0xffffff, { alphaTest: 0.5, side: T.DoubleSide }),
@@ -185,7 +212,8 @@ for (let x = -128; x <= 128; x++)
       !lake &&
       Math.abs(x - 0.25 * z) > 3.8 &&
       rand() < (r > 21 ? 0.019 : 0.048) &&
-      trees.every(([a, b]) => Math.hypot(x - a, z - b) > 3.6)
+      trees.every(([a, b]) => Math.hypot(x - a, z - b) > 3.6) &&
+      ((x + 12.5) / 7) ** 2 + ((z + 22) / 6) ** 2 > 1
     )
       trees.push([x, y, z])
     else if (
@@ -329,7 +357,11 @@ for (const [mat, ms] of batches) {
       list.some((m) => Math.hypot(m.elements[12], m.elements[14] + 9) < 27)
   }
 }
-frozenLake(scene, batches.get(ice), tex.ice)
+const lakeSurface = frozenLake(scene, batches.get(ice), tex.ice)
+// Episode 02's night lake: the planar reflection carries the twist, so
+// it is strengthened past Episode 1's grazing-only fade (constant all
+// episode, so seeking stays deterministic).
+lakeSurface.material.uniforms.uBoost.value = 4
 const landscapeMaterials = [...batches.keys()]
 batches.clear()
 // Recessed channel, with a deeper drain immediately downstream of the water.
@@ -543,9 +575,12 @@ function generator(t) {
   mistakes.forEach((m) => (m.visible = false))
   fill(water, 1)
   fill(lava, 1)
-  flow.visible = true
-  flow.scale.set(1, 1.91, 1)
-  flow.position.set(-1, -1.045, 0)
+  // The generator still runs after Episode 1. When they leave for the
+  // lake (70s) nobody tends it, and the water column drains away.
+  const drainK = ramp(t, 70, 77)
+  flow.visible = drainK < 1
+  flow.scale.set(1, 1.91 * (1 - drainK), 1)
+  flow.position.set(-1, -1.045 - 0.955 * drainK, 0)
   reflect(
     t,
     -2.5,
@@ -579,18 +614,22 @@ function generator(t) {
 }
 
 const lines = [
+  [2.5, 5.0, 0, 'Come on... just a little more.'],
   [16.3, 19.1, 1, 'Still at the generator, little brother?'],
   [19.4, 21.4, 0, 'The snowman missed you.'],
   [38.0, 40.3, 1, "Storm's coming. To the lake, quick."],
   [49.0, 51.3, 0, 'First snow on the ice. Look closer.'],
   [52.0, 55.6, 0, 'Herobrine... my reflection. My eye is white.'],
   [56.0, 58.4, 1, 'I see it. Stay close to me.'],
-  [73.0, 75.8, 0, "Inside. Now, don't let go!"],
+  [63.5, 65.8, 0, 'Herobrine! Wait up!'],
+  [75.5, 78.8, 1, 'I built this place. For nights like this.'],
   [84.0, 86.6, 0, 'I lied before. I was scared.'],
   [87.0, 89.8, 1, "I know, little brother. I'm here."],
   [101.5, 104.2, 1, 'Happy New Year, little brother.'],
   [107.0, 109.8, 0, 'Happy New Year, Herobrine.'],
-  [124.0, 126.6, 1, 'Best storm ever, huh?'],
+  [121.5, 123.8, 1, 'Eat up, little brother.'],
+  [126.0, 128.6, 1, 'Best storm ever, huh?'],
+  [133.0, 135.6, 0, 'The storm stopped...'],
 ]
 
 // --- Episode 02 props, built in Episode 1's voxel language ---
@@ -603,7 +642,9 @@ const skyDay = new T.Color(0x86caff),
   skyFlash = new T.Color(0xdfe8ff),
   skyDawn = new T.Color(0xf2c9a8),
   fogDay = new T.Color(0xd6c8db),
-  fogStorm = new T.Color(0x39415c)
+  fogStorm = new T.Color(0x39415c),
+  skyNight = new T.Color(0x0a0f22),
+  fogNight = new T.Color(0x101728)
 // Lightning flashes, synced to the mix thunder cues.
 const FLASHES = [47.5, 57.5, 63.0, 70.8, 131.0, 137.6]
 
@@ -627,7 +668,8 @@ mesh(plane, steveEyeWhite, -0.125, 0.21875, 0.251, steve.head).scale.set(
   0.0625,
   1,
 )
-mesh(plane, steveEyeHalo, -0.125, 0.21875, 0.252, steve.head).scale.set(
+const steveEyeHaloMesh = mesh(plane, steveEyeHalo, -0.125, 0.21875, 0.252, steve.head)
+steveEyeHaloMesh.scale.set(
   0.218,
   0.133,
   1,
@@ -643,107 +685,145 @@ const tapSpray = Array.from({ length: 12 }, () => {
   scene.add(s)
   return s
 })
-// Lean-to shelter: spruce-plank A-frame against the campfire clearing.
+// Herobrine's house: a finished cabin on a mountain shelf above the lake,
+// built long before the storm. Pack textures only (oak/spruce/cobble/glass).
 const oakPlanks = lit(tex.oak_planks),
-  sprucePlanks = lit(tex.spruce_planks)
-const panelS = box(sprucePlanks, 2.7, 2.02, -6.6, 3.0, 0.14, 1.5),
-  panelN = box(sprucePlanks, 2.7, 1.42, -8.15, 3.0, 0.14, 2.44)
-panelS.rotation.x = 0.38
-panelN.rotation.x = -0.8
-panelS.castShadow = panelS.receiveShadow = true
-panelN.castShadow = panelN.receiveShadow = true
-for (const [px, pz, ph] of [
-  [1.35, -5.95, 1.75],
-  [4.05, -5.95, 1.75],
-  [1.35, -8.95, 0.55],
-  [4.05, -8.95, 0.55],
-]) {
-  const post = box(bark, px, ph / 2, pz, 0.24, ph, 0.24)
-  post.castShadow = post.receiveShadow = true
+  sprucePlanks = lit(tex.spruce_planks),
+  glassMat = lit(tex.glass, 0xffffff, {
+    alphaTest: 0.5,
+    emissive: 0xffca7a,
+    emissiveMap: tex.glass,
+    emissiveIntensity: 0,
+  })
+function houseBox(mat, x, y, z, w, h, d) {
+  const m = box(mat, x, y, z, w, h, d)
+  m.castShadow = m.receiveShadow = true
+  return m
 }
-const ridge = box(bark, 2.7, 2.3, -7.3, 3.3, 0.24, 0.24)
-ridge.castShadow = true
-// Leaf-patterned side wings get their own material: Ep1's twilight sway
-// shader on `leaf` assumes instancing and breaks on plain meshes.
-const wingMat = lit(tex.oak_leaves_side, 0xffffff, {
-  alphaTest: 0.5,
-  side: T.DoubleSide,
+// Cobble foundation and oak floor on the terrace (top y = 3).
+houseBox(cobble, -12.5, 2.65, -22, 5.6, 0.7, 5.6)
+houseBox(oakPlanks, -12.5, 3.06, -22, 5.0, 0.12, 5.0)
+// Walls to y = 5.6; the south wall carries the door gap (x -13..-12, y 3..5).
+houseBox(sprucePlanks, -12.5, 4.3, -24.35, 5.0, 2.6, 0.3)
+houseBox(sprucePlanks, -14.25, 4.3, -19.65, 2.5, 2.6, 0.3)
+houseBox(sprucePlanks, -10.75, 4.3, -19.65, 2.5, 2.6, 0.3)
+houseBox(sprucePlanks, -12.5, 5.3, -19.65, 1.0, 0.6, 0.3)
+houseBox(sprucePlanks, -14.85, 4.3, -22, 0.3, 2.6, 5.0)
+houseBox(sprucePlanks, -10.15, 4.3, -22, 0.3, 2.6, 5.0)
+// Corner logs.
+for (const [cx, cz] of [
+  [-14.85, -24.35],
+  [-10.15, -24.35],
+  [-14.85, -19.65],
+  [-10.15, -19.65],
+])
+  houseBox(bark, cx, 4.3, cz, 0.38, 2.6, 0.38)
+// Windows (warm lamplight spills out at night).
+for (const [wx, wy, wz, ww, wh, wd] of [
+  [-12.5, 4.6, -24.35, 1.3, 1.1, 0.34],
+  [-14.3, 4.6, -19.65, 1.0, 1.1, 0.34],
+  [-10.7, 4.6, -19.65, 1.0, 1.1, 0.34],
+  [-14.85, 4.6, -20.8, 0.34, 1.1, 1.3],
+  [-10.15, 4.6, -22, 0.34, 1.1, 1.3],
+])
+  houseBox(glassMat, wx, wy, wz, ww, wh, wd)
+// Steep plank roof, stepped gables, cobble chimney.
+const roofS = houseBox(sprucePlanks, -12.5, 6.25, -20.65, 5.8, 0.16, 3.1)
+roofS.rotation.x = 0.51
+const roofN = houseBox(sprucePlanks, -12.5, 6.25, -23.35, 5.8, 0.16, 3.1)
+roofN.rotation.x = -0.51
+houseBox(bark, -12.5, 7.02, -22, 5.9, 0.22, 0.3)
+for (const gx of [-14.85, -10.15])
+  for (const [gy, gw] of [
+    [5.85, 4.4],
+    [6.35, 2.9],
+    [6.82, 1.3],
+  ])
+    houseBox(sprucePlanks, gx, gy, -22, 0.3, 0.55, gw)
+houseBox(cobble, -14.55, 6.25, -22.4, 0.72, 2.3, 0.72)
+houseBox(cobble, -14.55, 7.45, -22.4, 0.95, 0.18, 0.95)
+// Oak door on a hinge pivot (swings inward for the run, shut by the wind).
+const doorPivot = new T.Group()
+doorPivot.position.set(-13.0, 3.0, -19.65)
+scene.add(doorPivot)
+const doorSlab = box(oakPlanks, 0.5, 1.0, 0, 1.0, 2.0, 0.12, doorPivot)
+doorSlab.castShadow = doorSlab.receiveShadow = true
+box(bark, 0.88, 1.0, 0.1, 0.12, 0.22, 0.08, doorPivot)
+// Interior: plank table for the cake, chest, log stools.
+houseBox(oakPlanks, -12.8, 3.55, -21.9, 1.6, 0.14, 1.0)
+for (const [lx, lz] of [
+  [-13.45, -22.25],
+  [-12.15, -22.25],
+  [-13.45, -21.55],
+  [-12.15, -21.55],
+])
+  houseBox(oakPlanks, lx, 3.28, lz, 0.14, 0.42, 0.14)
+houseBox(oakPlanks, -14.3, 3.32, -23.9, 1.1, 0.5, 0.6)
+houseBox(bark, -14.3, 3.62, -23.9, 1.16, 0.12, 0.66)
+for (const [sx, sz] of [
+  [-13.85, -21.9],
+  [-11.75, -21.9],
+])
+  houseBox(log, sx, 3.2, sz, 0.55, 0.4, 0.55)
+// Stone fireplace on the west wall, behind Herobrine's stool; always lit.
+houseBox(cobble, -14.6, 3.85, -23.05, 0.55, 1.7, 0.36)
+houseBox(cobble, -14.6, 3.85, -21.75, 0.55, 1.7, 0.36)
+houseBox(cobble, -14.6, 4.88, -22.4, 0.55, 0.36, 1.7)
+houseBox(cobble, -14.5, 3.08, -22.4, 0.85, 0.16, 2.0)
+box(bark, -14.68, 3.22, -22.4, 0.14, 0.14, 0.7)
+box(bark, -14.66, 3.32, -22.4, 0.12, 0.12, 0.6)
+box(
+  lit(tex.lava_still, 0xffffff, {
+    emissive: 0xff6a1a,
+    emissiveMap: tex.lava_still,
+    emissiveIntensity: 1.6,
+  }),
+  -14.72,
+  3.26,
+  -22.4,
+  0.18,
+  0.2,
+  0.85,
+)
+const hearthGlow = glow(-14.35, 3.55, -22.4, 1.8, 0xff8a30, 0.45)
+const hearthLight = new T.PointLight(0xff8a30, 2.6, 12, 1.5)
+hearthLight.position.set(-14.0, 4.05, -22.4)
+scene.add(hearthLight)
+const tableLight = new T.PointLight(0xffb36b, 0.85, 7, 1.8)
+tableLight.position.set(-12.1, 4.7, -20.9)
+scene.add(tableLight)
+// Chimney smoke.
+const chimneySmoke = Array.from({ length: 5 }, () => {
+  const s = new T.Sprite(
+    new T.SpriteMaterial({
+      map: tex.big_smoke_2,
+      depthWrite: false,
+      color: 0xcfd4dd,
+    }),
+  )
+  scene.add(s)
+  return s
 })
-for (const sideX of [1.18, 4.22]) {
-  const wing = box(wingMat, sideX, 1.0, -7.45, 0.12, 2.0, 2.9)
-  wing.castShadow = wing.receiveShadow = true
-}
-const slab = box(oakPlanks, 2.7, 0.07, -6.3, 1.35, 0.14, 1.35)
-slab.castShadow = slab.receiveShadow = true
-// Cake: painted canvas faces in pack style, whole + bitten variants.
-function cakeSideTexture(bitten) {
-  const c = document.createElement('canvas')
-  c.width = c.height = 128
-  const g = c.getContext('2d')
-  g.fillStyle = '#f4ead3'
-  g.fillRect(0, 0, 128, 128)
-  g.fillStyle = '#e58bb1'
-  g.fillRect(0, 0, 128, 30)
-  for (let i = 0; i < 8; i++) g.fillRect(6 + i * 16, 28, 9, 10 + ((i * 7) % 3) * 5)
-  for (let i = 0; i < 4; i++) {
-    const x = 18 + i * 30
-    g.fillStyle = '#b81f2a'
-    g.beginPath()
-    g.arc(x, 104, 11, 0, 7)
-    g.fill()
-    g.fillStyle = '#ffffff'
-    g.beginPath()
-    g.arc(x - 3, 100, 3, 0, 7)
-    g.fill()
-  }
-  if (bitten) {
-    g.fillStyle = '#6e4423'
-    g.beginPath()
-    g.moveTo(88, 0)
-    g.lineTo(128, 26)
-    g.lineTo(128, 128)
-    g.lineTo(96, 128)
-    g.lineTo(80, 40)
-    g.closePath()
-    g.fill()
-  }
-  const t = new T.CanvasTexture(c)
-  t.colorSpace = T.SRGBColorSpace
-  t.magFilter = t.minFilter = T.NearestFilter
-  t.generateMipmaps = false
-  return t
-}
-function cakeTopTexture() {
-  const c = document.createElement('canvas')
-  c.width = c.height = 128
-  const g = c.getContext('2d')
-  g.fillStyle = '#fff7e2'
-  g.fillRect(0, 0, 128, 128)
-  for (let i = 0; i <= 6; i++) {
-    const a = (i / 7) * Math.PI * 2,
-      x = i === 6 ? 64 : 64 + Math.cos(a) * 38,
-      y = i === 6 ? 64 : 64 + Math.sin(a) * 38
-    g.fillStyle = '#b81f2a'
-    g.beginPath()
-    g.arc(x, y, 10, 0, 7)
-    g.fill()
-    g.fillStyle = '#ffffff'
-    g.beginPath()
-    g.arc(x - 3, y - 3, 3, 0, 7)
-    g.fill()
-  }
-  const t = new T.CanvasTexture(c)
-  t.colorSpace = T.SRGBColorSpace
-  t.magFilter = t.minFilter = T.NearestFilter
-  t.generateMipmaps = false
-  return t
-}
-const cakeSide = lit(cakeSideTexture(false)),
-  cakeSideBitten = lit(cakeSideTexture(true)),
-  cakeTop = lit(cakeTopTexture()),
-  cakeBase = new T.MeshLambertMaterial({ color: 0xd9c9a8 }),
-  cakeChoc = new T.MeshLambertMaterial({ color: 0x6e4423 })
-const cakeGeo = new T.BoxGeometry(0.9, 0.5, 0.9)
+// Cake: real resource-pack block textures (cake_side/top/bottom/inner).
+const cakeGlow = { emissive: 0xffffff, emissiveIntensity: 0.14 }
+const cakeSide = lit(tex.cake_side, 0xffffff, {
+  ...cakeGlow,
+  emissiveMap: tex.cake_side,
+}),
+  cakeSideBitten = lit(tex.cake_inner, 0xffffff, {
+    ...cakeGlow,
+    emissiveMap: tex.cake_inner,
+  }),
+  cakeTop = lit(tex.cake_top, 0xffffff, {
+    ...cakeGlow,
+    emissiveMap: tex.cake_top,
+  }),
+  cakeBase = lit(tex.cake_bottom),
+  cakeChoc = lit(tex.cake_inner, 0xffffff, {
+    ...cakeGlow,
+    emissiveMap: tex.cake_inner,
+  })
+const cakeGeo = new T.BoxGeometry(0.875, 0.5, 0.875)
 const cakeGroup = new T.Group()
 scene.add(cakeGroup)
 const cakeWhole = new T.Mesh(cakeGeo, [cakeSide, cakeSide, cakeTop, cakeBase, cakeSide, cakeSide])
@@ -811,13 +891,38 @@ const fadeQuad = mesh(
   camera,
 )
 fadeQuad.renderOrder = 999
+const endCardCanvas = document.createElement('canvas')
+endCardCanvas.width = endCardCanvas.height = 1024
+const ecg = endCardCanvas.getContext('2d')
+ecg.fillStyle = '#ffffff'
+ecg.font = 'bold 86px monospace'
+ecg.textAlign = 'center'
+ecg.fillText('Happy New Year,', 512, 470)
+ecg.fillText('everyone!', 512, 580)
+const endCardTex = new T.CanvasTexture(endCardCanvas)
+endCardTex.colorSpace = T.SRGBColorSpace
+const endCard = mesh(
+  new T.PlaneGeometry(0.42, 0.42),
+  new T.MeshBasicMaterial({
+    map: endCardTex,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    depthTest: false,
+  }),
+  0,
+  0,
+  -0.38,
+  camera,
+)
+endCard.renderOrder = 1000
 
 function animate(t) {
   const K = (list) => keys(t, list)
   const thirdLake = t >= 48 && t < 62
-  const thirdShelter = t >= 70.5
+  const thirdShelter = t >= 82
   const third = thirdLake || thirdShelter
-  const povWalk = (t >= 40.5 && t < 48) || (t >= 62 && t < 70.5)
+  const povWalk = (t >= 40.5 && t < 48) || (t >= 62 && t < 82)
   // Episode 1 twilight drives the base dusk; the storm rides over it.
   const storm =
     ramp(t, 38, 54) * (1 - ramp(t, 124, 142)) + 0.1 * ramp(t, 142, 150)
@@ -845,6 +950,22 @@ function animate(t) {
     .lerp(skyFlash, Math.min(1, flash) * 0.25)
   scene.fog.near = 5 - 2.2 * storm
   scene.fog.far = 88 - 40 * storm
+  // True night falls across the storm run and the house (56s-80s): the
+  // day sky never comes back, but hearth, windows and lightning still
+  // light every close-up. Episode 1's dusk dome rides underneath.
+  const night = smooth((t - 42) / 32)
+  const dark = Math.max(night, storm * 0.75)
+  if (dark > 0) {
+    sun.intensity *= 1 - 0.8 * dark
+    hemi.intensity *= 1 - 0.55 * dark
+    amb.intensity *= 1 - 0.35 * dark
+    scene.background.lerp(skyNight, dark)
+    scene.fog.color.lerp(fogNight, dark)
+    scene.fog.near = 5 - 2.2 * storm + (2.0 - (5 - 2.2 * storm)) * dark
+    scene.fog.far = 88 - 40 * storm + (30 - (88 - 40 * storm)) * dark
+  }
+  nightMix.value = Math.max(night, storm)
+  glassMat.emissiveIntensity = 1.15 * night
   generator(t)
   // Ice-test spray at the two pickaxe taps.
   ;[33.0, 35.8].forEach((tap, ti) => {
@@ -881,7 +1002,7 @@ function animate(t) {
   // ---- Herobrine: Episode 1 gait solve over Episode 02 routes ----
   const hg = gaitH(t)
   const sitH = ramp(t, 78, 84)
-  hero.root.position.set(hg.x, hg.lift - 0.42 * sitH, hg.z)
+  hero.root.position.set(hg.x, heightSmooth(hg.x, hg.z) + hg.lift - 0.42 * sitH, hg.z)
   hero.shadow.position.y = 0.009 - hg.lift + 0.42 * sitH
   const facing = K([
     [0, 2.6],
@@ -894,10 +1015,10 @@ function animate(t) {
     [40.5, 3.43],
     [48, 3.2],
     [62, 3.28],
-    [66, 1.4],
-    [69.5, 0.9],
-    [72, 1.2],
-    [75, 1.57],
+    [64, 4.32],
+    [69, 4.08],
+    [74, 3.82],
+    [78, 1.57],
     [150, 1.57],
   ])
   hero.root.rotation.y = facing + 0.09 * hg.stride
@@ -968,17 +1089,17 @@ function animate(t) {
   // ---- Steve ----
   const sg = gaitS(t)
   steve.root.visible = third
-  sidePick.visible = third
+  sidePick.visible = thirdShelter
   const sitS = ramp(t, 78, 84)
   if (third) {
     const steveFacing = thirdLake
       ? 3.31
       : K([
-          [70.5, 0.51],
-          [74, -1.57],
+          [82, 0.51],
+          [86, -1.57],
           [150, -1.57],
         ])
-    steve.root.position.set(sg.x, sg.lift - 0.42 * sitS, sg.z)
+    steve.root.position.set(sg.x, heightSmooth(sg.x, sg.z) + sg.lift - 0.42 * sitS, sg.z)
     steve.root.rotation.y = steveFacing + 0.09 * sg.stride * (thirdLake ? 1 : 0)
     steve.legs.forEach((leg, i) => {
       const a = (i ? 1 : -1) * sg.stride
@@ -1030,7 +1151,7 @@ function animate(t) {
       ramp(t, 141.6, 142.4),
   )
   steveEyeWhite.opacity = eyeK * 0.95
-  steveEyeHalo.opacity = eyeK * 0.4
+  steveEyeHalo.opacity = eyeK * 0.75
   // ---- Cake: produced from behind his back, placed, then bitten ----
   const placeK = ramp(t, 97, 100)
   cakeGroup.visible = t >= 96.4
@@ -1039,7 +1160,7 @@ function animate(t) {
   cakeBitten.visible = bittenNow
   notch.visible = bittenNow
   if (cakeGroup.visible) {
-    cakeGroup.position.set(2.45, 0.42, -6.82).lerp(_c.set(2.7, 0.14, -6.3), placeK)
+    cakeGroup.position.set(-14.45, 3.7, -21.6).lerp(_c.set(-12.85, 3.62, -21.95), placeK)
     cakeGroup.rotation.y = 0.5 * (1 - placeK) + 0.12 * placeK
   }
   slice.visible = t >= 96.4 && t < 113.9
@@ -1061,6 +1182,21 @@ function animate(t) {
       slice.scale.setScalar(1 - 0.85 * ramp(t, 113.2, 113.9))
     }
   }
+  // Door, chimney smoke and hearth: the house breathes behind them.
+  doorPivot.rotation.y =
+    t >= 71.2
+      ? 1.2 * Math.exp(-(t - 71.2) / 2.2) * Math.cos((t - 71.2) * 5)
+      : 0
+  chimneySmoke.forEach((s, i) => {
+    const f = (((t * 0.09 + i / 5) % 1) + 1) % 1
+    s.position.set(-14.55 + f * 0.8, 7.6 + f * 2.3, -22.4)
+    s.scale.setScalar(0.45 + f * 1.7)
+    s.material.opacity = 0.36 * (1 - f)
+  })
+  hearthLight.intensity =
+    2.6 + 0.55 * Math.sin(t * 11) + 0.3 * Math.sin(t * 23 + 1.7)
+  hearthGlow.material.opacity = 0.45 + 0.09 * Math.sin(t * 13 + 0.6)
+  tableLight.intensity = 0.85 + 0.15 * Math.sin(t * 9 + 1)
   // ---- POV hand + pickaxe (Episode 1 rig, Ep2 tap times) ----
   const hit = [33.0, 35.8].reduce(
     (v, a) => v + pulse(t, a - 0.2, a + 0.05, 0.15),
@@ -1072,13 +1208,14 @@ function animate(t) {
   )
   const breath = 0.01 * sin(t * 2.4),
     bob = povWalk ? 0.05 * sg.stride : 0
-  hand.visible = !third
-  pick.visible = !third
+  hand.visible = !third || thirdLake
+  pick.visible = !third || thirdLake
   hand.position.set(
     0.409 - 0.135 * hit,
     -0.724 + 0.03 * hit + breath + bob,
     -0.02,
   )
+  if (thirdLake) hand.position.y -= 0.12
   hand.rotation.set(1.86 + 0.25 * hit, 0.225 + 0.14 * hit, 0, 'YXZ')
   if (hit > 0.01 || wind > 0.01) {
     // Attach the tool's grip point to the fist, rotating the head around it.
@@ -1103,91 +1240,64 @@ function animate(t) {
   }
   // ---- Camera: POV opening, lake wide, POV walks, shelter finale ----
   if (thirdLake) {
+    // Steve's view from the ice, over his LEFT shoulder: he stands
+    // BEHIND Herobrine (2m ahead) looking down at both reflections in
+    // the ice. At 54s he leans in — camera sinks between them and
+    // steepens so his reflected white eye (53.4-58.3s) fills the ice.
+    const press = Math.exp(-(((t - 54) / 4.5) ** 2))
+    const gy = heightSmooth(sg.x, sg.z)
     camera.position.set(
-      K([
-        [48, -5.3],
-        [62, -5.45],
-      ]),
-      K([
-        [48, 2.0],
-        [62, 1.85],
-      ]),
-      K([
-        [48, -16.8],
-        [62, -17.6],
-      ]),
+      sg.x - 1.05 + press * 0.3,
+      gy + 2.85 - press * 0.4 + 0.012 * Math.sin(t * 1.9),
+      sg.z + 2.3 - press * 0.6,
     )
     camera.lookAt(
-      K([
-        [48, -4.4],
-        [62, -4.45],
-      ]),
-      K([
-        [48, 0.95],
-        [62, 0.9],
-      ]),
-      K([
-        [48, -11.0],
-        [62, -11.3],
-      ]),
+      -4.8,
+      0.55 - press * 0.45,
+      -15.4 + press * 1.1,
     )
-    camera.fov = K([
-      [48, 58],
-      [62, 54],
-    ])
+    camera.fov = 86
   } else if (thirdShelter) {
-    camera.position.set(
-      K([
-        [70.5, 2.7],
-        [130, 2.55],
-        [150, 2.3],
-      ]),
-      K([
-        [70.5, 1.66],
-        [96, 1.46],
-        [114, 1.3],
-        [150, 1.24],
-      ]),
-      K([
-        [70.5, -2.95],
-        [96, -3.2],
-        [114, -3.45],
-        [138, -4.6],
-        [150, -5.3],
-      ]),
-    )
-    camera.lookAt(
-      K([
-        [70.5, 2.68],
-        [130, 2.75],
-        [150, 2.72],
-      ]),
-      K([
-        [70.5, 0.95],
-        [114, 0.88],
-        [150, 0.95],
-      ]),
-      K([
-        [70.5, -6.7],
-        [150, -6.8],
-      ]),
-    )
-    camera.fov = K([
-      [70.5, 66],
-      [96, 60],
-      [114, 55],
-      [150, 52],
-    ])
+    // Inside Herobrine's house: wide two-shot from the door corner with
+    // the fireplace behind Herobrine, then closer on the cake, then the
+    // held close frame for the twist.
+    if (t < 96) {
+      camera.position.set(-10.7, 4.48, -20.05)
+      camera.lookAt(-13.05, 4.0, -22.4)
+      camera.fov = 93 - 11 * ramp(t, 82, 83.5)
+    } else if (t < 124) {
+      camera.position.set(-11.0, 4.32, -20.2)
+      camera.lookAt(-12.9, 3.92, -21.95)
+      camera.fov = 82 - 6 * ramp(t, 96, 97.5)
+    } else {
+      const k = ramp(t, 124, 129)
+      camera.position.set(
+        -11.0 - 1.8 * k,
+        4.32 + 0.03 * k,
+        -20.2 + 0.25 * k,
+      )
+      camera.lookAt(-12.8, 3.95, -22.3)
+      camera.fov = 76 + 14 * k
+    }
   } else if (povWalk) {
     const run = t >= 62
+    const sideK = t > 60 ? 1 - ramp(t, 68, 72.5) : 1
     camera.position.set(
-      sg.x - 0.85 * cos(sg.heading) - 0.7 * sin(sg.heading),
-      1.62 + sg.lift * 1.4 + 0.01 * sin(t * 2.4),
-      sg.z + 0.85 * sin(sg.heading) - 0.7 * cos(sg.heading),
+      sg.x - sideK * (0.85 * cos(sg.heading) + 0.7 * sin(sg.heading)),
+      heightSmooth(sg.x, sg.z) + 1.62 + sg.lift * 1.4 + 0.01 * sin(t * 2.4),
+      sg.z + sideK * (0.85 * sin(sg.heading) - 0.7 * cos(sg.heading)),
     )
-    _a.set(sg.x + sin(sg.heading) * 7, 1.25, sg.z + cos(sg.heading) * 7)
-    _b.set(hg.x, 1.4, hg.z)
-    _a.lerp(_b, run ? 0.35 : 0.5)
+    // Slip through the doorway into the wide two-shot anchor.
+    const doorK = ramp(t, 73.5, 76.5)
+    if (doorK > 0)
+      camera.position.lerp(_c.set(-10.7, 4.48, -20.05), doorK)
+    _a.set(
+      sg.x + sin(sg.heading) * 7,
+      heightSmooth(sg.x, sg.z) + 1.25,
+      sg.z + cos(sg.heading) * 7,
+    )
+    _b.set(hg.x, heightSmooth(hg.x, hg.z) + 1.4, hg.z)
+    _a.lerp(_b, run ? 0.35 + 0.35 * ramp(t, 70, 74) : 0.5)
     camera.lookAt(_a)
     if (run) camera.rotateZ(0.022 * sin(t * 8.5))
     camera.fov = run ? 93 : 90
@@ -1240,6 +1350,7 @@ function animate(t) {
     camera.fov = 90 - 7 * pulse(t, 15.8, 18.5, 0.5) - 3 * hit
   }
   fadeQuad.material.opacity = ramp(t, 146.5, 149.6)
+  endCard.material.opacity = ramp(t, 147.5, 149.3)
   camera.updateProjectionMatrix()
   renderer.render(scene, camera)
 }

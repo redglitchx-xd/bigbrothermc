@@ -14,7 +14,8 @@ const heroRoutes = [
     ],
     6,
   ],
-  // Together to the frozen lake as the storm breaks.
+  // Together to the frozen lake as the storm breaks; he steps onto the ice,
+  // deeper than Steve, who stops behind him on the shore side.
   [
     40.5,
     48,
@@ -22,22 +23,26 @@ const heroRoutes = [
       [-1.35, -0.35],
       [-2.6, -4.5],
       [-4.0, -9.0],
-      [-4.7, -11.9],
+      [-4.55, -12.6],
+      [-4.85, -14.6],
     ],
-    16,
+    15,
   ],
-  // The run back to the lean-to shelter by the campfire.
+  // The storm run up the mountain path to Herobrine's house, in the door,
+  // to his stool by the fireplace.
   [
     62,
-    69.5,
+    74,
     [
-      [-4.7, -11.9],
-      [-2.8, -12.6],
-      [0.2, -10.2],
-      [2.0, -8.0],
-      [2.05, -6.85],
+      [-4.85, -14.6],
+      [-6.8, -15.6],
+      [-9.2, -18.0],
+      [-11.2, -18.6],
+      [-12.4, -19.2],
+      [-12.5, -20.2],
+      [-13.85, -21.9],
     ],
-    12,
+    16,
   ],
 ]
 const steveRoutes = [
@@ -51,6 +56,7 @@ const steveRoutes = [
     ],
     1,
   ],
+  // Onto the lake ice behind Herobrine, where his reflection waits.
   [
     41,
     48.5,
@@ -59,21 +65,26 @@ const steveRoutes = [
       [-1.2, 0.6],
       [-2.5, -4.2],
       [-3.7, -8.8],
-      [-4.05, -10.9],
+      [-4.15, -11.6],
+      [-4.25, -12.55],
     ],
     16,
   ],
+  // The run up the mountain, through the door, to his stool at the table.
   [
-    62.5,
-    70,
+    63.5,
+    75.5,
     [
-      [-4.05, -10.9],
-      [-2.4, -12.2],
-      [0.4, -10.0],
-      [2.6, -8.2],
-      [3.35, -6.85],
+      [-4.25, -12.55],
+      [-6.0, -15.2],
+      [-8.6, -17.6],
+      [-10.8, -17.9],
+      [-12.3, -18.7],
+      [-12.5, -19.8],
+      [-12.45, -20.8],
+      [-11.75, -21.9],
     ],
-    13,
+    16,
   ],
 ]
 function makeGait(routes) {

@@ -4,8 +4,8 @@ import { gaitH } from './walk2.js'
 // own side of the path, so a seek doesn't depend on previous frames.
 const contacts = [
   ...Array.from({ length: 6 }, (_, i) => 9.5 + i * 0.9),
-  ...Array.from({ length: 16 }, (_, i) => 40.75 + i * 0.47),
-  ...Array.from({ length: 12 }, (_, i) => 62.3 + i * 0.62),
+  ...Array.from({ length: 15 }, (_, i) => 40.75 + i * 0.5),
+  ...Array.from({ length: 16 }, (_, i) => 62.4 + i * 0.75),
 ]
 export function effects(scene, hero, tex, ramp) {
   const plane = new T.PlaneGeometry(0.18, 0.24)
